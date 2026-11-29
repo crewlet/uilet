@@ -414,3 +414,104 @@
     outline-offset: var(--size-focus-ring-inset-offset);
   }
 }
+
+/*
+ * THE PLAN: the column as a task list. The state tag sits beside the title,
+ * the mark takes the state's tint, and the body spans the text column.
+ */
+.crewlet-stepper--plan .crewlet-stepper__text {
+  flex: 1;
+}
+
+.crewlet-stepper--plan .crewlet-stepper__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.crewlet-stepper__state {
+  display: inline-flex;
+}
+
+.crewlet-stepper--plan .crewlet-stepper__description {
+  color: var(--color-text-secondary);
+}
+
+.crewlet-stepper--plan .crewlet-stepper__step--waiting .crewlet-stepper__description,
+.crewlet-stepper--plan .crewlet-stepper__step--optional .crewlet-stepper__description,
+.crewlet-stepper--plan .crewlet-stepper__step--skipped .crewlet-stepper__description {
+  color: var(--color-text-tertiary);
+}
+
+.crewlet-stepper--plan .crewlet-stepper__step--next .crewlet-stepper__mark {
+  border-color: transparent;
+  background: var(--color-brand-accent-soft);
+  color: var(--color-brand-accent-ink);
+}
+
+.crewlet-stepper--plan .crewlet-stepper__step--in-progress .crewlet-stepper__mark,
+.crewlet-stepper--plan .crewlet-stepper__step--checking .crewlet-stepper__mark {
+  border-color: transparent;
+  background: var(--color-feedback-info-soft);
+  color: var(--color-feedback-info-ink);
+}
+
+.crewlet-stepper--plan .crewlet-stepper__step--failed .crewlet-stepper__mark {
+  border-color: transparent;
+  background: var(--color-feedback-danger-soft);
+  color: var(--color-feedback-danger-ink);
+}
+
+/* A dashed ring: a step the plan can finish without. */
+.crewlet-stepper--plan .crewlet-stepper__step--optional .crewlet-stepper__mark,
+.crewlet-stepper--plan .crewlet-stepper__step--skipped .crewlet-stepper__mark {
+  border-style: dashed;
+}
+
+/* The body is the step's own content, so it takes the primary ink at the regular weight. */
+.crewlet-stepper__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-width: 0;
+  margin-top: var(--spacing-2);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-regular);
+}
+
+.crewlet-stepper__body[hidden] {
+  display: none;
+}
+
+/* A folded done step's title opens its body again. */
+.crewlet-stepper__toggle {
+  appearance: none;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.crewlet-stepper__toggle:hover {
+  color: var(--color-text-primary);
+}
+
+.crewlet-stepper__toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.crewlet-stepper__chevron {
+  flex: none;
+  color: var(--color-text-tertiary);
+}

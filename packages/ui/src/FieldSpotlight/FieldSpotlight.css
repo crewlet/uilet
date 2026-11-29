@@ -1,0 +1,86 @@
+/*
+ * FieldSpotlight: a ring and a pinned label round a control an assistant is
+ * working on. The ring is 2px at a 2px offset, the 4px a form field leaves
+ * between its control and its help line, so it never covers the hint.
+ */
+.crewlet-field-spotlight {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+
+.crewlet-field-spotlight--inline {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.crewlet-field-spotlight--accent,
+.crewlet-field-spotlight--success {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
+.crewlet-field-spotlight--accent {
+  outline-color: var(--color-brand-accent);
+}
+
+.crewlet-field-spotlight--success {
+  outline-color: var(--color-feedback-success-ink);
+}
+
+/* Pinned over the end of the label row, just clear of the ring. */
+.crewlet-field-spotlight__label {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + var(--spacing-1));
+  z-index: var(--z-index-raised);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 var(--spacing-2);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--font-line-height-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.crewlet-field-spotlight--accent .crewlet-field-spotlight__label {
+  background: var(--color-brand-accent);
+  color: var(--color-text-on-accent);
+}
+
+.crewlet-field-spotlight--success .crewlet-field-spotlight__label {
+  background: var(--color-feedback-success-soft);
+  color: var(--color-feedback-success-ink);
+}
+
+.crewlet-field-spotlight--pulse {
+  animation: crewlet-field-spotlight-pulse var(--motion-duration-breath) var(--motion-easing-in-out) infinite;
+}
+
+@keyframes crewlet-field-spotlight-pulse {
+  50% {
+    outline-color: var(--color-brand-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-field-spotlight--pulse {
+    animation: none;
+  }
+}
+
+/* Forced colors drops the label's fill, so it keeps a hairline in the text colour. */
+@media (forced-colors: active) {
+  .crewlet-field-spotlight__label {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
