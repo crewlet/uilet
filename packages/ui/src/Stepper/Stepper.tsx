@@ -4,6 +4,7 @@ import { StatusDot } from '../StatusDot/index.js';
 import { cx } from '../utils/cx.js';
 import type { Tone } from '../utils/tone.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
+import { checkPlanCurrent, StepperPlan, type StepperPlanLabels, type StepperPlanState } from './StepperPlan.js';
 
 /**
  * The state the CURRENT step is in, drawn as its chip's soft tint under its
@@ -30,6 +31,9 @@ export type StepperStatus = 'done' | 'current' | 'upcoming' | 'optional' | 'atte
 /** How the steps are laid out: a row of pills, or a column of rows with a mark each. */
 export type StepperOrientation = 'horizontal' | 'vertical';
 
+/** A sequence walked one step after another, or a plan whose steps each carry their own state. */
+export type StepperVariant = 'sequence' | 'plan';
+
 /** One step of the sequence. */
 export interface StepperStep {
   /** What tells two steps apart, unique within the stepper: `execute`, `review`. */
@@ -47,8 +51,19 @@ export interface StepperStep {
    * step is refused, since only `current` names the step under way.
    */
   status?: StepperStatus | undefined;
-  /** A line under the label, in the vertical orientation only: "Name and tagline". */
+  /**
+   * A line under the label, in the vertical orientation only: "Name and
+   * tagline". In a plan, where the step happens: "Outside · Play Console".
+   */
   description?: ReactNode;
+  /**
+   * In a plan, the step's own state, drawn as a mark and shown once in words.
+   * Left out, a step before `current` is done, `current` is next and a step
+   * after it is waiting. `status` is not read in a plan.
+   */
+  state?: StepperPlanState | undefined;
+  /** In a plan, the step's own content under its description: an approval card, a link, a failed check's message. */
+  body?: ReactNode;
 }
 
 export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'children' | 'onSelect'> {
@@ -102,6 +117,17 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
   optionalLabel?: string | undefined;
   /** Said after the words of a step that needs attention, and shown under them vertically. "Needs attention" by default. */
   attentionLabel?: string | undefined;
+  /**
+   * `plan` draws a task list in the column: each step with its own `state`,
+   * its `description` and its `body`, the current step lifted, and every
+   * state change announced politely through the shared `Announcer`. A plan
+   * reads no `orientation`, `tone`, `pulse`, `onSelect` or `reached`.
+   */
+  variant?: StepperVariant | undefined;
+  /** In a plan, the words each state is shown and said with. */
+  stateLabels?: Partial<StepperPlanLabels> | undefined;
+  /** In a plan, a done step's body folds away behind its title, which opens it again. */
+  collapseDone?: boolean | undefined;
 }
 
 /**
@@ -130,6 +156,9 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
  * them, the label beside it, and a description and the status words under
  * the label.
  *
+ * A PLAN (`variant="plan"`) is the column as a task list: each step carries
+ * its own state, shown once as a tag and as its mark, a where line and a body.
+ *
  * THE TONE IS DRAWN, NEVER SPOKEN: a reader hears which step is current, not
  * that it is in the warning hue. A current step whose state is anything but
  * ordinary work says so in its own words ("Review · sent back").
@@ -146,6 +175,9 @@ export function Stepper({
   doneLabel = 'Done',
   optionalLabel = 'Optional',
   attentionLabel = 'Needs attention',
+  variant = 'sequence',
+  stateLabels,
+  collapseDone = false,
   className,
   ...rest
 }: StepperProps) {
@@ -163,6 +195,20 @@ export function Stepper({
     // name, as `AvatarStack` refuses a `max` it cannot draw.
     throw new RangeError(
       `Stepper current must be the id of one of its steps, or null once every step is done; "${current}" is not one of ${ids()}`,
+    );
+  }
+  if (variant === 'plan') {
+    checkPlanCurrent(steps, at);
+    if (steps.length === 0) return null;
+    return (
+      <StepperPlan
+        steps={steps}
+        at={at}
+        label={label}
+        stateLabels={stateLabels}
+        collapseDone={collapseDone}
+        attributes={{ ...rest, className }}
+      />
     );
   }
   const furthest = reached === undefined ? at : steps.findIndex((step) => step.id === reached);

@@ -43,10 +43,13 @@ async function mount(): Promise<HTMLElement> {
         <Tag appearance="outline" onClick={() => {}}>
           Billing
         </Tag>
+        <div data-pointer-rest style={{ height: 40 }} />
       </>,
     ),
   );
   await document.fonts.ready;
+  // The pointer outlives a file, so park it on a blank line before any resting state is read.
+  await hover(host.querySelector('[data-pointer-rest]')!, host);
   return host;
 }
 

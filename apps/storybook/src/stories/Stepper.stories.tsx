@@ -1,6 +1,18 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Card, Stepper, type StepperStep } from '@crewlethq/ui';
+import {
+  Announcer,
+  Button,
+  Callout,
+  Card,
+  ReceiptStrip,
+  STEPPER_PLAN_STATES,
+  Stepper,
+  Text,
+  type StepperPlanState,
+  type StepperStep,
+} from '@crewlethq/ui';
+import { BothThemes } from '../BothThemes';
 
 /** A turn's four phases, as the Agent screen's current-turn card draws them. */
 const TURN: StepperStep[] = [
@@ -184,6 +196,222 @@ export const SelectableRow: Story = {
           <Stepper label="Setup steps" steps={SETUP} current={current} reached="voice" tone="brand" onSelect={setCurrent} />
         </Card.Body>
       </Card>
+    );
+  },
+};
+
+/* THE PLAN: a guided setup's task list, each step with its own state. */
+
+function Actions({ children }: { children: ReactNode }) {
+  return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-2)' }}>{children}</div>;
+}
+
+function PlanCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card style={{ maxWidth: 390 }}>
+      <Card.Body>
+        <div style={{ display: 'grid', gap: 'var(--spacing-3)' }}>
+          <Text variant="heading" as="h3">
+            {title}
+          </Text>
+          {children}
+        </div>
+      </Card.Body>
+    </Card>
+  );
+}
+
+/** Google Play's setup with the company reader's check failed. */
+const PLAY: StepperStep[] = [
+  { id: 'cloud', label: 'Connect Google Cloud', description: 'Crewlet · Integrations › Google', state: 'done' },
+  {
+    id: 'enabled',
+    label: 'Turn Google Play on',
+    description: 'Crewlet · Integrations › Google Play',
+    state: 'done',
+    body: <ReceiptStrip tone="success">Saved. Google Play is on.</ReceiptStrip>,
+  },
+  {
+    id: 'reader',
+    label: 'Invite the company reader',
+    description: 'Outside · Play Console',
+    state: 'failed',
+    body: (
+      <>
+        <Callout variant="warning" title="The reader does not hold View app information yet">
+          Play Console lists the reader with no app permissions. Give it View app information for all apps, then check
+          again.
+        </Callout>
+        <Actions>
+          <Button size="small" variant="secondary">
+            Open again
+          </Button>
+          <Button size="small" variant="primary">
+            Check again
+          </Button>
+        </Actions>
+      </>
+    ),
+  },
+  { id: 'agents', label: 'Turn agents on', description: 'Crewlet · Google Play › Agents', state: 'waiting' },
+  {
+    id: 'signin',
+    label: 'Sign in as a Play Console admin',
+    description: 'Outside · Google sign-in',
+    state: 'optional',
+    body: (
+      <Actions>
+        <Button size="small" variant="ghost">
+          Skip
+        </Button>
+      </Actions>
+    ),
+  },
+  { id: 'accounts', label: "Invite each agent's account", description: 'Outside · Play Console', state: 'skipped' },
+];
+
+/**
+ * A PLAN, `variant="plan"`: each step carries its own `state`, shown once as a
+ * tag and as its mark, a where line (`description`) and a `body` for its own
+ * content. The current step is lifted and marked `aria-current="step"`, and
+ * each item's name is its title and its state: "Invite the company reader,
+ * Failed". With `collapseDone`, a done step's body folds behind its title.
+ */
+export const Plan: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Finish setting up Google Play">
+        <Stepper variant="plan" label="Finish setting up Google Play" steps={PLAY} current="reader" collapseDone />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/** EVERY STATE a plan step can be in: its mark, its tag and its words. */
+export const PlanStates: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Every state">
+        <Stepper
+          variant="plan"
+          label="Every state"
+          current="next"
+          steps={STEPPER_PLAN_STATES.map((state) => ({
+            id: state,
+            label: `A step that is ${state.replace('-', ' ')}`,
+            description: state === 'waiting' || state === 'optional' ? 'Outside · Play Console' : 'Crewlet · Integrations',
+            state,
+          }))}
+        />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/** A FINISHED PLAN: nothing current, required steps done and optional ones skipped. */
+export const PlanComplete: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Google Play is set up">
+        <Stepper
+          variant="plan"
+          label="Google Play is set up"
+          current={null}
+          collapseDone
+          steps={PLAY.map(({ body, ...step }) => ({
+            ...step,
+            state: step.state === 'optional' || step.state === 'skipped' ? 'skipped' : 'done',
+            body: step.id === 'enabled' ? body : undefined,
+          }))}
+        />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+type Scene = 'ask' | 'filling' | 'outside' | 'checking' | 'failed' | 'passed';
+
+/**
+ * A PLAN MOVING ALONG with the step's own buttons. Each change of state is
+ * announced politely through the shared `Announcer` ("Turn Google Play on,
+ * Done. Invite the company reader, Next"), and a done step folds its body.
+ */
+export const PlanWalkthrough: Story = {
+  render: function Render() {
+    const [scene, setScene] = useState<Scene>('ask');
+    const enabled: StepperPlanState = scene === 'ask' ? 'next' : scene === 'filling' ? 'in-progress' : 'done';
+    const reader: StepperPlanState =
+      scene === 'checking' ? 'checking' : scene === 'failed' ? 'failed' : scene === 'passed' ? 'done' : scene === 'outside' ? 'next' : 'waiting';
+    const steps: StepperStep[] = [
+      PLAY[0]!,
+      {
+        ...PLAY[1]!,
+        state: enabled,
+        body:
+          enabled === 'done' ? (
+            PLAY[1]!.body
+          ) : (
+            <Actions>
+              <Button size="small" variant="primary" loading={scene === 'filling'} onClick={() => setScene('filling')}>
+                Do it
+              </Button>
+              {scene === 'filling' ? (
+                <Button size="small" variant="secondary" onClick={() => setScene('outside')}>
+                  Approve and save
+                </Button>
+              ) : null}
+            </Actions>
+          ),
+      },
+      {
+        ...PLAY[2]!,
+        state: reader,
+        body:
+          reader === 'failed' ? (
+            <>
+              <Callout variant="warning" title="The reader does not hold View app information yet">
+                Give it View app information for all apps, then check again.
+              </Callout>
+              <Actions>
+                <Button size="small" variant="primary" onClick={() => setScene('checking')}>
+                  Check again
+                </Button>
+              </Actions>
+            </>
+          ) : reader === 'next' ? (
+            <Actions>
+              <Button size="small" variant="primary" onClick={() => setScene('checking')}>
+                I've done it, check
+              </Button>
+            </Actions>
+          ) : reader === 'checking' ? (
+            <Actions>
+              <Button size="small" variant="secondary" onClick={() => setScene('failed')}>
+                Answer: failed
+              </Button>
+              <Button size="small" variant="secondary" onClick={() => setScene('passed')}>
+                Answer: passed
+              </Button>
+            </Actions>
+          ) : reader === 'done' ? (
+            <ReceiptStrip tone="success">Checked: the reader holds View app information.</ReceiptStrip>
+          ) : undefined,
+      },
+      { ...PLAY[3]!, state: scene === 'passed' ? 'next' : 'waiting' },
+    ];
+    const current = steps.find((step) => step.state !== 'done' && step.state !== 'waiting')?.id ?? null;
+    return (
+      <>
+        <Announcer />
+        <PlanCard title="Finish setting up Google Play">
+          <Stepper variant="plan" label="Finish setting up Google Play" steps={steps} current={current} collapseDone />
+          <Actions>
+            <Button size="small" variant="ghost" onClick={() => setScene('ask')}>
+              Start again
+            </Button>
+          </Actions>
+        </PlanCard>
+      </>
     );
   },
 };
