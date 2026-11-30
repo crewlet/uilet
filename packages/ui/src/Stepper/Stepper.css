@@ -471,6 +471,67 @@
   border-style: dashed;
 }
 
+/* A change that found nothing to change: finished, drawn in the success tint. */
+.crewlet-stepper--plan .crewlet-stepper__step--not-needed .crewlet-stepper__mark {
+  border-color: transparent;
+  background: var(--color-feedback-success-soft);
+  color: var(--color-feedback-success-ink);
+}
+
+.crewlet-stepper--plan .crewlet-stepper__step--not-needed > .crewlet-stepper__row {
+  color: var(--color-text-secondary);
+}
+
+/* A set-aside step's clock in the secondary ink, and the line saying when it comes back. */
+.crewlet-stepper--plan .crewlet-stepper__step--set-aside .crewlet-stepper__mark {
+  color: var(--color-text-secondary);
+}
+
+.crewlet-stepper__until {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-snug);
+}
+
+.crewlet-stepper__revision {
+  display: inline-flex;
+}
+
+/* THE REMOVED LIST: the steps a revision dropped, under the plan, struck through. */
+.crewlet-stepper__removed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding-inline: var(--spacing-2);
+  font-family: var(--font-family-sans);
+}
+
+.crewlet-stepper__removed-title {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--font-line-height-snug);
+}
+
+.crewlet-stepper__removed-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-line-height-snug);
+  overflow-wrap: anywhere;
+}
+
+.crewlet-stepper__removed-list del {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
 /* The body is the step's own content, so it takes the primary ink at the regular weight. */
 .crewlet-stepper__body {
   display: flex;
