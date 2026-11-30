@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type HTMLAttributes } from 'react';
-import { CheckGlyph, ChevronDownGlyph, ChevronRightGlyph, MinusGlyph, XGlyph } from '@crewlethq/icons/glyphs';
+import { CheckGlyph, ChevronDownGlyph, ChevronRightGlyph, ClockGlyph, MinusGlyph, XGlyph } from '@crewlethq/icons/glyphs';
 import { useAnnouncer } from '../Announcer/index.js';
 import { Spinner } from '../Spinner/index.js';
 import { StatusDot } from '../StatusDot/index.js';
@@ -7,13 +7,14 @@ import { Tag } from '../Tag/index.js';
 import { cx } from '../utils/cx.js';
 import type { Tone } from '../utils/tone.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
-import type { StepperStep } from './Stepper.js';
+import type { StepperRemovedStep, StepperStep } from './Stepper.js';
 
 /**
  * Where one step of a plan stands (`variant="plan"`), each step on its own:
  * `next` is the one to do now, `waiting` waits on an earlier step,
- * `in-progress` is being done, `checking` is being verified, and `failed` is
- * a check that found it not done yet.
+ * `in-progress` is being done, `checking` is being verified, `failed` is a
+ * check that found it not done yet, `set-aside` is put off until a time (see
+ * `until`), and `not-needed` is a change that found nothing to change.
  */
 export type StepperPlanState =
   | 'done'
@@ -23,7 +24,9 @@ export type StepperPlanState =
   | 'checking'
   | 'failed'
   | 'optional'
-  | 'skipped';
+  | 'skipped'
+  | 'set-aside'
+  | 'not-needed';
 
 export const STEPPER_PLAN_STATES = [
   'done',
@@ -34,6 +37,8 @@ export const STEPPER_PLAN_STATES = [
   'failed',
   'optional',
   'skipped',
+  'set-aside',
+  'not-needed',
 ] as const satisfies readonly StepperPlanState[];
 
 /** The words each state is shown and said with: "Turn Google Play on, Next". */
@@ -48,10 +53,28 @@ export const STEPPER_PLAN_LABELS: StepperPlanLabels = {
   failed: 'Failed',
   optional: 'Optional',
   skipped: 'Skipped',
+  'set-aside': 'Set aside',
+  'not-needed': 'Already so',
+};
+
+/** What a revision did to a step, drawn as a chip beside its state. */
+export type StepperPlanMark = 'new' | 'edited';
+
+export const STEPPER_PLAN_MARKS = ['new', 'edited'] as const satisfies readonly StepperPlanMark[];
+
+/** The words each revision mark is shown and said with. */
+export type StepperPlanMarkLabels = Record<StepperPlanMark, string>;
+
+export const STEPPER_PLAN_MARK_LABELS: StepperPlanMarkLabels = {
+  new: 'New',
+  edited: 'Edited',
 };
 
 /** The states the current step may be in: the ones a reader acts on or watches. */
-const ACTIVE: ReadonlySet<StepperPlanState> = new Set(['next', 'in-progress', 'checking', 'failed']);
+const ACTIVE: ReadonlySet<StepperPlanState> = new Set(['next', 'in-progress', 'checking', 'failed', 'set-aside']);
+
+/** The finished states whose body `collapseDone` folds away. */
+const FINISHED: ReadonlySet<StepperPlanState> = new Set(['done', 'not-needed']);
 
 const TAG_TONE: Record<StepperPlanState, Tone> = {
   done: 'success',
@@ -62,7 +85,11 @@ const TAG_TONE: Record<StepperPlanState, Tone> = {
   failed: 'danger',
   optional: 'neutral',
   skipped: 'neutral',
+  'set-aside': 'neutral',
+  'not-needed': 'success',
 };
+
+const MARK_TONE: Record<StepperPlanMark, Tone> = { new: 'info', edited: 'neutral' };
 
 /** Each step's state: its own, or by position against the current step (`at`). */
 export function planStates(steps: readonly StepperStep[], at: number): StepperPlanState[] {
@@ -74,14 +101,26 @@ export function checkPlanCurrent(steps: readonly StepperStep[], at: number): voi
   const state = at < steps.length ? planStates(steps, at)[at] : undefined;
   if (state !== undefined && !ACTIVE.has(state)) {
     throw new RangeError(
-      `Stepper plan step "${steps[at]!.id}" is current, so it must be next, in-progress, checking or failed; it is ${state}`,
+      `Stepper plan step "${steps[at]!.id}" is current, so it must be next, in-progress, checking, failed or set-aside; it is ${state}`,
     );
+  }
+}
+
+/** Refuses a removed step that repeats one, or that is still among the steps. */
+export function checkPlanRemoved(steps: readonly StepperStep[], removed: readonly StepperRemovedStep[]): void {
+  const kept = new Set(steps.map((step) => step.id));
+  const seen = new Set<string>();
+  for (const step of removed) {
+    if (seen.has(step.id)) throw new RangeError(`Stepper removed step ids must be unique; "${step.id}" is used twice`);
+    if (kept.has(step.id)) throw new RangeError(`Stepper step "${step.id}" is both in the plan and removed from it`);
+    seen.add(step.id);
   }
 }
 
 function PlanMark({ state, index }: { state: StepperPlanState; index: number }) {
   switch (state) {
     case 'done':
+    case 'not-needed':
       return <CheckGlyph size="xs" className="crewlet-stepper__check" />;
     case 'next':
       return <StatusDot tone="brand" className="crewlet-stepper__dot" />;
@@ -93,6 +132,8 @@ function PlanMark({ state, index }: { state: StepperPlanState; index: number }) 
       return <XGlyph size="xs" />;
     case 'skipped':
       return <MinusGlyph size="xs" />;
+    case 'set-aside':
+      return <ClockGlyph size="xs" />;
     default:
       return <span className="crewlet-stepper__number">{index + 1}</span>;
   }
@@ -104,17 +145,35 @@ export interface StepperPlanProps {
   at: number;
   label: string;
   stateLabels?: Partial<StepperPlanLabels> | undefined;
+  markLabels?: Partial<StepperPlanMarkLabels> | undefined;
+  removed: readonly StepperRemovedStep[];
+  removedLabel: string;
   collapseDone: boolean;
   attributes: HTMLAttributes<HTMLOListElement>;
 }
 
 /** The plan form of `Stepper`; see `variant` there. */
-export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attributes }: StepperPlanProps) {
+export function StepperPlan({
+  steps,
+  at,
+  label,
+  stateLabels,
+  markLabels,
+  removed,
+  removedLabel,
+  collapseDone,
+  attributes,
+}: StepperPlanProps) {
   const words = useMemo(() => (stateLabels ? { ...STEPPER_PLAN_LABELS, ...stateLabels } : STEPPER_PLAN_LABELS), [stateLabels]);
+  const marks = useMemo(
+    () => (markLabels ? { ...STEPPER_PLAN_MARK_LABELS, ...markLabels } : STEPPER_PLAN_MARK_LABELS),
+    [markLabels],
+  );
   const states = useMemo(() => planStates(steps, at), [steps, at]);
   const base = useId();
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const labels = useRef(new Map<string, HTMLElement>());
+  const untils = useRef(new Map<string, HTMLElement>());
   const said = useRef<ReadonlyMap<string, StepperPlanState> | null>(null);
   const announce = useAnnouncer();
 
@@ -129,7 +188,8 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
       const was = before.get(id);
       if (was === undefined || was === state) continue;
       const text = labels.current.get(id)?.textContent?.trim();
-      if (text) lines.push(`${text}, ${words[state]}`);
+      const until = state === 'set-aside' ? untils.current.get(id)?.textContent?.trim() : undefined;
+      if (text) lines.push(until ? `${text}, ${words[state]}, ${until}` : `${text}, ${words[state]}`);
     }
     if (lines.length > 0) announce(lines.join('. '));
   }, [steps, states, words, announce]);
@@ -141,7 +201,7 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
       return next;
     });
 
-  return (
+  const list = (
     // The role is restated for WebKit, which drops it from a list with no markers.
     // eslint-disable-next-line jsx-a11y/no-redundant-roles
     <ol
@@ -155,8 +215,11 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
         const current = index === at;
         const id = `${base}-${index}`;
         const hasBody = step.body !== undefined && step.body !== null && step.body !== false;
-        const collapsible = collapseDone && state === 'done' && hasBody;
+        const collapsible = collapseDone && FINISHED.has(state) && hasBody;
         const shown = !collapsible || open.has(step.id);
+        const until = state === 'set-aside' && step.until !== undefined && step.until !== null && step.until !== false;
+        const mark = step.mark;
+        const named = [`${id}-name`, `${id}-state`, until && `${id}-until`, mark && `${id}-mark`].filter(Boolean).join(' ');
         const title = (
           <>
             <span id={`${id}-name`} className="crewlet-stepper__label">
@@ -174,7 +237,15 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
               <Tag size="xs" variant={TAG_TONE[state]}>
                 {words[state]}
               </Tag>
+              {until || mark ? <VisuallyHidden>,</VisuallyHidden> : null}
             </span>
+            {mark ? (
+              <span id={`${id}-mark`} className="crewlet-stepper__revision">
+                <Tag size="xs" appearance="outline" variant={MARK_TONE[mark]}>
+                  {marks[mark]}
+                </Tag>
+              </span>
+            ) : null}
             {collapsible ? (
               shown ? (
                 <ChevronDownGlyph size="xs" className="crewlet-stepper__chevron" />
@@ -193,7 +264,7 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
               current && 'crewlet-stepper__step--current',
             )}
             aria-current={current ? 'step' : undefined}
-            aria-labelledby={`${id}-name ${id}-state`}
+            aria-labelledby={named}
           >
             <div className="crewlet-stepper__row">
               <span className="crewlet-stepper__mark" aria-hidden="true">
@@ -204,7 +275,7 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
                   <button
                     type="button"
                     className="crewlet-stepper__title crewlet-stepper__toggle"
-                    aria-labelledby={`${id}-name ${id}-state`}
+                    aria-labelledby={named}
                     aria-expanded={shown}
                     aria-controls={`${id}-body`}
                     onClick={() => toggle(step.id)}
@@ -214,6 +285,19 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
                 ) : (
                   <span className="crewlet-stepper__title">{title}</span>
                 )}
+                {until ? (
+                  <span id={`${id}-until`} className="crewlet-stepper__until">
+                    <span
+                      ref={(element) => {
+                        if (element) untils.current.set(step.id, element);
+                        else untils.current.delete(step.id);
+                      }}
+                    >
+                      {step.until}
+                    </span>
+                    {mark ? <VisuallyHidden>,</VisuallyHidden> : null}
+                  </span>
+                ) : null}
                 {step.description ? <span className="crewlet-stepper__description">{step.description}</span> : null}
                 {hasBody ? (
                   <div id={`${id}-body`} className="crewlet-stepper__body" hidden={!shown}>
@@ -226,5 +310,24 @@ export function StepperPlan({ steps, at, label, stateLabels, collapseDone, attri
         );
       })}
     </ol>
+  );
+  if (removed.length === 0) return list;
+  return (
+    <>
+      {list}
+      <div className="crewlet-stepper__removed">
+        <span id={`${base}-removed`} className="crewlet-stepper__removed-title">
+          {removedLabel}
+        </span>
+        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
+        <ul role="list" className="crewlet-stepper__removed-list" aria-labelledby={`${base}-removed`}>
+          {removed.map((step) => (
+            <li key={step.id}>
+              <del>{step.label}</del>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }

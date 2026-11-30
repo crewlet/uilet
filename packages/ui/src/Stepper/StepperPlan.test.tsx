@@ -1,7 +1,7 @@
 /**
  * The plan form of `Stepper`: each step's own state shown once in words and
  * as a mark, the current step marked and lifted, state changes announced,
- * and done steps folding their body away.
+ * done steps folding their body away, and a revision's marks and removed steps.
  */
 
 import { act, cleanup, render, screen, within } from '@testing-library/react';
@@ -10,8 +10,17 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { contrast, flatten, OPAQUE_SURFACES, parseHex } from '@crewlethq/tokens/test/palette';
 import { channels, installThemed, themeColours } from '../../../../apps/ui-tests/src/cascade.js';
+import { CheckGlyph, ClockGlyph } from '@crewlethq/icons/glyphs';
 import { Announcer } from '../Announcer/index.js';
-import { STEPPER_PLAN_LABELS, STEPPER_PLAN_STATES, Stepper, type StepperPlanState, type StepperStep } from './index.js';
+import {
+  STEPPER_PLAN_LABELS,
+  STEPPER_PLAN_MARK_LABELS,
+  STEPPER_PLAN_MARKS,
+  STEPPER_PLAN_STATES,
+  Stepper,
+  type StepperPlanState,
+  type StepperStep,
+} from './index.js';
 
 let uninstall: (() => void) | undefined;
 afterEach(() => {
@@ -65,6 +74,8 @@ describe('each step says where it stands', () => {
     expect(mark('in-progress').querySelector('.is-pulsing')).not.toBeNull();
     expect(mark('checking').querySelector('.crewlet-spinner')).not.toBeNull();
     expect(mark('waiting').textContent).toBe(String(STEPPER_PLAN_STATES.indexOf('waiting') + 1));
+    expect(mark('set-aside').innerHTML).toBe(render(<ClockGlyph size="xs" />).container.innerHTML);
+    expect(mark('not-needed').innerHTML).toBe(render(<CheckGlyph size="xs" className="crewlet-stepper__check" />).container.innerHTML);
     for (const state of STEPPER_PLAN_STATES) expect(mark(state).getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -116,12 +127,137 @@ describe('the current step', () => {
     expect(items().some((item) => item.hasAttribute('aria-current'))).toBe(false);
   });
 
-  test('must be under way: a done, waiting, optional or skipped current step is refused', () => {
-    for (const state of ['done', 'waiting', 'optional', 'skipped'] as const) {
+  test('must be under way: a done, waiting, optional, skipped or not-needed current step is refused', () => {
+    for (const state of ['done', 'waiting', 'optional', 'skipped', 'not-needed'] as const) {
       expect(() =>
         render(<Stepper variant="plan" label="Plan" steps={[{ id: 'a', label: 'A', state }]} current="a" />),
-      ).toThrow(/must be next, in-progress, checking or failed/);
+      ).toThrow(/must be next, in-progress, checking, failed or set-aside/);
     }
+  });
+
+  test('may be set aside: a plan parked on a wait still stands at it', () => {
+    render(<Stepper variant="plan" label="Plan" steps={[{ id: 'a', label: 'Wait', state: 'set-aside' }]} current="a" />);
+    expect(screen.getByRole('listitem').getAttribute('aria-current')).toBe('step');
+  });
+});
+
+/** Setting a repository variable, revised after the deploy's watch was set. */
+const REVISED: StepperStep[] = [
+  { id: 'variable', label: 'Add the repository variable', description: 'Outside · GitHub', state: 'done' },
+  { id: 'budget', label: 'Raise the Release agent’s budget', description: 'Crewlet · Budgets', state: 'not-needed' },
+  {
+    id: 'deploy',
+    label: 'Wait for the next deploy run',
+    description: 'Watching acme/web · deploy.yml',
+    state: 'set-aside',
+    until: 'Back Wed 2 Dec',
+    mark: 'edited',
+  },
+  { id: 'log', label: 'The deploy log shows the value', description: 'Check · GitHub', state: 'waiting', mark: 'new' },
+];
+
+describe('a set-aside step', () => {
+  test('says when it comes back, in its name and on its own line', () => {
+    const steps = REVISED.map(({ mark: _mark, ...step }) => step);
+    render(<Stepper variant="plan" label="Plan" steps={steps} current="deploy" />);
+    const item = screen.getByRole('listitem', { name: 'Wait for the next deploy run, Set aside, Back Wed 2 Dec' });
+    expect(within(item).getByText('Back Wed 2 Dec').closest('.crewlet-stepper__until')).not.toBeNull();
+  });
+
+  test('draws its until line only while it is set aside', () => {
+    const steps = REVISED.map((step) =>
+      step.id === 'deploy' ? { ...step, state: 'done' as const, mark: undefined } : step.id === 'log' ? { ...step, state: 'next' as const } : step,
+    );
+    render(<Stepper variant="plan" label="Plan" steps={steps} current="log" />);
+    expect(screen.queryByText('Back Wed 2 Dec')).toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Wait for the next deploy run, Done' })).toBeTruthy();
+  });
+});
+
+describe('a not-needed step', () => {
+  test('reads "Already so", and folds its body as a done step does', async () => {
+    const steps = REVISED.map((step) => (step.id === 'budget' ? { ...step, body: <p>It is already 2 million tokens.</p> } : step));
+    render(<Stepper variant="plan" label="Plan" steps={steps} current="deploy" collapseDone />);
+    const toggle = screen.getByRole('button', { name: 'Raise the Release agent’s budget, Already so' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(toggle);
+    expect(screen.getByText('It is already 2 million tokens.').closest('[hidden]')).toBeNull();
+  });
+});
+
+describe('a revision marks what it changed', () => {
+  test('a new or edited step carries its chip, said after its state', () => {
+    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" />);
+    const edited = screen.getByRole('listitem', { name: 'Wait for the next deploy run, Set aside, Back Wed 2 Dec, Edited' });
+    const added = screen.getByRole('listitem', { name: 'The deploy log shows the value, Waiting, New' });
+    for (const [item, word] of [
+      [edited, STEPPER_PLAN_MARK_LABELS.edited],
+      [added, STEPPER_PLAN_MARK_LABELS.new],
+    ] as const) {
+      const chip = within(item).getByText(word);
+      expect(chip.closest('.crewlet-stepper__revision')).not.toBeNull();
+      expect(chip.closest('.crewlet-stepper__title')).not.toBeNull();
+    }
+    expect(screen.getByRole('listitem', { name: 'Add the repository variable, Done' })).toBeTruthy();
+  });
+
+  test('every mark has its own words, and they can be replaced', () => {
+    expect(STEPPER_PLAN_MARKS.map((mark) => STEPPER_PLAN_MARK_LABELS[mark])).toEqual(['New', 'Edited']);
+    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" markLabels={{ new: 'Added' }} />);
+    expect(screen.getByRole('listitem', { name: 'The deploy log shows the value, Waiting, Added' })).toBeTruthy();
+  });
+
+  test('a mark is not a change of state, so it is never announced', () => {
+    const { rerender } = render(
+      <>
+        <Announcer />
+        <Stepper variant="plan" label="Plan" steps={REVISED.map(({ mark: _mark, ...step }) => step)} current="deploy" />
+      </>,
+    );
+    act(() =>
+      rerender(
+        <>
+          <Announcer />
+          <Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" />
+        </>,
+      ),
+    );
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+});
+
+describe('the steps a revision removed', () => {
+  const REMOVED = [
+    { id: 'ask', label: 'Ask an administrator to add the variable' },
+    { id: 'rerun', label: 'Re-run the deploy by hand' },
+  ];
+
+  test('are listed after the plan, under their own name, struck through', () => {
+    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={REMOVED} />);
+    const plan = screen.getByRole('list', { name: 'Plan' });
+    const gone = screen.getByRole('list', { name: 'Removed' });
+    expect(plan.compareDocumentPosition(gone) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(plan).getAllByRole('listitem')).toHaveLength(REVISED.length);
+    expect(within(gone).getAllByRole('listitem').map((item) => item.textContent)).toEqual(REMOVED.map((step) => step.label));
+    expect(within(gone).getByText('Re-run the deploy by hand').tagName).toBe('DEL');
+  });
+
+  test('take the name they are given, and draw nothing when there are none', () => {
+    const { rerender } = render(
+      <Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={REMOVED} removedLabel="Dropped" />,
+    );
+    expect(screen.getByRole('list', { name: 'Dropped' })).toBeTruthy();
+    rerender(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={[]} />);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+  });
+
+  test('are refused when one repeats, or is still a step of the plan', () => {
+    expect(() =>
+      render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={[REMOVED[0]!, REMOVED[0]!]} />),
+    ).toThrow(/removed step ids must be unique; "ask"/);
+    expect(() =>
+      render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={[{ id: 'log', label: 'Log' }]} />),
+    ).toThrow(/"log" is both in the plan and removed from it/);
   });
 });
 
@@ -147,6 +283,26 @@ describe('a change of state is announced', () => {
     );
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.textContent).toBe('Invite the company reader, Done. Turn agents on, Next');
+  });
+
+  test('a step set aside is said with when it comes back', () => {
+    const at = (deploy: StepperPlanState) =>
+      REVISED.map(({ mark: _mark, ...step }) => (step.id === 'deploy' ? { ...step, state: deploy } : step));
+    const { rerender } = render(
+      <>
+        <Announcer />
+        <Stepper variant="plan" label="Plan" steps={at('next')} current="deploy" />
+      </>,
+    );
+    act(() =>
+      rerender(
+        <>
+          <Announcer />
+          <Stepper variant="plan" label="Plan" steps={at('set-aside')} current="deploy" />
+        </>,
+      ),
+    );
+    expect(screen.getByRole('status').textContent).toBe('Wait for the next deploy run, Set aside, Back Wed 2 Dec');
   });
 });
 
@@ -180,6 +336,22 @@ test('axe finds nothing to report', async () => {
   expect(result.violations.map((violation) => violation.id)).toEqual([]);
 });
 
+test('axe finds nothing to report in a revision', async () => {
+  const steps = REVISED.map((step) => (step.id === 'budget' ? { ...step, body: <p>Already 2 million.</p> } : step));
+  const { container } = render(
+    <Stepper
+      variant="plan"
+      label="Set EXPERIMENT_FLAG for acme/web"
+      steps={steps}
+      current="deploy"
+      collapseDone
+      removed={[{ id: 'ask', label: 'Ask an administrator' }]}
+    />,
+  );
+  const result = await axe.run(container, { rules: { region: { enabled: false } } });
+  expect(result.violations.map((violation) => violation.id)).toEqual([]);
+});
+
 describe('what the plan is drawn in', () => {
   test('each mark takes its state’s soft tint under its ink, and the ink clears 4.5:1 on every rung', () => {
     const PAIRS: Partial<Record<StepperPlanState, [string, string]>> = {
@@ -187,6 +359,7 @@ describe('what the plan is drawn in', () => {
       'in-progress': ['color-feedback-info-soft', 'color-feedback-info-ink'],
       checking: ['color-feedback-info-soft', 'color-feedback-info-ink'],
       failed: ['color-feedback-danger-soft', 'color-feedback-danger-ink'],
+      'not-needed': ['color-feedback-success-soft', 'color-feedback-success-ink'],
     };
     for (const theme of ['dark', 'light'] as const) {
       uninstall?.();
@@ -207,6 +380,26 @@ describe('what the plan is drawn in', () => {
         const mark = getComputedStyle(container.querySelector(`.crewlet-stepper__step--${state} .crewlet-stepper__mark`)!);
         expect(mark.borderTopStyle, `${theme} ${state}`).toBe('dashed');
       }
+      const clock = getComputedStyle(container.querySelector('.crewlet-stepper__step--set-aside .crewlet-stepper__mark')!);
+      expect(channels(clock.color), `${theme} set-aside`).toEqual(parseHex(palette.get(token('color-text-secondary')) ?? ''));
+    }
+  });
+
+  test('the until line and the removed title are the secondary ink, a removed step the tertiary ink struck through', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      uninstall?.();
+      uninstall = installThemed(theme, 'Stepper/Stepper.css');
+      cleanup();
+      const palette = themeColours(theme);
+      const ink = (name: string) => parseHex(palette.get(token(name)) ?? '');
+      render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" removed={[{ id: 'ask', label: 'Ask' }]} />);
+      expect(channels(getComputedStyle(screen.getByText('Back Wed 2 Dec').closest('.crewlet-stepper__until')!).color)).toEqual(
+        ink('color-text-secondary'),
+      );
+      expect(channels(getComputedStyle(screen.getByText('Removed')).color)).toEqual(ink('color-text-secondary'));
+      const struck = screen.getByText('Ask');
+      expect(channels(getComputedStyle(struck).color), theme).toEqual(ink('color-text-tertiary'));
+      expect(getComputedStyle(struck).textDecoration).toContain('line-through');
     }
   });
 

@@ -301,6 +301,7 @@ export const PlanStates: Story = {
             label: `A step that is ${state.replace('-', ' ')}`,
             description: state === 'waiting' || state === 'optional' ? 'Outside · Play Console' : 'Crewlet · Integrations',
             state,
+            until: state === 'set-aside' ? 'Back Wed 2 Dec' : undefined,
           }))}
         />
       </PlanCard>
@@ -323,6 +324,62 @@ export const PlanComplete: Story = {
             state: step.state === 'optional' || step.state === 'skipped' ? 'skipped' : 'done',
             body: step.id === 'enabled' ? body : undefined,
           }))}
+        />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/**
+ * A REVISED PLAN: steps a revision added or edited carry a `mark` chip ("New",
+ * "Edited") said after their state, a wait put off until a time is `set-aside`
+ * with its `until` line, a change that found nothing to change is `not-needed`
+ * ("Already so"), and the steps the revision dropped are listed under the plan
+ * by `removed`.
+ */
+export const PlanRevised: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Set EXPERIMENT_FLAG for acme/web's deploy">
+        <Text variant="caption" tone="secondary">
+          Updated: no agent may set repository variables, so the deploy log is checked instead.
+        </Text>
+        <Stepper
+          variant="plan"
+          label="Set EXPERIMENT_FLAG for acme/web's deploy"
+          current="deploy"
+          collapseDone
+          removed={[{ id: 'ask', label: 'Ask the Release agent to set the variable' }]}
+          steps={[
+            {
+              id: 'variable',
+              label: 'Add the repository variable',
+              description: 'Outside · GitHub',
+              state: 'done',
+              body: <ReceiptStrip tone="success">You marked it done.</ReceiptStrip>,
+            },
+            {
+              id: 'budget',
+              label: "Raise the Release agent's budget",
+              description: 'Crewlet · Budgets',
+              state: 'not-needed',
+            },
+            {
+              id: 'deploy',
+              label: 'Wait for the next deploy run',
+              description: 'Watching acme/web · deploy.yml',
+              state: 'set-aside',
+              until: 'Back Wed 2 Dec',
+              mark: 'edited',
+            },
+            {
+              id: 'log',
+              label: 'The deploy log shows the value',
+              description: 'Check · GitHub',
+              state: 'waiting',
+              mark: 'new',
+            },
+          ]}
         />
       </PlanCard>
     </BothThemes>

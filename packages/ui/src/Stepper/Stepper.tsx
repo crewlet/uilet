@@ -4,7 +4,15 @@ import { StatusDot } from '../StatusDot/index.js';
 import { cx } from '../utils/cx.js';
 import type { Tone } from '../utils/tone.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
-import { checkPlanCurrent, StepperPlan, type StepperPlanLabels, type StepperPlanState } from './StepperPlan.js';
+import {
+  checkPlanCurrent,
+  checkPlanRemoved,
+  StepperPlan,
+  type StepperPlanLabels,
+  type StepperPlanMark,
+  type StepperPlanMarkLabels,
+  type StepperPlanState,
+} from './StepperPlan.js';
 
 /**
  * The state the CURRENT step is in, drawn as its chip's soft tint under its
@@ -64,6 +72,17 @@ export interface StepperStep {
   state?: StepperPlanState | undefined;
   /** In a plan, the step's own content under its description: an approval card, a link, a failed check's message. */
   body?: ReactNode;
+  /** In a plan, when a `set-aside` step comes back: "Back Wed 2 Dec". Drawn on a set-aside step only. */
+  until?: ReactNode;
+  /** In a plan, what the latest revision did to the step: `new` or `edited`, drawn as a chip beside its state. */
+  mark?: StepperPlanMark | undefined;
+}
+
+/** A step a plan's revision dropped, listed under the plan. */
+export interface StepperRemovedStep {
+  /** Unique among the removed steps, and not one of the plan's steps. */
+  id: string;
+  label: ReactNode;
 }
 
 export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'children' | 'onSelect'> {
@@ -126,7 +145,13 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
   variant?: StepperVariant | undefined;
   /** In a plan, the words each state is shown and said with. */
   stateLabels?: Partial<StepperPlanLabels> | undefined;
-  /** In a plan, a done step's body folds away behind its title, which opens it again. */
+  /** In a plan, the words each revision mark is shown and said with. */
+  markLabels?: Partial<StepperPlanMarkLabels> | undefined;
+  /** In a plan, the steps a revision dropped, drawn struck through in a list after the plan's. */
+  removed?: readonly StepperRemovedStep[] | undefined;
+  /** In a plan, what the removed list is called. "Removed" by default. */
+  removedLabel?: string | undefined;
+  /** In a plan, a done or not-needed step's body folds away behind its title, which opens it again. */
   collapseDone?: boolean | undefined;
 }
 
@@ -163,6 +188,8 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
  * that it is in the warning hue. A current step whose state is anything but
  * ordinary work says so in its own words ("Review · sent back").
  */
+const NONE: readonly StepperRemovedStep[] = [];
+
 export function Stepper({
   steps,
   current,
@@ -177,6 +204,9 @@ export function Stepper({
   attentionLabel = 'Needs attention',
   variant = 'sequence',
   stateLabels,
+  markLabels,
+  removed = NONE,
+  removedLabel = 'Removed',
   collapseDone = false,
   className,
   ...rest
@@ -199,6 +229,7 @@ export function Stepper({
   }
   if (variant === 'plan') {
     checkPlanCurrent(steps, at);
+    checkPlanRemoved(steps, removed);
     if (steps.length === 0) return null;
     return (
       <StepperPlan
@@ -206,6 +237,9 @@ export function Stepper({
         at={at}
         label={label}
         stateLabels={stateLabels}
+        markLabels={markLabels}
+        removed={removed}
+        removedLabel={removedLabel}
         collapseDone={collapseDone}
         attributes={{ ...rest, className }}
       />
