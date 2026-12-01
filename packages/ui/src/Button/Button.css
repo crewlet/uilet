@@ -187,6 +187,24 @@
 }
 
 /*
+ * WRAP: words too long for the line run onto more lines, start-aligned, and
+ * the box never grows past its line. min-height keeps the control step.
+ */
+.crewlet-btn--wrap {
+  max-width: 100%;
+  padding-block: var(--spacing-1);
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.crewlet-btn--wrap .crewlet-btn__label {
+  display: inline;
+  min-width: 0;
+}
+
+/*
  * Primary: the accent fill, and the one action on the screen.
  *
  * `accent` is the same recipe under the other name it is written as. They are

@@ -47,6 +47,12 @@ interface ButtonLook {
    * it.
    */
   flush?: boolean | undefined;
+  /**
+   * Its words wrap onto more lines where its line is too narrow for them,
+   * start-aligned, and the box never grows past its line: a name a person reads
+   * whole, such as a plan step's Open and the place it opens.
+   */
+  wrap?: boolean | undefined;
   className?: string | undefined;
   children?: ReactNode;
 }
@@ -90,7 +96,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
 }
 
 function buttonClass(
-  { variant = 'primary', size = 'medium', shape = 'square', block, flush, className }: ButtonLook,
+  { variant = 'primary', size = 'medium', shape = 'square', block, flush, wrap, className }: ButtonLook,
   extra?: string,
 ) {
   return cx(
@@ -100,6 +106,7 @@ function buttonClass(
     `crewlet-btn--${shape}`,
     block && 'crewlet-btn--block',
     flush && 'crewlet-btn--flush',
+    wrap && 'crewlet-btn--wrap',
     extra,
     className,
   );
@@ -147,6 +154,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     trailingIcon,
     block,
     flush,
+    wrap,
     className,
     type = 'button',
     asChild = false,
@@ -164,7 +172,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const reasonId = useId();
   const tip = typeof tooltip === 'string' ? heldHint(tooltip, disabledReason) : tooltip ? disabledReason : undefined;
-  const look = { variant, size, shape, leadingIcon, trailingIcon, block, flush, className, children };
+  const look = { variant, size, shape, leadingIcon, trailingIcon, block, flush, wrap, className, children };
   const classes = buttonClass(look, loading ? 'crewlet-btn--loading' : undefined);
 
   if (asChild) {
@@ -250,6 +258,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
     trailingIcon,
     block,
     flush,
+    wrap,
     className,
     external = false,
     title,
@@ -263,7 +272,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
     <a
       {...rest}
       ref={ref}
-      className={buttonClass({ variant, size, shape, block, flush, className })}
+      className={buttonClass({ variant, size, shape, block, flush, wrap, className })}
       title={title}
       aria-label={rest['aria-label'] ?? (children === undefined ? title : undefined)}
       target={external ? '_blank' : rest.target}
