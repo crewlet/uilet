@@ -432,6 +432,41 @@ test('a flush button takes back its own inset at its start and rings inside', ()
   }
 });
 
+// A NAME READ WHOLE WRAPS WITHIN ITS LINE: a wrapping button and link let
+// their words run onto more lines, start-aligned, and never grow past the
+// line, at the control step's height; every other button keeps one line.
+// Mutation: drop the rule or the class, and this fails.
+test('a wrapping button keeps to its line and wraps its words, start-aligned', () => {
+  const uninstall = installSheets('Button/Button.css');
+  try {
+    render(
+      <div style={{ width: '160px' }}>
+        <Button variant="secondary" size="small" wrap>
+          Open Site Reliability Engineer's App Store Connect identity
+        </Button>
+        <ButtonLink href="#/agents" variant="ghost" size="small" wrap>
+          Open Site Reliability Engineer on App Store Connect
+        </ButtonLink>
+        <Button size="small">Open</Button>
+      </div>,
+    );
+    for (const control of [
+      screen.getByRole('button', { name: /^Open Site Reliability/ }),
+      screen.getByRole('link', { name: /^Open Site Reliability/ }),
+    ]) {
+      expect(control.classList.contains('crewlet-btn--wrap')).toBe(true);
+      const style = getComputedStyle(control);
+      expect(style.whiteSpace).toBe('normal');
+      expect(style.maxWidth).toBe('100%');
+      expect(style.textAlign).toBe('start');
+      expect(px(control, 'min-height')).toBe(26);
+    }
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Open' })).whiteSpace).toBe('nowrap');
+  } finally {
+    uninstall();
+  }
+});
+
 describe('a held control says why in the kit Tooltip, when asked to', () => {
   const tip = () => document.querySelector<HTMLElement>('[role="tooltip"]');
   const rest = () =>

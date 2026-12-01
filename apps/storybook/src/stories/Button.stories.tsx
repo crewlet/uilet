@@ -81,6 +81,20 @@ export const Register: Story = {
 
 export const Pill: Story = { args: { shape: 'pill', children: 'Get started' } };
 
+/** A name read whole, in a column too narrow for it: its words wrap, and the box keeps to the line. */
+export const Wrap: Story = {
+  render: () => (
+    <div style={{ width: 220, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
+      <Button variant="secondary" size="small" wrap>
+        Open Site Reliability Engineer&apos;s App Store Connect identity
+      </Button>
+      <Button variant="secondary" size="small" wrap>
+        Open Inbox
+      </Button>
+    </div>
+  ),
+};
+
 export const Disabled: Story = { args: { disabled: true } };
 
 /**
