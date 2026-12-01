@@ -152,6 +152,11 @@ export const AppStoreConnect: Story = { render: () => <Opened {...APPLE} /> };
 /** Back here: the file Apple gave, its key ID read from the name. */
 export const BackHere: Story = { render: () => <Opened {...APPLE} startAt="back" /> };
 
+const HANDED_KEY = new File(['-----BEGIN PRIVATE KEY-----'], 'AuthKey_7KQ4M2ZX9P.p8', { type: 'application/octet-stream' });
+
+/** Handed over: the desktop app downloaded the key during a plan step and gave it to the sheet, which takes it as if chosen. */
+export const HandedByTheApp: Story = { render: () => <Opened {...APPLE} handed={{ file: HANDED_KEY, from: 'the Crewlet app' }} /> };
+
 /** Back here with a second value under the key ID, typed and optional: the team's vendor number, digits. */
 export const BackHereWithDetail: Story = {
   render: () => (

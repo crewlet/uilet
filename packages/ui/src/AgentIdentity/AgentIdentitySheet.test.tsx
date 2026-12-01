@@ -167,6 +167,29 @@ test('reads the key ID from the file\'s name and sends the file, the ID and noth
   expect(onCheck).toHaveBeenCalledWith({ made: false, file, field: '7KQ4M2ZX9P' });
 });
 
+test('takes a handed file as if it were chosen, says who handed it over, and opens where it is shown', () => {
+  const file = new File(['-----BEGIN PRIVATE KEY-----'], 'AuthKey_7KQ4M2ZX9P.p8', { type: 'application/octet-stream' });
+  const { onCheck } = sheet({ handed: { file, from: 'the Crewlet app' } });
+  expect((within(dialog()).getByRole('textbox', { name: 'Key ID' }) as HTMLInputElement).value).toBe('7KQ4M2ZX9P');
+  expect(within(dialog()).getByText(/Handed over by the Crewlet app\./)).toBeTruthy();
+  fireEvent.click(button('Check'));
+  expect(onCheck).toHaveBeenCalledWith({ made: false, file, field: '7KQ4M2ZX9P' });
+});
+
+test('a file chosen after a handed one takes its place, and the hand-over note goes', () => {
+  const handed = new File(['k'], 'AuthKey_7KQ4M2ZX9P.p8', { type: 'application/octet-stream' });
+  sheet({ handed: { file: handed, from: 'the Crewlet app' } });
+  chooseFile('AuthKey_3HN8RT6YQ1.p8');
+  expect((within(dialog()).getByRole('textbox', { name: 'Key ID' }) as HTMLInputElement).value).toBe('3HN8RT6YQ1');
+  expect(within(dialog()).queryByText(/Handed over by/)).toBeNull();
+});
+
+test('a handed file of another kind is refused like a chosen one', () => {
+  sheet({ handed: { file: new File(['x'], 'notes.txt'), from: 'the Crewlet app' } });
+  expect(within(dialog()).getByText('Choose the .p8 file Apple gave you.')).toBeTruthy();
+  expect(within(dialog()).queryByText(/Handed over by/)).toBeNull();
+});
+
 test('refuses a file of another kind and says which one to choose', () => {
   sheet();
   fireEvent.click(button('Next'));
