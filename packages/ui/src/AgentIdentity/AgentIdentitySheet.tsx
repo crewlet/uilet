@@ -211,6 +211,12 @@ export interface AgentIdentitySheetProps {
   /** The step the sheet opens on: `back` for a person who holds the new file or token already. */
   startAt?: Exclude<AgentIdentitySheetStep, 'check'> | undefined;
   /**
+   * A file handed in from outside the sheet, as when the Crewlet desktop app
+   * downloaded it during a plan step: taken as if the person had chosen it,
+   * with the walk at the step that shows it. `from` names who handed it over.
+   */
+  handed?: { file: File; from: string } | undefined;
+  /**
    * The dialog the sheet opens in: the kit's `Modal` by default, or an
    * application's own wrapper around it with the same props.
    */
@@ -273,11 +279,14 @@ function Walk({
   reads,
   onCheck,
   startAt = 'vendor',
+  handed,
   modal: Dialog = Modal,
 }: AgentIdentitySheetProps) {
   const [step, setStep] = useState<AgentIdentitySheetStep>(startAt);
   const [reached, setReached] = useState<AgentIdentitySheetStep>(startAt);
   const [file, setFile] = useState<PickedFile | null>(null);
+  const [handedFrom, setHandedFrom] = useState<string | null>(null);
+  const tookHanded = useRef<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [field, setField] = useState('');
   const [detail, setDetail] = useState('');
@@ -383,11 +392,12 @@ function Walk({
     setReached(back);
   };
 
-  const pick = (files: PickedFile[]) => {
+  const pick = (files: PickedFile[], from: string | null = null) => {
     const picked = files[0];
     if (!picked || handIn.kind !== 'file') return;
     // A REFUSED OR NEW FILE TAKES THE OLD ONE'S PLACE WHOLE: neither the old
     // file nor the value read from its name is sent under the new one's error.
+    setHandedFrom(null);
     if (!accepted(picked.file.name, handIn.accept)) {
       setFileError(`Choose the ${handIn.accept} file ${vendor} gave you.`);
       setFile(null);
@@ -396,8 +406,23 @@ function Walk({
     }
     setFileError(null);
     setFile(picked);
+    setHandedFrom(from);
     setField(handIn.field?.fromName?.exec(picked.file.name)?.[1] ?? '');
   };
+
+  // A HANDED FILE IS TAKEN ONCE, as if chosen, and the walk goes to where it is shown.
+  const handedFile = handed?.file;
+  const handedBy = handed?.from;
+  const takesFile = handIn.kind === 'file';
+  const pickHanded = useRef(pick);
+  pickHanded.current = pick;
+  useEffect(() => {
+    if (!takesFile || !handedFile || handedBy === undefined || handedFile === tookHanded.current) return;
+    tookHanded.current = handedFile;
+    pickHanded.current([{ path: handedFile.name, file: handedFile }], handedBy);
+    setStep((at) => (at === 'check' ? at : 'back'));
+    setReached((at) => (STEPS.indexOf(at) < STEPS.indexOf('back') ? 'back' : at));
+  }, [takesFile, handedFile, handedBy]);
 
   const listed = made ? [...(make?.reads ?? []), ...reads] : reads;
   const failed = verdict !== null && !verdict.ok;
@@ -485,7 +510,7 @@ function Walk({
           <FormField label="The file" hideLabel error={fileError ?? undefined}>
             <FileDrop
               title={file ? file.file.name : 'Drop the file here'}
-              hint={file ? 'Chosen. Crewlet reads it once, then seals it.' : handIn.hint}
+              hint={file ? `${handedFrom ? `Handed over by ${handedFrom}.` : 'Chosen.'} Crewlet reads it once, then seals it.` : handIn.hint}
               onFiles={pick}
               actions={
                 <FilePickButton size="small" variant="secondary" accept={handIn.accept} multiple={false} onFiles={pick}>
