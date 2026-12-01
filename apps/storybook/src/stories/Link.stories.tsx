@@ -61,7 +61,7 @@ export const Caption: Story = {
  * hidden "(opens in a new tab)" travels with it.
  */
 export const External: Story = {
-  args: { external: true, href: 'https://docs.crewlet.ai', children: 'the documentation' },
+  args: { external: true, href: 'https://docs.crewlet.com', children: 'the documentation' },
 };
 
 /** A whole row is the target: no underline, and the ring is drawn inside. */
