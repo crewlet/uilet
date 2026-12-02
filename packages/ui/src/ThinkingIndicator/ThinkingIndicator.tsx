@@ -11,6 +11,12 @@ export interface ThinkingIndicatorProps extends Omit<HTMLAttributes<HTMLDivEleme
    */
   status?: string | undefined;
   /**
+   * How long the work has run, such as "7s", drawn after the status words in
+   * tabular figures. A tick changes only this text: the words stay the same
+   * node, so their fade and shimmer never restart. Shown, never announced.
+   */
+  elapsed?: string | undefined;
+  /**
    * What a screen reader is told, once, when the indicator appears.
    * "Thinking" by default, and "Queued" while `queued`. It never changes with
    * `status`, so a reader is not told every step the assistant takes while
@@ -44,8 +50,9 @@ export interface ThinkingIndicatorProps extends Omit<HTMLAttributes<HTMLDivEleme
  *
  * ONE ANNOUNCEMENT. `label` is said once, through a status region that keeps
  * the same words for as long as the indicator stands; the visible line, which
- * changes with every step, is hidden from assistive technology, where the
- * steps are read from their own list.
+ * changes with every step, and the elapsed time, which changes every tick, are
+ * hidden from assistive technology, where the steps are read from their own
+ * list.
  *
  * UNDER REDUCED MOTION the mark holds a still working pose (the main spark
  * tucked, the companion dimmed) and the line is drawn in the secondary ink
@@ -58,7 +65,7 @@ export interface ThinkingIndicatorProps extends Omit<HTMLAttributes<HTMLDivEleme
  * starts to turn. Motion means work under way, and a queued request has none
  * yet.
  */
-export function ThinkingIndicator({ status, label, queued = false, className, ...rest }: ThinkingIndicatorProps) {
+export function ThinkingIndicator({ status, elapsed, label, queued = false, className, ...rest }: ThinkingIndicatorProps) {
   const announced = label ?? (queued ? 'Queued' : 'Thinking');
   return (
     <div {...rest} className={cx('crewlet-thinking', queued && 'crewlet-thinking--queued', className)}>
@@ -68,6 +75,13 @@ export function ThinkingIndicator({ status, label, queued = false, className, ..
         // swapping in place mid shimmer.
         <span key={status} className="crewlet-thinking__status" aria-hidden="true">
           {status}
+        </span>
+      )}
+      {elapsed === undefined || elapsed === '' ? null : (
+        // Outside the keyed line, so a tick neither remounts the words nor
+        // restarts their fade and shimmer.
+        <span className="crewlet-thinking__elapsed" aria-hidden="true">
+          {elapsed}
         </span>
       )}
       <VisuallyHidden>

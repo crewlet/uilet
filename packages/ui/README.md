@@ -40,7 +40,7 @@ import { Button } from '@crewlethq/ui/Button';  // 8 KB of CSS, not 182 KB
 
 | Area | Components |
 | ---- | ---------- |
-| Actions | `Button` and `ButtonLink` (variants `primary`, `secondary`, `outline`, `ghost`, `accent`, `danger`; sizes `small`, `medium`, `large`; shapes `square`, `pill`), `IconButton`, `Menu`, `Link`, `Copyable`, `CopyButton`, `DownloadButton`, `Kbd` |
+| Actions | `Button` and `ButtonLink` (variants `primary`, `secondary`, `outline`, `ghost`, `accent`, `danger`; sizes `small`, `medium`, `large`; shapes `square`, `pill`; a `Button`'s `shortcut`, its keys drawn after the label in its own ink and named in `aria-keyshortcuts`), `IconButton`, `Menu`, `Link`, `Copyable`, `CopyButton`, `DownloadButton`, `Kbd` (a keycap, or the keys as text in the ink around them with `tone="inherit"`) |
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `StepTimeline` (a process's steps, one plain line each with its state, with `STEP_TIMELINE_LABELS`), `RelativeTime`, `Note`, `Divider` |
 
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `RelativeTime`, `Note`, `Divider`, `VendorUI` (a name on a vendor's screen, a menu path with its levels, a link to the vendor's page with `href`), `StepLink` (the words of a step that name a vendor's page, linked) and `VendorText` (a vendor instruction drawn from its parts, with `VendorTextPart` and `vendorTextString`) |
@@ -251,6 +251,20 @@ its parts are props, so the layout, spacing, rules and tones come with them:
 Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
+
+## Changes in 0.200.0
+
+### A button names its keyboard shortcut, and a thinking indicator's time ticks without a flicker
+
+**`Button` takes `shortcut`**, the keys in the form `Kbd` takes (`['Mod', 'Enter']`, `['Escape']`): drawn after the label and before a trailing icon, in the button's own ink at the regular weight and a type step under the label, with no frame and no fill, on every variant and size in both palettes. The hint is hidden from assistive technology, so the name stays the label, and the button sets `aria-keyshortcuts` from the same keys unless the caller sets it. `Mod` is spelled for the reader's platform. With `asChild` the hint and the attribute go on the child, whose own keys win; while loading or held the hint stays, so the button keeps its width. The button draws and names the keys, and the caller binds them (`useShortcut`). Use it for the one or two answers a dialog takes from the keyboard. Story: `Button` With Shortcut, Shortcut Answers.
+
+What to change: a `Kbd` written inside a `Button` with a hand-set `aria-keyshortcuts` becomes `<Button shortcut={keys}>Label</Button>`.
+
+**`Kbd` takes `tone="inherit"`** (`KbdTone`): the keys as text in the ink, face, size and weight around them, which `Button` draws its shortcut with. A `Kbd` with `keys` that its caller hides with `aria-hidden` no longer renders a spoken sentence nothing can read. Story: `Kbd` Inherit Tone.
+
+**`ThinkingIndicator` takes `elapsed`** (such as "7s"), drawn after the status words in tabular figures, outside the keyed line. A time written into `status` made every tick a new line, which restarted its fade and shimmer each second; a tick of `elapsed` changes one text node, and only new words fade a new line in. The time is never announced: the status region keeps its one label. Story: `ThinkingIndicator` Elapsed.
+
+What to change: pass the time as `elapsed` and the words alone as `status`.
 
 ## Changes in 0.195.0
 

@@ -149,6 +149,47 @@ test('a cap is the raised rung inside the strong hairline, and a quiet one gives
   }
 });
 
+test('the inherit tone draws the keys as text in the ink around them, with no frame and no fill', () => {
+  /*
+   * For a hint inside a control that paints its own ground: a cap there is a
+   * second box in colours of its own. The keys take the surrounding ink, the
+   * one pair already measured against that ground, and never fade it.
+   */
+  const transparent = (value: string) => value === '' || value === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(value);
+  for (const theme of ['dark', 'light'] as const) {
+    const uninstall = installThemed(theme, 'Kbd/Kbd.css');
+    const { container, unmount } = render(
+      <span style={{ color: 'rgb(1, 2, 3)', fontFamily: 'serif', fontSize: '17px' }}>
+        <Kbd keys={['Mod', 'Enter']} tone="inherit" subtle apple={false} />
+      </span>,
+    );
+    const cap = container.querySelector('.crewlet-kbd')!;
+    expect(cap.classList.contains('crewlet-kbd--subtle'), theme).toBe(false);
+    const style = getComputedStyle(cap);
+    expect(channels(style.color), theme).toEqual({ r: 1, g: 2, b: 3 });
+    expect(style.fontFamily, theme).toBe('serif');
+    expect(style.fontSize, theme).toBe('17px');
+    expect(transparent(style.backgroundColor), `${theme}: ${style.backgroundColor}`).toBe(true);
+    expect(style.borderTopWidth === '' || style.borderTopWidth === '0px', `${theme}: ${style.borderTopWidth}`).toBe(true);
+    expect(style.paddingLeft === '' || style.paddingLeft === '0px', `${theme}: ${style.paddingLeft}`).toBe(true);
+    unmount();
+    uninstall();
+  }
+  const here = dirname(fileURLToPath(import.meta.url));
+  const inherit = /\.crewlet-kbd--inherit\s*\{([^}]*)\}/.exec(readFileSync(join(here, 'Kbd.css'), 'utf8'))?.[1] ?? '';
+  expect(inherit).toContain('color: inherit');
+  expect(inherit).not.toMatch(/opacity\s*:/);
+});
+
+test('a shortcut its caller hides draws the cap and reads nothing', () => {
+  // Its control names the keys in aria-keyshortcuts, so a sentence inside a
+  // hidden hint is text nothing reads, which copy and find-in-page still meet.
+  const { container } = render(<Kbd keys={['Mod', 'Enter']} apple aria-hidden="true" />);
+  expect(container.querySelector('.crewlet-kbd')?.textContent).toBe('⌘↵');
+  expect(container.querySelector('.crewlet-visually-hidden')).toBeNull();
+  expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+});
+
 test('one key with no shortcut is still one keycap, read as itself', () => {
   // The hint inside a field: "Enter" beside a box that adds a value to a list.
   render(<Kbd>Enter</Kbd>);

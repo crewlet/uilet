@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ExternalLinkGlyph } from '@crewlethq/icons/glyphs';
+import { Kbd, ariaKeyshortcuts, isApplePlatform } from '../Kbd/index.js';
 import { Spinner } from '../Spinner/index.js';
 import { Tooltip } from '../Tooltip/index.js';
 import { heldHint } from '../utils/heldHint.js';
@@ -90,9 +91,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
    * instead of a native button, to put this look on a router's own Link while
    * keeping its navigation. Mirrors the Radix `asChild` API.
    *
-   * Ignored by `loading`: a link has no pending state to show.
+   * Ignored by `loading`: a link has no pending state to show. A `shortcut`
+   * is drawn and named on the child as it is on a button.
    */
   asChild?: boolean | undefined;
+  /**
+   * The keys that press it, as `Kbd` takes them (`['Mod', 'Enter']`,
+   * `['Escape']`), drawn after the label in the button's own ink and spelled
+   * for the reader's platform. For the one or two answers a dialog takes from
+   * the keyboard, not for every button on a screen.
+   *
+   * The hint is hidden from assistive technology, so the name stays the
+   * label, and the keys are named in `aria-keyshortcuts` unless the caller
+   * sets that. The button draws and announces the shortcut; the caller binds
+   * the key (`useShortcut`) and holds it while the button is loading or held.
+   * While loading or held the hint stays drawn, so the button keeps its width.
+   */
+  shortcut?: readonly string[] | undefined;
 }
 
 function buttonClass(
@@ -112,12 +127,22 @@ function buttonClass(
   );
 }
 
+/** The keys a button names, on this platform: none for an absent or empty list. */
+function shortcutKeys(shortcut: readonly string[] | undefined) {
+  if (shortcut === undefined || shortcut.length === 0) return undefined;
+  const apple = isApplePlatform();
+  return { keys: shortcut, apple, aria: ariaKeyshortcuts(shortcut, apple) };
+}
+
+type ShortcutKeys = ReturnType<typeof shortcutKeys>;
+
 function Inner({
   leadingIcon,
   trailingIcon,
   loading,
+  shortcut,
   children,
-}: Pick<ButtonLook, 'leadingIcon' | 'trailingIcon' | 'children'> & { loading?: boolean }) {
+}: Pick<ButtonLook, 'leadingIcon' | 'trailingIcon' | 'children'> & { loading?: boolean; shortcut?: ShortcutKeys }) {
   return (
     <>
       {loading ? (
@@ -126,6 +151,9 @@ function Inner({
         <span className="crewlet-btn__icon">{leadingIcon}</span>
       ) : null}
       <span className="crewlet-btn__label">{children}</span>
+      {shortcut ? (
+        <Kbd keys={shortcut.keys} apple={shortcut.apple} tone="inherit" className="crewlet-btn__shortcut" aria-hidden="true" />
+      ) : null}
       {trailingIcon ? <span className="crewlet-btn__icon">{trailingIcon}</span> : null}
     </>
   );
@@ -165,12 +193,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     disabled,
     onClick,
     title,
+    shortcut,
     children,
     ...rest
   },
   ref,
 ) {
   const reasonId = useId();
+  const keys = shortcutKeys(shortcut);
   const tip = typeof tooltip === 'string' ? heldHint(tooltip, disabledReason) : tooltip ? disabledReason : undefined;
   const look = { variant, size, shape, leadingIcon, trailingIcon, block, flush, wrap, className, children };
   const classes = buttonClass(look, loading ? 'crewlet-btn--loading' : undefined);
@@ -181,10 +211,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       throw new Error('Button with asChild expects exactly one valid React element child.');
     }
     const childEl = child as ReactElement<Record<string, unknown>>;
+    // The caller's own keys win, on the Button or on the child.
+    const named = rest['aria-keyshortcuts'] !== undefined || childEl.props['aria-keyshortcuts'] !== undefined;
     return cloneElement(
       childEl,
-      { ...rest, title, className: cx(childEl.props['className'] as string | undefined, classes) },
-      <Inner leadingIcon={leadingIcon} trailingIcon={trailingIcon}>
+      {
+        ...rest,
+        ...(keys && !named ? { 'aria-keyshortcuts': keys.aria } : {}),
+        title,
+        className: cx(childEl.props['className'] as string | undefined, classes),
+      },
+      <Inner leadingIcon={leadingIcon} trailingIcon={trailingIcon} shortcut={keys}>
         {childEl.props['children'] as ReactNode}
       </Inner>,
     );
@@ -204,6 +241,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-pressed={pressed}
       aria-busy={loading || undefined}
       aria-disabled={inert || undefined}
+      aria-keyshortcuts={rest['aria-keyshortcuts'] ?? keys?.aria}
       aria-describedby={disabledReason === undefined ? rest['aria-describedby'] : cx(rest['aria-describedby'], reasonId)}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         if (inert) {
@@ -213,7 +251,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         onClick?.(event);
       }}
     >
-      <Inner leadingIcon={leadingIcon} trailingIcon={trailingIcon} loading={loading}>
+      <Inner leadingIcon={leadingIcon} trailingIcon={trailingIcon} loading={loading} shortcut={keys}>
         {children}
       </Inner>
     </button>

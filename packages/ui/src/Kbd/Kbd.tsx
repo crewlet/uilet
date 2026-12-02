@@ -66,9 +66,19 @@ export function ariaKeyshortcuts(keys: readonly string[], apple: boolean): strin
     .join('+');
 }
 
+/**
+ * How the keys are drawn. `cap` is the keycap. `inherit` draws the keys as
+ * text in the ink, face, size and weight of the element around them, with no
+ * frame and no fill, for a hint inside a control that paints its own ground,
+ * such as a `Button`'s `shortcut`.
+ */
+export type KbdTone = 'cap' | 'inherit';
+
 export interface KbdProps extends HTMLAttributes<HTMLElement> {
-  /** Draws the keycap quieter, for a hint that sits inside a field. */
+  /** Draws the keycap quieter, for a hint that sits inside a field. Only the `cap` tone has a frame to quiet. */
   subtle?: boolean | undefined;
+  /** The keycap by default. See the type. */
+  tone?: KbdTone | undefined;
   /**
    * A shortcut as the keys it is pressed with, in order: `['Mod', 'Shift',
    * 'z']`. `Mod` is the platform's command key, so one hint is right on both.
@@ -101,9 +111,13 @@ export interface KbdProps extends HTMLAttributes<HTMLElement> {
  * key is still its own `kbd` inside the cap, which is how a key combination
  * is marked up. Two shortcuts are two `Kbd`s: `↑` and `↓` beside "to move" are
  * two keys that each do it, not a chord.
+ *
+ * A shortcut hidden by its caller (`aria-hidden`), because the control it
+ * belongs to already names its keys in `aria-keyshortcuts`, reads nothing:
+ * the spoken sentence is left out rather than drawn where nothing reads it.
  */
-export const Kbd = ({ subtle = false, keys, apple, className, children, ...rest }: KbdProps) => {
-  const cap = cx('crewlet-kbd', subtle && 'crewlet-kbd--subtle');
+export const Kbd = ({ subtle = false, tone = 'cap', keys, apple, className, children, ...rest }: KbdProps) => {
+  const cap = cx('crewlet-kbd', tone === 'inherit' ? 'crewlet-kbd--inherit' : subtle && 'crewlet-kbd--subtle');
   if (keys === undefined) {
     return (
       <kbd {...rest} className={cx(cap, className)}>
@@ -113,6 +127,7 @@ export const Kbd = ({ subtle = false, keys, apple, className, children, ...rest 
   }
   const onApple = apple ?? isApplePlatform();
   const mapped = keys.map((key) => keyGlyph(key, onApple));
+  const hidden = rest['aria-hidden'] === true || rest['aria-hidden'] === 'true';
   return (
     <span {...rest} className={cx('crewlet-kbd-combo', className)}>
       <kbd className={cap} aria-hidden>
@@ -123,7 +138,7 @@ export const Kbd = ({ subtle = false, keys, apple, className, children, ...rest 
           </Fragment>
         ))}
       </kbd>
-      <VisuallyHidden>{mapped.map((key) => key.spoken).join(' plus ')}</VisuallyHidden>
+      {hidden ? null : <VisuallyHidden>{mapped.map((key) => key.spoken).join(' plus ')}</VisuallyHidden>}
     </span>
   );
 };

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, IconButton } from '@crewlethq/ui';
+import { useState } from 'react';
+import { Button, Card, IconButton, Text, useShortcut } from '@crewlethq/ui';
 import { BookOpenGlyph, PauseGlyph, PlusGlyph, SaveGlyph } from '@crewlethq/icons/glyphs';
 import { BothThemes } from '../BothThemes';
 
@@ -161,4 +162,74 @@ export const HeldWithATooltip: Story = {
       </div>
     </BothThemes>
   ),
+};
+
+const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'accent', 'danger'] as const;
+
+/**
+ * THE KEYS THAT PRESS IT, after the label (`shortcut`, in the keys `Kbd`
+ * takes). They are drawn in the button's own ink a type step down, with no
+ * frame and no fill, so on a filled button they read as part of the button
+ * rather than as a keycap pasted onto it. `Mod` is Command on an Apple
+ * platform and Control everywhere else, and the hint follows the platform the
+ * story is opened on.
+ *
+ * WHEN TO USE IT: for the one or two answers a dialog or a decision takes
+ * from the keyboard, such as Mod+Enter to confirm and Escape to decline. Not
+ * on every button of a screen, where a row of hints is noise.
+ *
+ * The hint is hidden from assistive technology, so the button is named by its
+ * label alone, and its keys are named in `aria-keyshortcuts` unless the caller
+ * sets that. The button only draws and names the keys: the caller binds them,
+ * as `useShortcut` does in the next story.
+ */
+export const WithShortcut: Story = {
+  render: () => (
+    <BothThemes>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-3)' }}>
+        {(['small', 'medium', 'large'] as const).map((size) => (
+          <div key={size} style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)', flexWrap: 'wrap' }}>
+            {VARIANTS.map((variant) => (
+              <Button key={variant} variant={variant} size={size} shortcut={variant === 'ghost' ? ['Escape'] : ['Mod', 'Enter']}>
+                {variant}
+              </Button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </BothThemes>
+  ),
+};
+
+/**
+ * The answers a decision takes from the keyboard: the quiet way out on
+ * Escape and the yes on Mod+Enter. The page binds the keys with
+ * `useShortcut`; the buttons draw them and name them for a screen reader.
+ */
+export const ShortcutAnswers: Story = {
+  render: function ShortcutAnswersStory() {
+    const [answer, setAnswer] = useState('Nothing yet');
+    useShortcut({ keys: [{ key: 'Enter', mod: true }], onKey: () => setAnswer('Allowed') });
+    useShortcut({ keys: ['Escape'], onKey: () => setAnswer('Not now') });
+    return (
+      <BothThemes>
+        <Card style={{ maxWidth: 420 }}>
+          <Card.Header>
+            <Card.Title>Run the database migration?</Card.Title>
+          </Card.Header>
+          <Card.Body>
+            <Text variant="cell">The release step waits for an answer. Last answer: {answer}.</Text>
+          </Card.Body>
+          <Card.Footer>
+            <Button variant="ghost" shortcut={['Escape']} onClick={() => setAnswer('Not now')}>
+              Not now
+            </Button>
+            <Button variant="primary" shortcut={['Mod', 'Enter']} onClick={() => setAnswer('Allowed')}>
+              Allow this step
+            </Button>
+          </Card.Footer>
+        </Card>
+      </BothThemes>
+    );
+  },
 };

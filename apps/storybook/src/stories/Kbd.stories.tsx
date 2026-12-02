@@ -5,7 +5,7 @@ const meta: Meta<typeof Kbd> = {
   title: 'UI/Kbd',
   component: Kbd,
   args: { children: 'Enter' },
-  argTypes: { subtle: { control: 'boolean' } },
+  argTypes: { subtle: { control: 'boolean' }, tone: { control: 'inline-radio', options: ['cap', 'inherit'] } },
 };
 
 export default meta;
@@ -38,6 +38,19 @@ export const Shortcut: Story = {
         <Kbd keys={['Alt', 'Backspace']} apple={false} />
       </span>
     </div>
+  ),
+};
+
+/**
+ * The keys as TEXT, in the ink, face, size and weight around them
+ * (`tone="inherit"`), for a hint inside a control that paints its own ground.
+ * A `Button` with a `shortcut` draws its keys this way.
+ */
+export const InheritTone: Story = {
+  render: () => (
+    <span style={{ display: 'inline-flex', gap: 'var(--spacing-3)', alignItems: 'center', color: 'var(--color-text-secondary)' }}>
+      Press <Kbd keys={['Mod', 'Enter']} tone="inherit" /> to send
+    </span>
   ),
 };
 

@@ -114,8 +114,9 @@
 
 /* Sizes: the height is the control step, and the padding is one scale step
    per size. min-height rather than height, so a label that wraps is read
-   rather than clipped. */
+   rather than clipped. A shortcut is set a type step under the label. */
 .crewlet-btn--small {
+  --crewlet-btn-shortcut-size: var(--font-size-2xs);
   --crewlet-btn-inset: var(--spacing-2);
 
   min-height: var(--size-control-sm);
@@ -124,6 +125,7 @@
 }
 
 .crewlet-btn--medium {
+  --crewlet-btn-shortcut-size: var(--font-size-xs);
   --crewlet-btn-inset: var(--spacing-3);
 
   min-height: var(--size-control-md);
@@ -132,6 +134,7 @@
 }
 
 .crewlet-btn--large {
+  --crewlet-btn-shortcut-size: var(--font-size-compact);
   --crewlet-btn-inset: var(--spacing-4);
 
   min-height: var(--size-control-lg);
@@ -359,6 +362,18 @@ a.crewlet-btn--danger.crewlet-btn--danger:is(:link, :visited, :hover, :active, :
 .crewlet-btn__label {
   display: inline-flex;
   align-items: center;
+}
+
+/*
+ * THE SHORTCUT: the keys after the label, in the label's own ink (Kbd's
+ * inherit tone), a type step down at the regular weight. No frame, no fill
+ * and no fading: the ink is the one pair measured against this ground.
+ */
+.crewlet-btn__shortcut {
+  flex-shrink: 0;
+  font-size: var(--crewlet-btn-shortcut-size);
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
 }
 
 /*
