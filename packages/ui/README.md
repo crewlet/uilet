@@ -210,6 +210,11 @@ places:
   `document.body` while a canvas is fullscreen is not painted at all.
 - A surface that pans or zooms dispatches `LAYER_REPOSITION_EVENT` on its host
   when the content beneath it moves, and every panel anchored inside follows.
+- A page that works beside a panel the reader keeps using (an assistant's
+  column) names its region with `AppShell`'s `pageLabel`, so a dialog or a
+  sheet the screen opens is modal to the page alone. A region the application
+  lays out itself, outside the shell's content column, wraps its content in a
+  `LayerHost scope="region"`.
 
 ## Confirmation dialogs
 
@@ -251,6 +256,20 @@ its parts are props, so the layout, spacing, rules and tones come with them:
 Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
+
+## Changes in 0.201.0
+
+### The shell hosts the page's region, so a screen stays the content column's child
+
+**`AppShell` takes `pageLabel` and `pageScope`.** `pageLabel` ("Page") puts the shell's content column inside a region landmark of that name, which hosts the overlays the screen opens. `pageScope` decides what a dialog or a sheet opened from the screen is modal to: `region` (the default), the page alone, so an aside column or a peek beside it stays operable; or `document`, the whole window. The region keeps the contract of `LayerHost scope="region"` (0.199.0): while a dialog or a sheet is open in it, the region's own content is inert, the surface traps Tab and answers Escape only from inside the region, it is not `aria-modal`, and focus goes into it on open and back to its opener on close. Menus, listboxes and tooltips the screen opens are drawn in the region under either scope. Story: `AppShellAside` Page Region.
+
+- **The screen is still the content column's direct child.** The region wraps the column, not the screen, so a rule keyed on `.crewlet-app-shell__content > ...` or `.crewlet-app-shell__content:has(> ...)` keeps matching, and the column still resolves a percentage height against the scroller's view.
+- **A surface opened in the region covers the scroller's view**, under the bar and clear of an aside column, however far the screen is scrolled. `--crewlet-layer-region-inset-end`, set on the region (`.crewlet-app-shell__page`), still keeps it clear of a panel drawn over the page's end edge.
+- **Changing `pageScope` never remounts the screen**, so a host can follow its aside's shape: `region` while the aside is a column beside the page, `document` while it stands over the page. Adding or removing `pageLabel` does remount it, so give it for the shell's lifetime.
+
+Why: a `LayerHost scope="region"` wrapped around each screen put two boxes between the screen and `.crewlet-app-shell__content`, so every rule keyed on the screen being the column's direct child stopped matching. A `ListDetail` on a fill screen lost its stable scrollbar gutter, its end padding and its bleed to the sheet's edge, so a scrollbar that appeared narrowed its detail; and an application's own flush layout for a screen no longer applied.
+
+What to change: remove the `LayerHost scope="region"` that wraps the screen inside `AppShell`, and pass its `label` as `pageLabel` and its `takes` as `pageScope` (`all` is `region`, `anchored` is `document`). Remove any styles that made that wrapper lay out like the content column. `LayerHost scope="region"` stays, unchanged, for a region the application lays out itself outside the shell's content column, such as a split view or a pane beside a panel.
 
 ## Changes in 0.200.0
 

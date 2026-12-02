@@ -18,6 +18,7 @@ import {
   CompactNav,
   CompactNavItem,
   IconButton,
+  Modal,
   NavItem,
   PeekRail,
   SegmentedControl,
@@ -146,6 +147,7 @@ function Frame({
   foldable = false,
   modal,
   peek,
+  page = false,
   children,
 }: {
   shape: AppShellAsideShape | 'auto';
@@ -154,6 +156,8 @@ function Frame({
   resizable?: boolean;
   foldable?: boolean;
   peek?: (asideColumn: boolean) => Pick<AppShellProps, 'peek' | 'peekShape'>;
+  /** A page region whose dialogs are the page's own while the aside is a column beside it. */
+  page?: boolean;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(startOpen);
@@ -196,6 +200,9 @@ function Frame({
           : undefined
       }
       {...(peek ? peek(open && asideShape === 'column') : null)}
+      {...(page
+        ? { pageLabel: 'Page', pageScope: open && asideShape === 'column' ? ('region' as const) : ('document' as const) }
+        : null)}
     >
       {children ?? <TaskList />}
     </AppShell>
@@ -300,6 +307,66 @@ export const PeekDemotedToDrawer: Story = {
       </Frame>
     );
   },
+};
+
+/** A page whose sheet opens from the page itself, open on arrival. */
+function IdentityPage() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Stack gap={3}>
+        <Text>The page. Its controls go inert while the sheet is open; the assistant beside it does not.</Text>
+        <div>
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Set up identity
+          </Button>
+        </div>
+      </Stack>
+      <TaskList />
+      <Modal
+        open={open}
+        variant="sheet"
+        title="Set up identity: Site Reliability Engineer"
+        onClose={() => setOpen(false)}
+        footer={
+          <Button variant="primary" onClick={() => setOpen(false)}>
+            Done
+          </Button>
+        }
+      >
+        <Text>Choose the key file the vendor gave you, then check it.</Text>
+      </Modal>
+    </>
+  );
+}
+
+/**
+ * THE PAGE REGION (`pageLabel`): the page is a region landmark named "Page"
+ * that hosts what the screen opens, so a sheet opened from the page is modal
+ * to the page alone while the assistant's column beside it stays usable. The
+ * sheet is open on arrival.
+ *
+ * What a reader gets while the sheet is open:
+ * - the page's own controls are inert, and the sheet is not `aria-modal`,
+ *   because the assistant is still there to use;
+ * - focus moves into the sheet when it opens and back to its opener when it
+ *   closes;
+ * - Escape closes the sheet from inside it; from the assistant, Escape is the
+ *   assistant's own;
+ * - Tab stays in the sheet while focus is in the page, and moves through the
+ *   assistant as always when it is there.
+ *
+ * The sheet covers the page's view, under the bar and clear of the column,
+ * however far the page is scrolled. The screen stays the content column's
+ * direct child. Close the assistant and the host passes
+ * `pageScope="document"`: a sheet opened then is the whole window's.
+ */
+export const PageRegion: Story = {
+  render: () => (
+    <Frame shape="column" page>
+      <IdentityPage />
+    </Frame>
+  ),
 };
 
 /** Every shape from one control, for comparing them at one window size. */
