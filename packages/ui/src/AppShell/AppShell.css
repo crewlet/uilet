@@ -633,6 +633,48 @@
   padding: 0;
 }
 
+/*
+ * THE PAGE REGION (`pageLabel`): a labelled region that hosts the overlays the
+ * screen opens. It WRAPS THE COLUMN, never the screen, so the screen is still
+ * the column's direct child. One grid cell at least the view's height: the
+ * column keeps a definite height to resolve a percentage against, as the
+ * scroller gave it, and the region's layer target shares the cell.
+ */
+.crewlet-app-shell__page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(100cqb, auto);
+}
+
+/* As tall as the screen, and as wide as a block: a grid item with auto
+   margins is otherwise only as wide as its content. */
+.crewlet-app-shell__page > .crewlet-layer-region__content > .crewlet-app-shell__content {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: 100%;
+}
+
+/*
+ * ITS TARGET IS THE SCROLLER'S VIEW, not the screen's whole length: the view's
+ * height at the cell's end, stuck to the view's edges, so a sheet opened from
+ * a scrolled screen is drawn where the reader is. The region's end inset is a
+ * margin here, since a sticky box's insets only say where it sticks.
+ */
+.crewlet-app-shell__page.crewlet-layer-region > .crewlet-layer-host {
+  grid-area: 1 / 1;
+  align-self: end;
+  position: sticky;
+  inset: 0;
+  height: 100cqb;
+  margin-inline-end: var(--crewlet-layer-region-inset-end);
+}
+
+/* A fill screen's region is the view, as its column is. */
+.crewlet-app-shell--fill .crewlet-app-shell__page {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+
 /* Hidden by default, revealed by the breakpoint below: the wide layout has the
    rail on screen already, so the control that opens it has nothing to do. */
 .crewlet-app-shell__toggle {

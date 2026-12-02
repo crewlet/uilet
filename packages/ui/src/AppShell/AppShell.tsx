@@ -25,7 +25,7 @@ import { ChevronUpGlyph, ChevronsLeftGlyph, ChevronsRightGlyph, MenuGlyph } from
 import { IconButton } from '../IconButton/index.js';
 import { Kbd, ariaKeyshortcuts, isApplePlatform } from '../Kbd/index.js';
 import { Tooltip } from '../Tooltip/index.js';
-import { focusables, useEscapeWithin, useModalLayer } from '../Layer/index.js';
+import { LayerHost, focusables, useEscapeWithin, useModalLayer, type LayerHostScope } from '../Layer/index.js';
 import { HIT_AREA_CLASS } from '../HitArea/hitArea.js';
 import { cx } from '../utils/cx.js';
 import { returnFocus } from '../utils/focusModality.js';
@@ -133,6 +133,39 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    */
   fill?: boolean | 'flush' | undefined;
   /**
+   * Names the page region: the content column is placed in a region
+   * landmark of this name ("Page") that hosts the overlays the screen opens,
+   * so a dialog or a sheet opened from the screen can be modal to the page
+   * alone (`pageScope`) while an aside or a peek beside it stays operable.
+   * The screen is still the content column's direct child, so a rule keyed
+   * on that keeps matching.
+   *
+   * While a dialog or a sheet is open in the region, the region's own content
+   * is inert, the surface traps Tab and answers Escape only from inside the
+   * region, and it is not `aria-modal`; focus goes into it on open and back
+   * to its opener on close, wherever that opener is. A surface in the region
+   * covers the scroller's view, so one opened from a scrolled screen is on
+   * screen. `--crewlet-layer-region-inset-end`, set on the region
+   * (`.crewlet-app-shell__page`), keeps a surface clear of a panel drawn over
+   * the page's end edge.
+   *
+   * Give it for the shell's lifetime: adding or removing it changes the
+   * elements around the screen, which remounts the screen. Use this rather
+   * than wrapping the screen in a `LayerHost scope="region"`, which puts two
+   * boxes between the screen and the content column.
+   */
+  pageLabel?: string | undefined;
+  /**
+   * What a dialog or a sheet opened from the screen is modal to, with
+   * `pageLabel` given: `region` (the default), the page region alone;
+   * `document`, the whole window, as without a page region. Menus, listboxes
+   * and tooltips are drawn in the region either way. Changing it never
+   * remounts the screen, so a host can follow its aside's shape: `region`
+   * while the aside is a column beside the page, `document` while it stands
+   * over the page.
+   */
+  pageScope?: LayerHostScope | undefined;
+  /**
    * Any value that changes when the reader goes somewhere. The drawer closes
    * when it does: a drawer left open over the screen you have just navigated
    * to is the classic mobile navigation defect.
@@ -208,6 +241,8 @@ export function AppShell({
   mainId,
   mainRef,
   fill = false,
+  pageLabel,
+  pageScope = 'region',
   navigationKey,
   toggleLabel = 'Sections',
   skipLabel = 'Skip to content',
@@ -331,7 +366,9 @@ export function AppShell({
 
   // The content column's content box, the width its container queries read,
   // published for `useScreenBelow` (screenWidth.ts) before the first paint.
+  // Measured again if a page region comes or goes, which remounts the column.
   const content = useRef<HTMLDivElement | null>(null);
+  const paged = pageLabel !== undefined;
   const [screenWidth] = useState(createScreenWidthStore);
   useLayoutEffect(() => {
     const column = content.current;
@@ -347,7 +384,7 @@ export function AppShell({
       held.delete(measure);
       screenWidth.set(null);
     };
-  }, [screenWidth, unlessRailMoving]);
+  }, [screenWidth, unlessRailMoving, paged]);
 
   const hasRail = sidebar !== undefined && sidebar !== null;
   // THE SHAPE THE READER CHOSE, where it can be drawn: compact is a desktop
@@ -402,6 +439,12 @@ export function AppShell({
     hasRail,
     rail: railShape,
   };
+
+  const column = (
+    <div ref={content} className="crewlet-app-shell__content">
+      <ScreenWidthContext.Provider value={screenWidth}>{children}</ScreenWidthContext.Provider>
+    </div>
+  );
 
   return (
     <AppShellContext.Provider value={shell}>
@@ -495,9 +538,23 @@ export function AppShell({
            */}
           <div className="crewlet-app-shell__body">
             <main id={main} ref={setMain} className="crewlet-app-shell__main" tabIndex={-1}>
-              <div ref={content} className="crewlet-app-shell__content">
-                <ScreenWidthContext.Provider value={screenWidth}>{children}</ScreenWidthContext.Provider>
-              </div>
+              {/*
+               * THE PAGE REGION WRAPS THE COLUMN, never the screen, so the
+               * screen stays the column's direct child. A change of scope only
+               * changes what the region's host takes, so it never remounts it.
+               */}
+              {!paged ? (
+                column
+              ) : (
+                <LayerHost
+                  scope="region"
+                  label={pageLabel}
+                  takes={pageScope === 'region' ? 'all' : 'anchored'}
+                  className="crewlet-app-shell__page"
+                >
+                  {column}
+                </LayerHost>
+              )}
             </main>
             {hasPeek ? <PeekContext.Provider value={{ shape: peekShape }}>{peek}</PeekContext.Provider> : null}
           </div>

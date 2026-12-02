@@ -66,6 +66,11 @@ export type LayerHostProps = LayerHostBase &
          * opener on close, wherever that opener is. The region's
          * `--crewlet-layer-region-inset-end` keeps overlays clear of a panel
          * that lies over the region's end edge.
+         *
+         * For a region the application lays out itself: a split view, a
+         * pane beside a panel. The page of an `AppShell` takes the shell's
+         * `pageLabel` instead, which wraps the shell's content column rather
+         * than the screen, so the screen stays the column's direct child.
          */
         scope: 'region';
         /** The region's name, read by a screen reader as the landmark's: "Page". REQUIRED. */
