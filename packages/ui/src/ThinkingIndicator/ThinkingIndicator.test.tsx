@@ -84,6 +84,60 @@ test('announces its label once, and a new status does not change what is announc
   expect(screen.getAllByRole('status')).toHaveLength(1);
 });
 
+// A status that carried its own clock ("Answering, 7s") was a new key every
+// second: the line remounted and its fade and shimmer restarted, a flicker.
+// Mutation: key the line by the time too, or draw the time inside it.
+test('a tick of the elapsed time changes one text node, never the line of words', () => {
+  const { container, rerender } = render(<ThinkingIndicator status="Answering" elapsed="7s" />);
+  const line = container.querySelector('.crewlet-thinking__status')!;
+  const time = container.querySelector('.crewlet-thinking__elapsed')!;
+  const region = screen.getByRole('status');
+  expect(line.textContent).toBe('Answering');
+  expect(time.textContent).toBe('7s');
+  expect(time.getAttribute('aria-hidden')).toBe('true');
+  // The time follows the words, outside the keyed line.
+  expect(line.nextElementSibling).toBe(time);
+  for (const tick of ['8s', '9s', '10s']) {
+    rerender(<ThinkingIndicator status="Answering" elapsed={tick} />);
+    expect(container.querySelector('.crewlet-thinking__status'), tick).toBe(line);
+    expect(container.querySelector('.crewlet-thinking__elapsed'), tick).toBe(time);
+    expect(time.textContent, tick).toBe(tick);
+    // Shown, never announced: the live region keeps its one sentence.
+    expect(screen.getByRole('status'), tick).toBe(region);
+    expect(region.textContent, tick).toBe('Thinking');
+  }
+  // New words are a new line, which fades in; the time stays where it was.
+  rerender(<ThinkingIndicator status="Reading Worklet" elapsed="11s" />);
+  expect(container.querySelector('.crewlet-thinking__status')).not.toBe(line);
+  expect(container.querySelector('.crewlet-thinking__status')?.textContent).toBe('Reading Worklet');
+  expect(container.querySelector('.crewlet-thinking__elapsed')).toBe(time);
+});
+
+test('draws the elapsed time beside the mark alone, and nothing without one', () => {
+  const { container, rerender } = render(<ThinkingIndicator elapsed="3s" />);
+  expect(container.querySelector('.crewlet-thinking__elapsed')?.textContent).toBe('3s');
+  rerender(<ThinkingIndicator status="Thinking" elapsed="" />);
+  expect(container.querySelector('.crewlet-thinking__elapsed')).toBeNull();
+  rerender(<ThinkingIndicator status="Thinking" />);
+  expect(container.querySelector('.crewlet-thinking__elapsed')).toBeNull();
+});
+
+// Mutation: drop the tabular figures, the shrink floor or the still ink, and
+// a tick nudges the time or a long status cuts it.
+test('sets the elapsed time still, in tabular figures, and never cuts it', () => {
+  const uninstall = installSheets('ThinkingIndicator/ThinkingIndicator.css');
+  try {
+    const { container } = render(<ThinkingIndicator status="Senior Backend Engineer is writing a reply" elapsed="12s" />);
+    const time = getComputedStyle(container.querySelector<HTMLElement>('.crewlet-thinking__elapsed')!);
+    expect(time.fontVariantNumeric).toBe('tabular-nums');
+    expect(time.flexShrink).toBe('0');
+    expect(time.whiteSpace).toBe('nowrap');
+    expect(time.animationName === '' || time.animationName === 'none').toBe(true);
+  } finally {
+    uninstall();
+  }
+});
+
 test('takes its spoken words from label', () => {
   render(<ThinkingIndicator label="Working on your question" />);
   expect(screen.getByRole('status').textContent).toBe('Working on your question');

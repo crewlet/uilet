@@ -36,6 +36,23 @@ export const Queued: Story = {
   args: { status: 'Product Manager is queued behind its current task', queued: true },
 };
 
+function Ticking() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setSeconds((t) => (t >= 24 ? 0 : t + 1)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return <ThinkingIndicator status={seconds < 12 ? 'Answering' : 'Reading Worklet'} elapsed={`${seconds}s`} />;
+}
+
+/**
+ * How long the work has run (`elapsed`), after the words in tabular figures.
+ * A tick changes only the time: the words keep their shimmer and do not fade
+ * in again, and the time is never announced. Only new words fade a new line
+ * in, here at twelve seconds.
+ */
+export const Elapsed: Story = { render: () => <Ticking /> };
+
 const ANSWER =
   'Both of your agents are idle. The Product Manager finished its last turn four minutes ago, and the Software Engineer is waiting on a review.';
 

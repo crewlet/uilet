@@ -145,6 +145,22 @@
   }
 }
 
+/*
+ * THE ELAPSED TIME: still, in the secondary ink and tabular figures, so a
+ * tick changes one figure in place. A word space after the status, and never
+ * cut: the words truncate first.
+ */
+.crewlet-thinking__elapsed {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.crewlet-thinking__status + .crewlet-thinking__elapsed {
+  margin-inline-start: calc(var(--spacing-1) - var(--spacing-2));
+}
+
 @keyframes crewlet-thinking-shimmer {
   from {
     background-position: 100% 50%;
