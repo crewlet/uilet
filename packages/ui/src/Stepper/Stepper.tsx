@@ -42,6 +42,12 @@ export type StepperOrientation = 'horizontal' | 'vertical';
 /** A sequence walked one step after another, or a plan whose steps each carry their own state. */
 export type StepperVariant = 'sequence' | 'plan';
 
+/**
+ * How tightly a column's rows sit: `default`, or `compact` for a plan drawn
+ * inside a narrow surface such as a chat. Read by the column forms only.
+ */
+export type StepperDensity = 'default' | 'compact';
+
 /** One step of the sequence. */
 export interface StepperStep {
   /** What tells two steps apart, unique within the stepper: `execute`, `review`. */
@@ -153,6 +159,13 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
   removedLabel?: string | undefined;
   /** In a plan, a done or not-needed step's body folds away behind its title, which opens it again. */
   collapseDone?: boolean | undefined;
+  /**
+   * How tightly the column's rows sit (`vertical` and `plan`): `compact`
+   * halves each row's block padding and the gap beside its mark, and a plan
+   * draws every title but the current one at the regular weight. The marks
+   * keep their size and the targets their floor. `default` by default.
+   */
+  density?: StepperDensity | undefined;
 }
 
 /**
@@ -208,9 +221,11 @@ export function Stepper({
   removed = NONE,
   removedLabel = 'Removed',
   collapseDone = false,
+  density = 'default',
   className,
   ...rest
 }: StepperProps) {
+  const compact = density === 'compact' && 'crewlet-stepper--compact';
   const seen = new Set<string>();
   for (const step of steps) {
     if (seen.has(step.id)) throw new RangeError(`Stepper step ids must be unique; "${step.id}" is used twice`);
@@ -241,7 +256,7 @@ export function Stepper({
         removed={removed}
         removedLabel={removedLabel}
         collapseDone={collapseDone}
-        attributes={{ ...rest, className }}
+        attributes={{ ...rest, className: cx(compact, className) }}
       />
     );
   }
@@ -280,6 +295,7 @@ export function Stepper({
         'crewlet-stepper',
         `crewlet-stepper--${tone}`,
         vertical && 'crewlet-stepper--vertical',
+        vertical && compact,
         onSelect && 'crewlet-stepper--selectable',
         className,
       )}

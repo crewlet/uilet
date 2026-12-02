@@ -287,6 +287,22 @@ export const Plan: Story = {
   ),
 };
 
+/**
+ * A COMPACT PLAN (`density="compact"`), for a plan drawn in a narrow surface
+ * such as a chat: half the row padding and a smaller gap beside each mark, and
+ * only the current step's title at the medium weight. The marks, the tags and
+ * every state's words are the default plan's.
+ */
+export const PlanCompact: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Finish setting up Google Play">
+        <Stepper variant="plan" density="compact" label="Finish setting up Google Play" steps={PLAY} current="reader" collapseDone />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
 /** EVERY STATE a plan step can be in: its mark, its tag and its words. */
 export const PlanStates: Story = {
   render: () => (

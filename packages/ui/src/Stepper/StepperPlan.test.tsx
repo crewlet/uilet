@@ -412,6 +412,36 @@ describe('what the plan is drawn in', () => {
   });
 });
 
+// A COMPACT PLAN halves the row's block padding, which the hairline between two
+// marks measures from too, and keeps the medium weight for the current title
+// alone. Mutation: drop the compact rules, or let the row's padding stop
+// reading the shared property, and this fails.
+describe('a compact plan', () => {
+  test('halves its rows\' block padding and keeps the medium weight for the current step only', () => {
+    uninstall = installThemed('light', 'Stepper/Stepper.css');
+    const { container, rerender } = render(<Stepper variant="plan" label="Plan" steps={PLAY} current="reader" />);
+    const list = () => container.querySelector('.crewlet-stepper')!;
+    const block = () => getComputedStyle(list()).getPropertyValue('--crewlet-stepper-row-block').trim();
+    const roomy = block();
+    expect(list().classList.contains('crewlet-stepper--compact')).toBe(false);
+    rerender(<Stepper variant="plan" density="compact" label="Plan" steps={PLAY} current="reader" />);
+    expect(list().classList.contains('crewlet-stepper--compact')).toBe(true);
+    expect(Number.parseFloat(block())).toBe(Number.parseFloat(roomy) / 2);
+    const weight = (id: string) =>
+      getComputedStyle(screen.getByText(PLAY.find((s) => s.id === id)!.label as string).closest('.crewlet-stepper__title')!).fontWeight;
+    expect(weight('reader')).not.toBe(weight('cloud'));
+  });
+
+  test('is the same plan to a screen reader: names, states and the current step are unchanged', () => {
+    const roomy = render(<Stepper variant="plan" label="Plan" steps={PLAY} current="reader" />);
+    const items = () => screen.getAllByRole('listitem').map((li) => [li.getAttribute('aria-current'), li.textContent]);
+    const before = items();
+    roomy.unmount();
+    render(<Stepper variant="plan" density="compact" label="Plan" steps={PLAY} current="reader" />);
+    expect(items()).toEqual(before);
+  });
+});
+
 function normalised(value: string): string {
   const probe = document.createElement('i');
   probe.style.backgroundColor = value;
