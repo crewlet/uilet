@@ -145,6 +145,171 @@ describe('Button', () => {
 });
 
 /**
+ * A SHORTCUT IS DRAWN, NAMED AND NEVER READ AS THE NAME. The keys follow the
+ * label in the button's own ink, spelled for the reader's platform; a screen
+ * reader hears the label as the name and the keys from `aria-keyshortcuts`.
+ */
+describe('a shortcut', () => {
+  /** Runs `body` as if on an Apple platform or not, whatever this machine is. */
+  function onPlatform(apple: boolean, body: () => void) {
+    Object.defineProperty(navigator, 'userAgentData', {
+      value: { platform: apple ? 'macOS' : 'Windows' },
+      configurable: true,
+    });
+    try {
+      body();
+    } finally {
+      delete (navigator as Navigator & { userAgentData?: unknown }).userAgentData;
+      cleanup();
+    }
+  }
+  const hint = (button: HTMLElement) => button.querySelector<HTMLElement>('.crewlet-btn__shortcut');
+
+  test('follows the label, before a trailing icon, and is no part of the name', () => {
+    onPlatform(false, () => {
+      render(
+        <Button shortcut={['Mod', 'Enter']} trailingIcon={<EllipsisVerticalGlyph />}>
+          Allow this step
+        </Button>,
+      );
+      const button = screen.getByRole('button', { name: 'Allow this step' });
+      const drawn = hint(button)!;
+      expect(drawn.getAttribute('aria-hidden')).toBe('true');
+      expect(drawn.textContent).toBe('Ctrl+Enter');
+      expect([...button.children].map((part) => part.className)).toEqual([
+        'crewlet-btn__label',
+        'crewlet-kbd-combo crewlet-btn__shortcut',
+        'crewlet-btn__icon',
+      ]);
+      // Hidden by its caller, it carries no sentence for nothing to read.
+      expect(button.querySelector('.crewlet-visually-hidden')).toBeNull();
+      expect(button.textContent).toBe('Allow this stepCtrl+Enter');
+    });
+  });
+
+  test('names its keys in aria-keyshortcuts, and the caller\'s own value wins', () => {
+    onPlatform(false, () => {
+      render(
+        <>
+          <Button shortcut={['Mod', 'Enter']}>Allow this step</Button>
+          <Button shortcut={['Mod', 'Enter']} aria-keyshortcuts="Control+Enter Meta+Enter">
+            Approve
+          </Button>
+          <Button variant="ghost" shortcut={['Escape']}>
+            Not now
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole('button', { name: 'Allow this step' }).getAttribute('aria-keyshortcuts')).toBe('Control+Enter');
+      expect(screen.getByRole('button', { name: 'Approve' }).getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter');
+      expect(screen.getByRole('button', { name: 'Not now' }).getAttribute('aria-keyshortcuts')).toBe('Escape');
+    });
+  });
+
+  test('is spelled for the reader\'s platform, on the hint and in the attribute alike', () => {
+    for (const [apple, drawn, named] of [
+      [true, '⌘↵', 'Meta+Enter'],
+      [false, 'Ctrl+Enter', 'Control+Enter'],
+    ] as const) {
+      onPlatform(apple, () => {
+        render(<Button shortcut={['Mod', 'Enter']}>Allow this step</Button>);
+        const button = screen.getByRole('button', { name: 'Allow this step' });
+        expect(hint(button)?.textContent, String(apple)).toBe(drawn);
+        expect(button.getAttribute('aria-keyshortcuts'), String(apple)).toBe(named);
+      });
+    }
+  });
+
+  test('draws nothing and names nothing without one', () => {
+    render(
+      <>
+        <Button>Save</Button>
+        <Button shortcut={[]}>Keep</Button>
+      </>,
+    );
+    for (const name of ['Save', 'Keep']) {
+      const button = screen.getByRole('button', { name });
+      expect(hint(button), name).toBeNull();
+      expect(button.hasAttribute('aria-keyshortcuts'), name).toBe(false);
+      expect(button.textContent, name).toBe(name);
+    }
+  });
+
+  test('stays drawn and named while the button is loading or held, so it keeps its width', () => {
+    onPlatform(false, () => {
+      render(
+        <>
+          <Button shortcut={['Mod', 'Enter']} loading>
+            Allow this step
+          </Button>
+          <Button shortcut={['Escape']} variant="secondary" disabledReason="The step is already running.">
+            Cancel
+          </Button>
+        </>,
+      );
+      for (const [name, keys] of [
+        ['Allow this step', 'Control+Enter'],
+        ['Cancel', 'Escape'],
+      ] as const) {
+        const button = screen.getByRole('button', { name });
+        expect(button.getAttribute('aria-disabled'), name).toBe('true');
+        expect(hint(button), name).not.toBeNull();
+        expect(button.getAttribute('aria-keyshortcuts'), name).toBe(keys);
+      }
+    });
+  });
+
+  test('asChild draws and names it on the child, where the child\'s own keys win', () => {
+    onPlatform(true, () => {
+      render(
+        <>
+          <Button asChild variant="secondary" shortcut={['Mod', ',']}>
+            <a href="#/settings">Settings</a>
+          </Button>
+          <Button asChild variant="secondary" shortcut={['Mod', 'k']}>
+            <a href="#/search" aria-keyshortcuts="/">
+              Search
+            </a>
+          </Button>
+        </>,
+      );
+      const settings = screen.getByRole('link', { name: 'Settings' });
+      expect(hint(settings)?.textContent).toBe('⌘,');
+      expect(settings.getAttribute('aria-keyshortcuts')).toBe('Meta+,');
+      expect(screen.getByRole('link', { name: 'Search' }).getAttribute('aria-keyshortcuts')).toBe('/');
+    });
+  });
+
+  test('takes the button\'s own ink, with no frame and no fill, on every variant in both palettes', () => {
+    const transparent = (value: string) => value === '' || value === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(value);
+    for (const theme of ['dark', 'light'] as const) {
+      const uninstall = installThemed(theme, 'Kbd/Kbd.css', 'Button/Button.css');
+      const variants = ['primary', 'secondary', 'outline', 'ghost', 'accent', 'danger'] as const;
+      const { unmount } = render(
+        <>
+          {variants.map((variant) => (
+            <Button key={variant} variant={variant} shortcut={['Mod', 'Enter']}>
+              {variant}
+            </Button>
+          ))}
+        </>,
+      );
+      for (const variant of variants) {
+        const button = screen.getByRole('button', { name: variant });
+        const cap = getComputedStyle(button.querySelector('.crewlet-kbd')!);
+        const where = `${theme}: ${variant}`;
+        expect(channels(cap.color), where).toEqual(channels(getComputedStyle(button).color));
+        expect(transparent(cap.backgroundColor), `${where}: ${cap.backgroundColor}`).toBe(true);
+        expect(cap.borderTopWidth === '' || cap.borderTopWidth === '0px', `${where}: ${cap.borderTopWidth}`).toBe(true);
+        expect(cap.opacity === '' || cap.opacity === '1', `${where}: ${cap.opacity}`).toBe(true);
+      }
+      unmount();
+      uninstall();
+    }
+  });
+});
+
+/**
  * THE PRIMARY ACTION IS THE ACCENT, at rest, under the pointer and pressed,
  * with the on-accent label on all three. @crewlethq/tokens measures those
  * three fills against that label; what it cannot see is which tokens this

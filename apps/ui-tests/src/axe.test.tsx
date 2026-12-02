@@ -353,6 +353,12 @@ test('the buttons, the marks and the hidden text carry no violation', async () =
       </Button>
       <Button loading>Saving</Button>
       <Button disabledReason="Nothing has changed">Review and save</Button>
+      <Button variant="primary" shortcut={['Mod', 'Enter']}>
+        Allow this step
+      </Button>
+      <Button variant="ghost" shortcut={['Escape']}>
+        Not now
+      </Button>
       <ButtonLink href="https://example.com" external>
         Documentation
       </ButtonLink>
