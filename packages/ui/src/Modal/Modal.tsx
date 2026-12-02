@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ChevronLeftGlyph, XGlyph } from '@crewlethq/icons/glyphs';
 import { IconButton } from '../IconButton/index.js';
-import { focusables, useBodyScrollLock, useLayerContainer, useModalLayer } from '../Layer/index.js';
+import { focusables, useBodyScrollLock, useLayerContainer, useLayerRegion, useModalLayer } from '../Layer/index.js';
 import { cx } from '../utils/cx.js';
 import { useComposedRef } from '../utils/composedRef.js';
 import { HeadingLevelProvider } from '../utils/headingLevel.js';
@@ -367,7 +367,9 @@ function ModalFrame({
     return inFoot ?? frame.current;
   }, []);
 
-  const layer = useModalLayer({ onClose, dismissable, initialFocus: where });
+  // A REGION HOST'S MODAL is modal to its region alone (`LayerHost scope="region"`).
+  const region = useLayerRegion();
+  const layer = useModalLayer({ onClose, dismissable, initialFocus: where, region });
   // Stable, so a re-render of the modal never takes its frame off the stack.
   const frameRef = useComposedRef<HTMLElement>(frame, layer.panelRef);
   useBodyScrollLock(true);
@@ -386,7 +388,8 @@ function ModalFrame({
       className,
     ),
     role,
-    'aria-modal': true,
+    // The panel beside a region modal is still there to use, so it is not aria-modal.
+    'aria-modal': layer.regional ? undefined : true,
     'aria-labelledby': labelledBy,
     'aria-label': labelledBy === undefined ? ariaLabel : undefined,
     'aria-describedby': described,

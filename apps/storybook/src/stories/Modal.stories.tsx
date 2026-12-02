@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, ChoiceList, ConfirmModal, Checkbox, FormField, Input, Modal, SidebarNav } from '@crewlethq/ui';
+import { Button, ChoiceList, ConfirmModal, Checkbox, FormField, Input, LayerHost, Modal, SidebarNav } from '@crewlethq/ui';
 import { FolderInputGlyph, PencilGlyph, SearchGlyph } from '@crewlethq/icons/glyphs';
 
 /**
@@ -338,6 +338,61 @@ export const Sheet: Story = {
           <p>Rotating replaces the key, and the old one stops authenticating immediately.</p>
         </Modal>
       </>
+    );
+  },
+};
+
+/**
+ * A SHEET BESIDE A PANEL (`LayerHost scope="region"`): the page is a labelled
+ * region, and a sheet opened in it is modal to that region alone, so the
+ * panel beside it (an assistant's drawer, here on the right) stays operable
+ * while the person works through the sheet it opened.
+ *
+ * What a reader gets:
+ * - the region is a landmark named by `label` ("Page");
+ * - focus moves into the sheet when it opens, and back to its opener when it
+ *   closes, wherever the opener is (here, the panel's button);
+ * - Escape closes the sheet from inside it; from the panel, Escape is the
+ *   panel's own;
+ * - Tab stays in the sheet while focus is in the region, and moves through
+ *   the panel as always when it is there;
+ * - the rest of the region is inert while the sheet is open, and the sheet is
+ *   not `aria-modal`, because the panel is still there to use.
+ *
+ * A panel drawn OVER the region's end edge sets
+ * `--crewlet-layer-region-inset-end` on the region to its own width, so the
+ * sheet stops short of it.
+ */
+export const SheetBesideAPanel: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: function SheetBesideAPanelStory() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: 'flex', height: 480, border: '1px solid var(--color-edge-soft)' }}>
+        <style>{'.story-page-region { flex: 1; min-width: 0; }'}</style>
+        <LayerHost scope="region" label="Page" className="story-page-region">
+          <div style={{ padding: 24 }}>
+            <p>The page. Its controls go inert while the sheet is open.</p>
+            <Button variant="secondary">A page control</Button>
+          </div>
+          <Modal
+            open={open}
+            variant="sheet"
+            title="Set up identity: Site Reliability Engineer"
+            onClose={() => setOpen(false)}
+            footer={<Button variant="primary" onClick={() => setOpen(false)}>Done</Button>}
+          >
+            <p>Choose the key file the vendor gave you, then check it.</p>
+          </Modal>
+        </LayerHost>
+        <aside
+          aria-label="Assistant"
+          style={{ width: 320, flex: 'none', padding: 16, borderInlineStart: '1px solid var(--color-edge-soft)' }}
+        >
+          <p>The panel stays operable while the sheet is open.</p>
+          <Button onClick={() => setOpen(true)}>Open the identity sheet</Button>
+        </aside>
+      </div>
     );
   },
 };
