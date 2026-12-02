@@ -7,6 +7,7 @@ export type {
   StepperOrientation,
   StepperProps,
   StepperRemovedStep,
+  StepperSettled,
   StepperStatus,
   StepperStep,
   StepperTone,

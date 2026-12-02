@@ -73,7 +73,7 @@ export const STEPPER_PLAN_MARK_LABELS: StepperPlanMarkLabels = {
 /** The states the current step may be in: the ones a reader acts on or watches. */
 const ACTIVE: ReadonlySet<StepperPlanState> = new Set(['next', 'in-progress', 'checking', 'failed', 'set-aside']);
 
-/** The finished states whose body `collapseDone` folds away. */
+/** The finished states: `collapseDone` folds their body away, and `settled="quiet"` lets them recede. */
 const FINISHED: ReadonlySet<StepperPlanState> = new Set(['done', 'not-needed']);
 
 const TAG_TONE: Record<StepperPlanState, Tone> = {
@@ -261,6 +261,7 @@ export function StepperPlan({
             className={cx(
               'crewlet-stepper__step',
               `crewlet-stepper__step--${state}`,
+              FINISHED.has(state) && 'crewlet-stepper__step--settled',
               current && 'crewlet-stepper__step--current',
             )}
             aria-current={current ? 'step' : undefined}

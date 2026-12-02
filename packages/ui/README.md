@@ -257,6 +257,16 @@ Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
 
+## Changes in 0.202.0
+
+### A page region's sheet covers a sticky table head, and a plan's finished steps can recede
+
+**A surface opened in `AppShell`'s page region is drawn over the whole screen.** A `DataGrid`'s stuck head was drawn over a sheet opened in the region: the region's layer target is sticky, so a stacking context, and a z-index in the content column beat it. The column inside the region is now isolated and the target sits a step above it, so a sticky head still sticks while nothing is open and a sheet, a menu or a popover opened in the region covers it. A page without `pageLabel` is unchanged.
+
+**`Stepper` takes `settled="quiet"`** (`StepperSettled`) in its column forms (`orientation="vertical"` and `variant="plan"`): a done (or not needed) step keeps a crisp green check, and its title and description take the tertiary ink, which clears 4.5:1 on every rung, under a half pixel blur. Both clear on hover and with focus inside the step; the blur is dropped under reduced transparency, more contrast and forced colors. A step's body and what a screen reader hears are unchanged. Story: `Stepper` Plan Quiet.
+
+What to change: nothing for the page region. A plan whose finished steps should recede passes `settled="quiet"`.
+
 ## Changes in 0.201.0
 
 ### The shell hosts the page's region, so a screen stays the content column's child

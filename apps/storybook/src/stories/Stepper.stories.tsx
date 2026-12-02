@@ -37,6 +37,7 @@ const meta: Meta<typeof Stepper> = {
     tone: { control: 'inline-radio', options: ['info', 'warning', 'danger', 'success', 'brand'] },
     pulse: { control: 'boolean' },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    settled: { control: 'inline-radio', options: ['default', 'quiet'] },
   },
   /* On a card, which is where the design draws every step row. */
   render: (args) => (
@@ -298,6 +299,28 @@ export const PlanCompact: Story = {
     <BothThemes>
       <PlanCard title="Finish setting up Google Play">
         <Stepper variant="plan" density="compact" label="Finish setting up Google Play" steps={PLAY} current="reader" collapseDone />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/**
+ * A QUIET PLAN (`settled="quiet"`): finished steps keep a green check and recede
+ * under the tertiary ink and a slight blur, which clear on hover and focus.
+ */
+export const PlanQuiet: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Finish setting up Google Play">
+        <Stepper
+          variant="plan"
+          density="compact"
+          settled="quiet"
+          label="Finish setting up Google Play"
+          steps={PLAY}
+          current="reader"
+          collapseDone
+        />
       </PlanCard>
     </BothThemes>
   ),

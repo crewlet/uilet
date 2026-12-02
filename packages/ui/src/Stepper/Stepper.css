@@ -528,6 +528,61 @@
   font-weight: var(--font-weight-medium);
 }
 
+/*
+ * QUIET FINISHED STEPS (`settled="quiet"`): a crisp green check, and words in
+ * the measured tertiary ink (never an opacity) under a slight blur, both
+ * cleared on hover and with focus inside. The body is drawn as given.
+ */
+.crewlet-stepper--settled-quiet {
+  /* Half a pixel: soft at the regular size, never smeared. Read it; do not set it. */
+  --crewlet-stepper-settled-filter: blur(0.5px);
+}
+
+.crewlet-stepper--settled-quiet .crewlet-stepper__step--settled .crewlet-stepper__mark {
+  border-color: transparent;
+  background: var(--color-feedback-success-soft);
+  color: var(--color-feedback-success-ink);
+}
+
+.crewlet-stepper--settled-quiet .crewlet-stepper__step--settled .crewlet-stepper__text > :not(.crewlet-stepper__body) {
+  transition:
+    color var(--motion-duration-fast) var(--motion-easing-default),
+    filter var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+.crewlet-stepper--settled-quiet
+  .crewlet-stepper__step--settled:not(:hover):not(:focus-within)
+  .crewlet-stepper__text
+  > :not(.crewlet-stepper__body) {
+  color: var(--color-text-tertiary);
+  filter: var(--crewlet-stepper-settled-filter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-stepper--settled-quiet .crewlet-stepper__step--settled .crewlet-stepper__text > :not(.crewlet-stepper__body) {
+    transition: none;
+  }
+}
+
+/* Less transparency, more contrast or forced colors: the tertiary ink, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .crewlet-stepper--settled-quiet {
+    --crewlet-stepper-settled-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .crewlet-stepper--settled-quiet {
+    --crewlet-stepper-settled-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .crewlet-stepper--settled-quiet {
+    --crewlet-stepper-settled-filter: none;
+  }
+}
+
 /* THE REMOVED LIST: the steps a revision dropped, under the plan, struck through. */
 .crewlet-stepper__removed {
   display: flex;

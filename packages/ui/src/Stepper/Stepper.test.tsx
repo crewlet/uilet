@@ -28,6 +28,7 @@ import {
   pseudoElement,
   px,
   themeColours,
+  userAction,
 } from '../../../../apps/ui-tests/src/cascade.js';
 import { Stepper, type StepperStep, type StepperTone } from './index.js';
 
@@ -630,6 +631,65 @@ function normalised(value: string): string {
   probe.remove();
   return out;
 }
+
+// QUIET FINISHED STEPS in the column: the list and its done steps say so, and
+// nothing else changes. A row of pills reads no `settled`.
+describe('quiet finished steps', () => {
+  test('a vertical stepper takes the quiet class and marks its done steps settled; a row ignores it', () => {
+    const { container, rerender } = render(
+      <Stepper label="Setup steps" steps={SETUP} current="colours" orientation="vertical" settled="quiet" />,
+    );
+    const list = () => container.querySelector('.crewlet-stepper')!;
+    expect(list().classList.contains('crewlet-stepper--settled-quiet')).toBe(true);
+    const settled = () => steps(container).filter((step) => step.classList.contains('crewlet-stepper__step--settled'));
+    expect(settled().map(stateOf)).toEqual(['done']);
+    rerender(<Stepper label="Setup steps" steps={SETUP} current="colours" settled="quiet" />);
+    expect(list().classList.contains('crewlet-stepper--settled-quiet')).toBe(false);
+    rerender(<Stepper label="Setup steps" steps={SETUP} current="colours" orientation="vertical" />);
+    expect(list().classList.contains('crewlet-stepper--settled-quiet')).toBe(false);
+  });
+
+  test('is the same sequence to a screen reader, and a settled step is still a button to pick', () => {
+    const named = () =>
+      screen.getAllByRole('button').map((button) => [button.getAttribute('aria-current'), button.textContent]);
+    const plain = render(<Stepper label="Setup steps" steps={SETUP} current="colours" orientation="vertical" onSelect={() => {}} />);
+    const before = named();
+    plain.unmount();
+    const { container } = render(
+      <Stepper label="Setup steps" steps={SETUP} current="colours" orientation="vertical" settled="quiet" onSelect={() => {}} />,
+    );
+    expect(named()).toEqual(before);
+    const done = container.querySelector<HTMLElement>('.crewlet-stepper__step--settled')!;
+    expect(done.closest('[aria-hidden], [inert]')).toBeNull();
+    expect(within(done).getByRole('button', { name: /^Done Identity/ })).not.toBeNull();
+  });
+
+  test('a settled mark is the success pair, and its words the tertiary ink until the pointer is over the step', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      uninstall?.();
+      uninstall = installThemed(theme, 'StatusDot/StatusDot.css', 'Stepper/Stepper.css');
+      cleanup();
+      const palette = themeColours(theme);
+      const hex = (name: string) => parseHex(palette.get(token(name)) ?? '');
+      const { container } = render(
+        <Stepper label="Setup steps" steps={SETUP} current="colours" orientation="vertical" settled="quiet" />,
+      );
+      const done = container.querySelector<HTMLElement>('.crewlet-stepper__step--settled')!;
+      const mark = getComputedStyle(done.querySelector('.crewlet-stepper__mark')!);
+      expect(mark.backgroundColor, theme).toBe(normalised(palette.get(token('color-feedback-success-soft')) ?? ''));
+      expect(channels(mark.color), theme).toEqual(hex('color-feedback-success-ink'));
+      // jsdom leaves the blur's property unresolved: this reads which rule
+      // wins, and the layout suite measures the blur itself.
+      const title = () => getComputedStyle(done.querySelector('.crewlet-stepper__title')!);
+      expect(channels(title().color), theme).toEqual(hex('color-text-tertiary'));
+      expect(title().filter, theme).toContain('settled-filter');
+      const away = userAction(done, 'hover');
+      expect(channels(title().color), theme).toEqual(hex('color-text-secondary'));
+      expect(title().filter, theme).not.toContain('settled-filter');
+      away();
+    }
+  });
+});
 
 test('keyboard focus shows on the current step of a vertical stepper, over its hairline', () => {
   // The current row's 1px hairline outline came later in the sheet at the

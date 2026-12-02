@@ -20,6 +20,9 @@
  * at the same step as the drawer's rail, which is the next one opened above
  * it, paints over the rail because the host follows the shell in the
  * document.
+ *
+ * The exception is AppShell's page region: its target is sticky, so always a
+ * stacking context, and AppShell.css raises it inside the region.
  */
 
 .crewlet-layer-host {
