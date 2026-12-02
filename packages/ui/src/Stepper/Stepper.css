@@ -31,6 +31,9 @@
   --crewlet-stepper-mark-gap: calc(var(--spacing-1) * 1.25);
   --crewlet-stepper-check: 12px;
   --crewlet-stepper-dot: 7px;
+  /* A column row's block padding, which the hairline between two marks
+     measures from. `compact` halves it (see THE COMPACT COLUMN). */
+  --crewlet-stepper-row-block: var(--spacing-2);
 
   display: flex;
   flex-wrap: wrap;
@@ -300,8 +303,8 @@
 .crewlet-stepper--vertical .crewlet-stepper__step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: calc(var(--spacing-2) + var(--crewlet-stepper-pill-height) + 4px);
-  bottom: calc(4px - var(--spacing-2));
+  top: calc(var(--crewlet-stepper-row-block) + var(--crewlet-stepper-pill-height) + 4px);
+  bottom: calc(4px - var(--crewlet-stepper-row-block));
   left: calc(var(--spacing-2) + var(--crewlet-stepper-pill-height) / 2);
   width: 1px;
   background: var(--color-border-strong);
@@ -314,7 +317,7 @@
   gap: var(--spacing-3);
   box-sizing: border-box;
   width: 100%;
-  padding: var(--spacing-2);
+  padding: var(--crewlet-stepper-row-block) var(--spacing-2);
   border: 0;
   border-radius: var(--radius-md);
   color: var(--color-text-tertiary);
@@ -496,6 +499,33 @@
 
 .crewlet-stepper__revision {
   display: inline-flex;
+}
+
+/*
+ * THE COMPACT COLUMN, for a plan in a narrow surface such as a chat: half the
+ * row's block padding and a smaller gap beside the mark, so a five step plan
+ * stands about 40px shorter. The mark keeps the density's height and the
+ * hairline still joins the marks 4px clear of each. In a plan only the
+ * current title keeps the medium weight, so the step to do now leads the eye.
+ */
+.crewlet-stepper--compact {
+  --crewlet-stepper-row-block: var(--spacing-1);
+}
+
+.crewlet-stepper--compact .crewlet-stepper__row {
+  gap: var(--spacing-2);
+}
+
+.crewlet-stepper--compact .crewlet-stepper__text {
+  gap: calc(var(--spacing-1) / 2);
+}
+
+.crewlet-stepper--plan.crewlet-stepper--compact .crewlet-stepper__title {
+  font-weight: var(--font-weight-regular);
+}
+
+.crewlet-stepper--plan.crewlet-stepper--compact .crewlet-stepper__step--current .crewlet-stepper__title {
+  font-weight: var(--font-weight-medium);
 }
 
 /* THE REMOVED LIST: the steps a revision dropped, under the plan, struck through. */

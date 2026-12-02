@@ -9,6 +9,7 @@ export {
   useEscapeWithin,
   useModalLayer,
   usePopupLayer,
+  useRegionCovered,
 } from './stack.js';
 export type {
   DismissReason,
@@ -31,5 +32,5 @@ export {
 } from './place.js';
 export type { BesidePlacement, Placement, PlacementRect, PlacementSize, PopupEntrance } from './place.js';
 
-export { LayerHost, useLayerContainer } from './LayerHost.js';
-export type { LayerHostProps, LayerHostTakes, LayerPlacement } from './LayerHost.js';
+export { LayerHost, useLayerContainer, useLayerRegion } from './LayerHost.js';
+export type { LayerHostProps, LayerHostScope, LayerHostTakes, LayerPlacement } from './LayerHost.js';

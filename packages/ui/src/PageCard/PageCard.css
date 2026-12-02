@@ -1,0 +1,152 @@
+/*
+ * PageCard: a page somebody has open elsewhere, as a chat shows it.
+ *
+ * A QUIET BOX ON THE CHAT'S WIDTH: the soft hairline round the subtle surface,
+ * the still at the start, the title and the site beside it, and the one
+ * control at the end. One width with the link previews (ChatScale.css), so a
+ * page card and an unfurl under one message share both edges.
+ */
+.crewlet-page-card {
+  --crewlet-page-card-still-width: 64px;
+  --crewlet-page-card-still-height: 40px;
+  --crewlet-page-card-dot: var(--color-text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: min(100%, var(--crewlet-chat-card));
+  box-sizing: border-box;
+  padding: var(--spacing-2);
+  border: 1px solid var(--color-edge-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--crewlet-chat-meta);
+  line-height: var(--font-line-height-snug);
+}
+
+.crewlet-page-card--info {
+  --crewlet-page-card-dot: var(--color-feedback-info);
+}
+
+.crewlet-page-card--success {
+  --crewlet-page-card-dot: var(--color-feedback-success);
+}
+
+.crewlet-page-card--warning {
+  --crewlet-page-card-dot: var(--color-feedback-warning);
+}
+
+.crewlet-page-card--danger {
+  --crewlet-page-card-dot: var(--color-feedback-danger);
+}
+
+/* THE STILL: a fixed frame the image covers from its top, so a tall page and
+   a wide one take the same room and the card never moves as a new one lands. */
+.crewlet-page-card__still {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crewlet-page-card-still-width);
+  height: var(--crewlet-page-card-still-height);
+  overflow: hidden;
+  border: 1px solid var(--color-edge-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-inset);
+  color: var(--color-text-tertiary);
+}
+
+.crewlet-page-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.crewlet-page-card__blank {
+  display: inline-flex;
+}
+
+/* LOADING: the still steps back under a spinner, and the status says so. */
+.crewlet-page-card--loading .crewlet-page-card__image {
+  opacity: 0.5;
+}
+
+.crewlet-page-card__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crewlet-page-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--spacing-1) / 2);
+  min-width: 0;
+}
+
+/* The title in the primary ink, one line, cut at its end. */
+.crewlet-page-card__title {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: var(--crewlet-chat-text);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crewlet-page-card__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.crewlet-page-card__site,
+.crewlet-page-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.crewlet-page-card__site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crewlet-page-card__mark {
+  display: inline-flex;
+  flex: none;
+}
+
+.crewlet-page-card__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-circle);
+  background: var(--crewlet-page-card-dot);
+}
+
+.crewlet-page-card__action {
+  flex: none;
+}
+
+@media (forced-colors: active) {
+  .crewlet-page-card {
+    border-color: CanvasText;
+  }
+
+  .crewlet-page-card__dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

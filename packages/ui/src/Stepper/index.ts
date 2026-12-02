@@ -3,6 +3,7 @@ import './StepList.css';
 
 export { Stepper } from './Stepper.js';
 export type {
+  StepperDensity,
   StepperOrientation,
   StepperProps,
   StepperRemovedStep,

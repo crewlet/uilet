@@ -12,7 +12,9 @@ import { Modal } from '../Modal/index.js';
 import { VendorText } from '../VendorText/index.js';
 import {
   AgentIdentitySheet,
+  agentIdentityBrought,
   agentIdentityEntryChip,
+  agentIdentityNameField,
   type AgentIdentityBrought,
   type AgentIdentityEntry,
   type AgentIdentitySheetProps,
@@ -165,6 +167,64 @@ test('reads the key ID from the file\'s name and sends the file, the ID and noth
   expect(within(dialog()).getByText('AuthKey_7KQ4M2ZX9P.p8')).toBeTruthy();
   fireEvent.click(button('Check'));
   expect(onCheck).toHaveBeenCalledWith({ made: false, file, field: '7KQ4M2ZX9P' });
+});
+
+// ONE RULE FOR WHAT A CHECK TAKES, exported for a surface that hands in on the
+// person's behalf (a plan step saving a downloaded key): a file the hand-in
+// accepts, its value read from its name unless the person changed it, its
+// detail where one was typed. Mutation: accept any extension, send a blank
+// value, or stop reading the name, and a row fails.
+test('what a hand-in takes is one rule: the file it accepts, its value and its detail', () => {
+  const handIn = APPLE.handIn;
+  const key = new File(['k'], 'AuthKey_7KQ4M2ZX9P.p8');
+  expect(agentIdentityNameField(handIn, key.name)).toBe('7KQ4M2ZX9P');
+  expect(agentIdentityNameField(handIn, 'key.p8')).toBe('');
+  expect(agentIdentityBrought(handIn, 'Apple', { file: key })).toEqual({
+    ok: true,
+    brought: { made: false, file: key, field: '7KQ4M2ZX9P' },
+  });
+  expect(agentIdentityBrought(handIn, 'Apple', { file: key, field: ' 3HN8RT6YQ1 ' })).toEqual({
+    ok: true,
+    brought: { made: false, file: key, field: '3HN8RT6YQ1' },
+  });
+  expect(agentIdentityBrought(handIn, 'Apple', {})).toEqual({ ok: false, missing: 'file', message: 'Choose the file first.' });
+  expect(agentIdentityBrought(handIn, 'Apple', { file: new File(['x'], 'notes.txt') })).toEqual({
+    ok: false,
+    missing: 'wrong-file',
+    message: 'Choose the .p8 file Apple gave you.',
+  });
+  expect(agentIdentityBrought(handIn, 'Apple', { file: new File(['k'], 'key.p8') })).toEqual({
+    ok: false,
+    missing: 'field',
+    message: 'Fill in the Key ID first.',
+  });
+  expect(agentIdentityBrought(handIn, 'Apple', { file: key, field: '   ' })).toMatchObject({ ok: false, missing: 'field' });
+  const withDetail = { ...handIn, detail: { label: 'Vendor number' } } as const;
+  expect(agentIdentityBrought(withDetail, 'Apple', { file: key, detail: ' 8123 ' })).toEqual({
+    ok: true,
+    brought: { made: false, file: key, field: '7KQ4M2ZX9P', detail: '8123' },
+  });
+  expect(agentIdentityBrought(withDetail, 'Apple', { file: key, detail: '  ' })).toEqual({
+    ok: true,
+    brought: { made: false, file: key, field: '7KQ4M2ZX9P' },
+  });
+  const token = { kind: 'token', label: 'Robot token' } as const;
+  expect(agentIdentityBrought(token, 'Expo', { token: ' t0k ' })).toEqual({ ok: true, brought: { made: false, token: 't0k' } });
+  expect(agentIdentityBrought(token, 'Expo', { token: ' ' })).toEqual({ ok: false, missing: 'token', message: 'Paste it first.' });
+  expect(agentIdentityBrought({ kind: 'nothing', text: '' }, 'Google', {})).toEqual({ ok: true, brought: { made: false } });
+});
+
+// THE SHEET HOLDS ITSELF TO THAT RULE: its Check says the rule's own words
+// while it is not ready, and sends exactly what the rule makes of the file.
+test('the sheet\'s Check waits with the rule\'s words and sends what the rule makes', () => {
+  const { onCheck } = sheet();
+  fireEvent.click(button('Next'));
+  const file = chooseFile('key.p8');
+  expect(within(dialog()).getByText('Fill in the Key ID first.')).toBeTruthy();
+  fireEvent.change(within(dialog()).getByRole('textbox', { name: 'Key ID' }), { target: { value: ' 3HN8RT6YQ1 ' } });
+  fireEvent.click(button('Check'));
+  const made = agentIdentityBrought(APPLE.handIn, 'Apple', { file, field: ' 3HN8RT6YQ1 ' });
+  expect(made.ok && onCheck.mock.calls[0]?.[0]).toEqual(made.ok && made.brought);
 });
 
 test('takes a handed file as if it were chosen, says who handed it over, and opens where it is shown', () => {

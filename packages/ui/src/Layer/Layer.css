@@ -31,3 +31,23 @@
 .crewlet-layer-host > * {
   pointer-events: auto;
 }
+
+/*
+ * A REGION HOST (`scope="region"`): the region is the positioning context its
+ * modals cover, and its children box nothing of their own, so wrapping them
+ * changes no layout. The target stops short of the region's end by
+ * `--crewlet-layer-region-inset-end`, so a panel lying over that edge (a
+ * drawer drawn over the page) keeps its own width clear of a sheet.
+ */
+.crewlet-layer-region {
+  --crewlet-layer-region-inset-end: 0px;
+  position: relative;
+}
+
+.crewlet-layer-region__content {
+  display: contents;
+}
+
+.crewlet-layer-region > .crewlet-layer-host {
+  inset-inline-end: var(--crewlet-layer-region-inset-end);
+}

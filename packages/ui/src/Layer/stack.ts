@@ -83,6 +83,11 @@ interface Entry {
   inside: () => (HTMLElement | null)[];
   dismiss: (reason: DismissReason) => void;
   dismissable: () => boolean;
+  /**
+   * The region a modal is modal to (`LayerHost scope="region"`), or null for
+   * the whole document. A press or a key from outside its region is not its.
+   */
+  region: () => HTMLElement | null;
 }
 
 interface Shared {
@@ -133,6 +138,26 @@ function top(kind?: LayerKind): Entry | undefined {
   let found: Entry | undefined;
   for (const entry of shared.entries) {
     if (kind && entry.kind !== kind) continue;
+    if (!found || entry.order > found.order) found = entry;
+  }
+  return found;
+}
+
+/**
+ * Whether a key or a press at `target` is `entry`'s to answer: every one is a
+ * document modal's or a popup's, and a region modal's only from inside its
+ * region, so the panel beside the region keeps its own keys.
+ */
+function owns(entry: Entry, target: EventTarget | null): boolean {
+  const region = entry.region();
+  return region === null || (target instanceof Node && region.contains(target));
+}
+
+/** The topmost surface a key or a press at `target` belongs to. */
+function topOwning(target: EventTarget | null): Entry | undefined {
+  let found: Entry | undefined;
+  for (const entry of shared.entries) {
+    if (!owns(entry, target)) continue;
     if (!found || entry.order > found.order) found = entry;
   }
   return found;
@@ -212,7 +237,7 @@ function onKeyDown(event: KeyboardEvent): void {
   if (isComposing(event)) return;
   if (event.key === 'Escape') {
     if (event.defaultPrevented) return;
-    const entry = top();
+    const entry = topOwning(event.target);
     if (!entry) return;
     // Handled whether or not it closes: a modal that refuses to close right
     // now still owns the key, and nothing beneath it may take it instead.
@@ -229,6 +254,9 @@ function onKeyDown(event: KeyboardEvent): void {
   const modal = top('modal');
   const panel = modal?.panel();
   if (!modal || !panel) return;
+  // A REGION MODAL TRAPS ONLY ITS REGION: Tab from the panel beside it (an
+  // assistant's drawer) moves through that panel as it always does.
+  if (!owns(modal, document.activeElement)) return;
   // A popup above the modal that still holds focus decides Tab for itself. One
   // that has just handed focus back (a menu closes on Tab and returns focus to
   // its trigger before this listener runs) is still registered until React
@@ -376,6 +404,13 @@ function useLayerPosition(order: number): { zIndex: number; isTopmost: boolean }
 
 export interface ModalLayerOptions {
   onClose: () => void;
+  /**
+   * The region the modal is modal to, from the nearest `LayerHost
+   * scope="region"` (`useLayerRegion`), or null for the whole document. A
+   * region modal makes only its region inert, traps Tab and answers Escape
+   * only from inside it, and is not `aria-modal`.
+   */
+  region?: HTMLElement | null | undefined;
   /** False while a request is in flight: Escape and the veil stop closing. */
   dismissable?: boolean | undefined;
   /**
@@ -395,10 +430,14 @@ export interface ModalLayer {
   zIndex: number;
   /** Whether this surface is the one a key press would reach now. */
   isTopmost: boolean;
+  /** Whether it is modal to a region rather than the document: it is then not `aria-modal`. */
+  regional: boolean;
 }
 
 /** A modal surface: a dialog or a sheet. Mount it only while it is open. */
-export function useModalLayer({ onClose, dismissable = true, initialFocus }: ModalLayerOptions): ModalLayer {
+export function useModalLayer({ onClose, dismissable = true, initialFocus, region = null }: ModalLayerOptions): ModalLayer {
+  const scope = useRef(region);
+  scope.current = region;
   const panel = useRef<HTMLElement | null>(null);
   const veil = useRef<HTMLElement | null>(null);
   const close = useRef(onClose);
@@ -426,9 +465,12 @@ export function useModalLayer({ onClose, dismissable = true, initialFocus }: Mod
         inside: () => [],
         dismiss: () => close.current(),
         dismissable: () => canClose.current,
+        region: () => scope.current,
       }),
     [order, back],
   );
+  // A REGION IS READ AGAIN once its element is known, so its host goes inert.
+  useEffect(() => changed(), [region]);
 
   /*
    * A PASSIVE effect, and that is load bearing on the way OUT. React runs a
@@ -475,7 +517,19 @@ export function useModalLayer({ onClose, dismissable = true, initialFocus }: Mod
   const veilRef = useCallback((el: HTMLElement | null) => {
     veil.current = el;
   }, []);
-  return { panelRef, veilRef, ...position };
+  return { panelRef, veilRef, ...position, regional: region !== null };
+}
+
+/**
+ * Whether a modal is open in `region`, which the region's host makes inert
+ * meanwhile. False for none.
+ */
+export function useRegionCovered(region: HTMLElement | null): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => region !== null && shared.entries.some((entry) => entry.kind === 'modal' && entry.region() === region),
+    () => false,
+  );
 }
 
 export interface PopupLayerOptions {
@@ -518,6 +572,7 @@ export function usePopupLayer({ open, onDismiss }: PopupLayerOptions): PopupLaye
       inside: () => [inside.current],
       dismiss: (reason) => dismiss.current(reason),
       dismissable: () => true,
+      region: () => null,
     });
   }, [open, order]);
 
@@ -580,7 +635,8 @@ export function useEscapeWithin(
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return;
       if (!(event.target instanceof Node) || !surface.contains(event.target)) return;
-      if (shared.entries.length > 0 || !handler.current) return;
+      // A REGION MODAL beside this surface does not own its Escape; any other layer does.
+      if (shared.entries.some((entry) => owns(entry, event.target)) || !handler.current) return;
       event.preventDefault();
       handler.current();
     };
