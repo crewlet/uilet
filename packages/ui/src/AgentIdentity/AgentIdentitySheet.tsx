@@ -253,6 +253,75 @@ function accepted(name: string, accept: string): boolean {
   return extensions.length === 0 || extensions.some((e) => name.toLowerCase().endsWith(e));
 }
 
+/** What a person brings back to a hand-in before it is checked, as the sheet holds it. */
+export interface AgentIdentityBringing {
+  file?: File | null | undefined;
+  /**
+   * The value read from the file's name, as the person left it. Read from
+   * the name when not given (`agentIdentityNameField`); an empty string is a
+   * value the person cleared.
+   */
+  field?: string | undefined;
+  detail?: string | undefined;
+  token?: string | undefined;
+}
+
+/** What a hand-in makes of what was brought: ready to check, or what is missing, in the sheet's words. */
+export type AgentIdentityBroughtResult =
+  | { ok: true; brought: AgentIdentityBrought }
+  | { ok: false; missing: 'file' | 'wrong-file' | 'field' | 'token'; message: string };
+
+/** The value a file hand-in reads from a file's name (Apple's key ID from `AuthKey_<ID>.p8`), or "" for none. */
+export function agentIdentityNameField(handIn: AgentIdentityHandIn, name: string): string {
+  return handIn.kind === 'file' ? (handIn.field?.fromName?.exec(name)?.[1] ?? '') : '';
+}
+
+/**
+ * What a hand-in makes of what was brought back: the one rule the sheet's
+ * Check holds it to, for any surface that hands in on the person's behalf
+ * (a plan step saving a file a browser step downloaded) to hold it to too.
+ *
+ * A FILE is one the hand-in accepts, with its value (read from its name unless
+ * the person changed it) where the hand-in asks for one, and its detail where
+ * one was typed. A TOKEN is one that is not blank. NOTHING needs nothing.
+ * Values are trimmed; one left blank is not sent.
+ */
+export function agentIdentityBrought(
+  handIn: AgentIdentityHandIn,
+  vendor: string,
+  bringing: AgentIdentityBringing,
+): AgentIdentityBroughtResult {
+  switch (handIn.kind) {
+    case 'file': {
+      const file = bringing.file ?? null;
+      if (file === null) return { ok: false, missing: 'file', message: 'Choose the file first.' };
+      if (!accepted(file.name, handIn.accept)) {
+        return { ok: false, missing: 'wrong-file', message: `Choose the ${handIn.accept} file ${vendor} gave you.` };
+      }
+      const field = (bringing.field ?? agentIdentityNameField(handIn, file.name)).trim();
+      if (handIn.field && field === '') {
+        return { ok: false, missing: 'field', message: `Fill in the ${handIn.field.label} first.` };
+      }
+      const detail = bringing.detail?.trim() ?? '';
+      return {
+        ok: true,
+        brought: {
+          made: false,
+          file,
+          ...(handIn.field ? { field } : {}),
+          ...(handIn.detail && detail ? { detail } : {}),
+        },
+      };
+    }
+    case 'token': {
+      const token = bringing.token?.trim() ?? '';
+      return token ? { ok: true, brought: { made: false, token } } : { ok: false, missing: 'token', message: 'Paste it first.' };
+    }
+    default:
+      return { ok: true, brought: { made: false } };
+  }
+}
+
 /** The message of whatever a rejected check threw. */
 function messageOf(error: unknown): string | null {
   if (error instanceof Error && error.message) return error.message;
@@ -319,6 +388,8 @@ function Walk({
   }, [step]);
 
   const makeable = make !== undefined && !make.disabledReason;
+  // WHAT IS BROUGHT, held to the one rule a Check is (`agentIdentityBrought`).
+  const bringing = agentIdentityBrought(handIn, vendor, { file: file?.file ?? null, field, detail, token });
   const go = (id: AgentIdentitySheetStep) => {
     setStep(id);
     if (STEPS.indexOf(id) > STEPS.indexOf(reached)) setReached(id);
@@ -332,15 +403,8 @@ function Walk({
     setUnfinished(false);
     setRunning(true);
     go('check');
-    const brought: AgentIdentityBrought = byMaking
-      ? { made: true }
-      : {
-          made: false,
-          ...(handIn.kind === 'file' && file ? { file: file.file } : {}),
-          ...(handIn.kind === 'file' && handIn.field && field.trim() ? { field: field.trim() } : {}),
-          ...(handIn.kind === 'file' && handIn.detail && detail.trim() ? { detail: detail.trim() } : {}),
-          ...(handIn.kind === 'token' && token.trim() ? { token: token.trim() } : {}),
-        };
+    if (!byMaking && !bringing.ok) return;
+    const brought: AgentIdentityBrought = byMaking ? { made: true } : bringing.ok ? bringing.brought : { made: false };
     const settle = (answer: AgentIdentityVerdict, threw = false) => {
       if (run.current !== mine) return;
       setVerdict(answer);
@@ -398,8 +462,9 @@ function Walk({
     // A REFUSED OR NEW FILE TAKES THE OLD ONE'S PLACE WHOLE: neither the old
     // file nor the value read from its name is sent under the new one's error.
     setHandedFrom(null);
-    if (!accepted(picked.file.name, handIn.accept)) {
-      setFileError(`Choose the ${handIn.accept} file ${vendor} gave you.`);
+    const read = agentIdentityBrought(handIn, vendor, { file: picked.file });
+    if (!read.ok && read.missing === 'wrong-file') {
+      setFileError(read.message);
       setFile(null);
       setField('');
       return;
@@ -407,7 +472,7 @@ function Walk({
     setFileError(null);
     setFile(picked);
     setHandedFrom(from);
-    setField(handIn.field?.fromName?.exec(picked.file.name)?.[1] ?? '');
+    setField(agentIdentityNameField(handIn, picked.file.name));
   };
 
   // A HANDED FILE IS TAKEN ONCE, as if chosen, and the walk goes to where it is shown.
@@ -590,18 +655,8 @@ function Walk({
     check: { label: 'Check', description: 'Crewlet reads it and keeps it' },
   };
 
-  const ready =
-    handIn.kind === 'file'
-      ? file !== null && (!handIn.field || field.trim() !== '')
-      : handIn.kind === 'token'
-        ? token.trim() !== ''
-        : true;
-  const notReady =
-    handIn.kind === 'file'
-      ? file === null
-        ? 'Choose the file first.'
-        : `Fill in the ${handIn.field?.label ?? 'value'} first.`
-      : 'Paste it first.';
+  const ready = bringing.ok;
+  const notReady = bringing.ok ? undefined : bringing.message;
   const index = STEPS.indexOf(step);
   const done = verdict?.ok === true;
   // ONE ROW OF THREE PLACES, the primary always the last: the button pressed

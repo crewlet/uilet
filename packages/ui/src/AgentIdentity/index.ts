@@ -11,9 +11,11 @@ export {
   agentIdentityNeedsYou,
 } from './AgentIdentity.js';
 export type { AgentIdentityChip, AgentIdentityProblem, AgentIdentityProps, AgentIdentityState } from './AgentIdentity.js';
-export { AgentIdentitySheet, agentIdentityEntryChip } from './AgentIdentitySheet.js';
+export { AgentIdentitySheet, agentIdentityBrought, agentIdentityEntryChip, agentIdentityNameField } from './AgentIdentitySheet.js';
 export type {
+  AgentIdentityBringing,
   AgentIdentityBrought,
+  AgentIdentityBroughtResult,
   AgentIdentityCopy,
   AgentIdentityEntry,
   AgentIdentityEntryState,
