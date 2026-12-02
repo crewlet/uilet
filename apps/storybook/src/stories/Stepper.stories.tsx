@@ -37,6 +37,7 @@ const meta: Meta<typeof Stepper> = {
     tone: { control: 'inline-radio', options: ['info', 'warning', 'danger', 'success', 'brand'] },
     pulse: { control: 'boolean' },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    settled: { control: 'inline-radio', options: ['default', 'quiet'] },
   },
   /* On a card, which is where the design draws every step row. */
   render: (args) => (
@@ -298,6 +299,31 @@ export const PlanCompact: Story = {
     <BothThemes>
       <PlanCard title="Finish setting up Google Play">
         <Stepper variant="plan" density="compact" label="Finish setting up Google Play" steps={PLAY} current="reader" collapseDone />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/**
+ * A QUIET PLAN (`settled="quiet"`), whose finished steps recede behind the
+ * step under way: each keeps the green check on the success tint, and its
+ * words drop to the tertiary ink under a slight blur. Point at a finished
+ * step, or move focus into one, and it reads at full clarity. Drawn compact,
+ * as a plan in a chat is.
+ */
+export const PlanQuiet: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Finish setting up Google Play">
+        <Stepper
+          variant="plan"
+          density="compact"
+          settled="quiet"
+          label="Finish setting up Google Play"
+          steps={PLAY}
+          current="reader"
+          collapseDone
+        />
       </PlanCard>
     </BothThemes>
   ),

@@ -257,6 +257,16 @@ Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
 
+## Changes in 0.202.0
+
+### A page region's sheet covers a sticky table head, and a plan's finished steps can recede
+
+**A surface opened in `AppShell`'s page region is drawn over everything in the screen.** A `DataGrid` whose head had stuck to the top of the view drew that head over a sheet opened in the region, across the sheet and its veil. The region's layer target sticks to the view, and a sticky box is a stacking context whatever its z-index, so every surface drawn in it was painted at the target's level, under any box in the content column with a z-index of its own. The content column inside the region is now a stacking context of its own (`isolation: isolate`), so a z-index in the screen orders the screen's boxes and nothing beside them, and the target takes the raised step above it, held inside the region. A sticky head still sticks and still paints over the rows under it while nothing is open, and a menu, a popover or a sheet opened in the region is drawn over it. Nothing changes for a page without `pageLabel`, or for a `LayerHost scope="region"` an application lays out itself.
+
+**`Stepper` takes `settled="quiet"`** (`StepperSettled`), for the column forms (`orientation="vertical"` and `variant="plan"`): a finished step (done, and in a plan also not needed) recedes, so the step under way leads the eye. Its mark is the green check on the success tint, and its title, until line and description drop to the tertiary ink under a half pixel blur; a step's body is its own content and is drawn as given. Both clear while the pointer is over the step or focus is inside it, so a reader who turns to a finished step reads it at full clarity. The ink is the measured tertiary step, which clears 4.5:1 on every opaque rung in both palettes, rather than an opacity. Under a reduced transparency or more contrast preference, and in forced colors, the blur is dropped and the tertiary ink kept. Nothing changes for a screen reader. A row of pills reads no `settled`. Story: `Stepper` Plan Quiet.
+
+What to change: nothing for the page region. A plan that should let its finished steps recede, such as one in a chat, passes `settled="quiet"`.
+
 ## Changes in 0.201.0
 
 ### The shell hosts the page's region, so a screen stays the content column's child

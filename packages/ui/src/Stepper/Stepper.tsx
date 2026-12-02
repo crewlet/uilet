@@ -48,6 +48,12 @@ export type StepperVariant = 'sequence' | 'plan';
  */
 export type StepperDensity = 'default' | 'compact';
 
+/**
+ * How a column draws its finished steps: `default`, or `quiet`, where they
+ * recede behind the step under way. Read by the column forms only.
+ */
+export type StepperSettled = 'default' | 'quiet';
+
 /** One step of the sequence. */
 export interface StepperStep {
   /** What tells two steps apart, unique within the stepper: `execute`, `review`. */
@@ -166,6 +172,18 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
    * keep their size and the targets their floor. `default` by default.
    */
   density?: StepperDensity | undefined;
+  /**
+   * How the column's finished steps are drawn (`vertical` and `plan`): with
+   * `quiet`, a finished step (done, and in a plan also not needed) recedes so
+   * the step under way leads the eye. Its mark is the green check on the
+   * success tint, and its title, until line and description drop to the
+   * tertiary ink under a slight blur; both clear while the pointer is over
+   * the step or focus is inside it. A step's body is its own content and is
+   * drawn as given. Under a reduced transparency or more contrast preference,
+   * and in forced colors, the blur is dropped and the tertiary ink kept.
+   * Nothing changes for a screen reader. `default` by default.
+   */
+  settled?: StepperSettled | undefined;
 }
 
 /**
@@ -197,6 +215,10 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
  * A PLAN (`variant="plan"`) is the column as a task list: each step carries
  * its own state, shown once as a tag and as its mark, a where line and a body.
  *
+ * FINISHED STEPS CAN RECEDE (`settled="quiet"`, the column forms): the green
+ * check stays crisp while the words drop to the tertiary ink under a slight
+ * blur, and both clear under the pointer and while focus is inside the step.
+ *
  * THE TONE IS DRAWN, NEVER SPOKEN: a reader hears which step is current, not
  * that it is in the warning hue. A current step whose state is anything but
  * ordinary work says so in its own words ("Review · sent back").
@@ -222,10 +244,11 @@ export function Stepper({
   removedLabel = 'Removed',
   collapseDone = false,
   density = 'default',
+  settled = 'default',
   className,
   ...rest
 }: StepperProps) {
-  const compact = density === 'compact' && 'crewlet-stepper--compact';
+  const column = cx(density === 'compact' && 'crewlet-stepper--compact', settled === 'quiet' && 'crewlet-stepper--settled-quiet');
   const seen = new Set<string>();
   for (const step of steps) {
     if (seen.has(step.id)) throw new RangeError(`Stepper step ids must be unique; "${step.id}" is used twice`);
@@ -256,7 +279,7 @@ export function Stepper({
         removed={removed}
         removedLabel={removedLabel}
         collapseDone={collapseDone}
-        attributes={{ ...rest, className: cx(compact, className) }}
+        attributes={{ ...rest, className: cx(column, className) }}
       />
     );
   }
@@ -295,7 +318,7 @@ export function Stepper({
         'crewlet-stepper',
         `crewlet-stepper--${tone}`,
         vertical && 'crewlet-stepper--vertical',
-        vertical && compact,
+        vertical && column,
         onSelect && 'crewlet-stepper--selectable',
         className,
       )}
@@ -364,6 +387,7 @@ export function Stepper({
             className={cx(
               'crewlet-stepper__step',
               `crewlet-stepper__step--${drawn}`,
+              drawn === 'done' && 'crewlet-stepper__step--settled',
               attention && drawn !== 'attention' && 'crewlet-stepper__step--attention',
             )}
             aria-current={isCurrent && !selectable ? 'step' : undefined}

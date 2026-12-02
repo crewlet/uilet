@@ -442,6 +442,69 @@ describe('a compact plan', () => {
   });
 });
 
+// QUIET FINISHED STEPS: a finished step (done, or not needed) is marked settled
+// and recedes; the plan reads the same to a screen reader. Mutation: mark a
+// step that is not finished, or let the words take an opacity rather than a
+// measured ink, and this fails.
+describe('quiet finished steps', () => {
+  test('the plan takes the quiet class, and only its finished steps are settled', () => {
+    const { container, rerender } = render(<Stepper variant="plan" label="Plan" steps={oneOfEach()} current="next" />);
+    const list = () => container.querySelector('.crewlet-stepper')!;
+    const settled = () =>
+      [...container.querySelectorAll('.crewlet-stepper__step--settled')].map(
+        (item) => STEPPER_PLAN_STATES.find((state) => item.classList.contains(`crewlet-stepper__step--${state}`))!,
+      );
+    expect(list().classList.contains('crewlet-stepper--settled-quiet')).toBe(false);
+    expect(settled()).toEqual(['done', 'not-needed']);
+    rerender(<Stepper variant="plan" settled="quiet" density="compact" label="Plan" steps={oneOfEach()} current="next" />);
+    expect(list().classList.contains('crewlet-stepper--settled-quiet')).toBe(true);
+    expect(list().classList.contains('crewlet-stepper--compact')).toBe(true);
+    expect(settled()).toEqual(['done', 'not-needed']);
+  });
+
+  test('is the same plan to a screen reader, and a settled step’s toggle still opens its body', async () => {
+    const steps = PLAY.map((step) => (step.id === 'enabled' ? { ...step, body: <p>Saved.</p> } : step));
+    const read = () => items().map((li) => [li.getAttribute('aria-current'), li.getAttribute('aria-labelledby') !== null, li.textContent]);
+    const plain = render(<Stepper variant="plan" label="Plan" steps={steps} current="reader" collapseDone />);
+    const before = read();
+    plain.unmount();
+    render(<Stepper variant="plan" settled="quiet" label="Plan" steps={steps} current="reader" collapseDone />);
+    expect(read()).toEqual(before);
+    const done = screen.getByRole('listitem', { name: 'Turn Google Play on, Done' });
+    expect(done.closest('[aria-hidden], [inert]')).toBeNull();
+    const toggle = within(done).getByRole('button', { name: 'Turn Google Play on, Done' });
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Saved.')).not.toBeNull();
+  });
+
+  test('a settled step is the green check on the success tint, its words the tertiary ink at 4.5:1 on every rung', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      uninstall?.();
+      uninstall = installThemed(theme, 'Stepper/Stepper.css');
+      cleanup();
+      const palette = themeColours(theme);
+      const hex = (name: string) => parseHex(palette.get(token(name)) ?? '');
+      const { container } = render(<Stepper variant="plan" settled="quiet" label="Plan" steps={PLAY} current="reader" />);
+      const done = container.querySelector<HTMLElement>('.crewlet-stepper__step--done')!;
+      const mark = getComputedStyle(done.querySelector('.crewlet-stepper__mark')!);
+      expect(mark.backgroundColor, theme).toBe(normalised(palette.get(token('color-feedback-success-soft')) ?? ''));
+      expect(channels(mark.color), theme).toEqual(hex('color-feedback-success-ink'));
+      for (const line of ['.crewlet-stepper__title', '.crewlet-stepper__description']) {
+        const style = getComputedStyle(done.querySelector(line)!);
+        expect(channels(style.color), `${theme} ${line}`).toEqual(hex('color-text-tertiary'));
+        expect(style.opacity, `${theme} ${line}`).toBe('1');
+        for (const surface of OPAQUE_SURFACES) {
+          expect(contrast(channels(style.color), parseHex(palette.get(surface) ?? '')!), `${theme} ${line} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      // The step under way is drawn as without the option.
+      const current = container.querySelector('[aria-current="step"] .crewlet-stepper__title')!;
+      expect(getComputedStyle(current).filter, theme).not.toMatch(/blur/);
+    }
+  });
+});
+
 function normalised(value: string): string {
   const probe = document.createElement('i');
   probe.style.backgroundColor = value;
