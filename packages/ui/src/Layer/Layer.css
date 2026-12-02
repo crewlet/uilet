@@ -20,6 +20,10 @@
  * at the same step as the drawer's rail, which is the next one opened above
  * it, paints over the rail because the host follows the shell in the
  * document.
+ *
+ * The shell's page region (`AppShell` `pageLabel`) is the one exception: its
+ * target sticks to the view, and a sticky box is a stacking context whatever
+ * its z-index, so AppShell.css gives it the raised step inside the region.
  */
 
 .crewlet-layer-host {
