@@ -632,10 +632,8 @@ function normalised(value: string): string {
   return out;
 }
 
-// QUIET FINISHED STEPS in the column: the list says so, every finished step
-// carries the settled class, and nothing else changes. A row of pills has no
-// room for a softened word, so it reads no `settled`. Mutation: key the class
-// on the orientation alone, or mark a step that is not done, and this fails.
+// QUIET FINISHED STEPS in the column: the list and its done steps say so, and
+// nothing else changes. A row of pills reads no `settled`.
 describe('quiet finished steps', () => {
   test('a vertical stepper takes the quiet class and marks its done steps settled; a row ignores it', () => {
     const { container, rerender } = render(
@@ -680,9 +678,8 @@ describe('quiet finished steps', () => {
       const mark = getComputedStyle(done.querySelector('.crewlet-stepper__mark')!);
       expect(mark.backgroundColor, theme).toBe(normalised(palette.get(token('color-feedback-success-soft')) ?? ''));
       expect(channels(mark.color), theme).toEqual(hex('color-feedback-success-ink'));
-      // The softening is a property the preferences set to none, which jsdom
-      // leaves unresolved: what is read here is which rule wins, and the
-      // layout suite measures the blur itself.
+      // jsdom leaves the blur's property unresolved: this reads which rule
+      // wins, and the layout suite measures the blur itself.
       const title = () => getComputedStyle(done.querySelector('.crewlet-stepper__title')!);
       expect(channels(title().color), theme).toEqual(hex('color-text-tertiary'));
       expect(title().filter, theme).toContain('settled-filter');

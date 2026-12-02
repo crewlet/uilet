@@ -1,10 +1,6 @@
 /**
- * A QUIET PLAN'S FINISHED STEPS RECEDE AND STAY LEGIBLE. Measured on the drawn
- * page, in both palettes: at rest a done step's words are the tertiary ink,
- * clearing 4.5:1 on the card they stand on, under a blur of half a pixel at
- * most, beside a crisp green check; under the pointer and with focus inside
- * the step both clear. A reader who asked for less transparency or more
- * contrast, or who reads in forced colors, gets the ink without the blur.
+ * A QUIET PLAN'S FINISHED STEPS RECEDE AND STAY LEGIBLE: the tertiary ink at
+ * 4.5:1 under at most half a pixel of blur, cleared on hover and focus within.
  */
 import { afterEach, expect, test } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';

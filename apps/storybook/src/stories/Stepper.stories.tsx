@@ -305,11 +305,8 @@ export const PlanCompact: Story = {
 };
 
 /**
- * A QUIET PLAN (`settled="quiet"`), whose finished steps recede behind the
- * step under way: each keeps the green check on the success tint, and its
- * words drop to the tertiary ink under a slight blur. Point at a finished
- * step, or move focus into one, and it reads at full clarity. Drawn compact,
- * as a plan in a chat is.
+ * A QUIET PLAN (`settled="quiet"`): finished steps keep a green check and recede
+ * under the tertiary ink and a slight blur, which clear on hover and focus.
  */
 export const PlanQuiet: Story = {
   render: () => (

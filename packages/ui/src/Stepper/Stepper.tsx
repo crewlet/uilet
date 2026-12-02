@@ -48,10 +48,7 @@ export type StepperVariant = 'sequence' | 'plan';
  */
 export type StepperDensity = 'default' | 'compact';
 
-/**
- * How a column draws its finished steps: `default`, or `quiet`, where they
- * recede behind the step under way. Read by the column forms only.
- */
+/** How a column draws its finished steps: `default`, or `quiet`, receding behind the step under way. */
 export type StepperSettled = 'default' | 'quiet';
 
 /** One step of the sequence. */
@@ -173,15 +170,11 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
    */
   density?: StepperDensity | undefined;
   /**
-   * How the column's finished steps are drawn (`vertical` and `plan`): with
-   * `quiet`, a finished step (done, and in a plan also not needed) recedes so
-   * the step under way leads the eye. Its mark is the green check on the
-   * success tint, and its title, until line and description drop to the
-   * tertiary ink under a slight blur; both clear while the pointer is over
-   * the step or focus is inside it. A step's body is its own content and is
-   * drawn as given. Under a reduced transparency or more contrast preference,
-   * and in forced colors, the blur is dropped and the tertiary ink kept.
-   * Nothing changes for a screen reader. `default` by default.
+   * How the column's finished steps are drawn (`vertical` and `plan`). With
+   * `quiet`, a done (or not needed) step keeps a green check and its title and
+   * description take the tertiary ink under a slight blur, cleared on hover and
+   * with focus inside; the blur is dropped under reduced transparency, more
+   * contrast and forced colors. `default` by default.
    */
   settled?: StepperSettled | undefined;
 }
@@ -215,9 +208,7 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
  * A PLAN (`variant="plan"`) is the column as a task list: each step carries
  * its own state, shown once as a tag and as its mark, a where line and a body.
  *
- * FINISHED STEPS CAN RECEDE (`settled="quiet"`, the column forms): the green
- * check stays crisp while the words drop to the tertiary ink under a slight
- * blur, and both clear under the pointer and while focus is inside the step.
+ * FINISHED STEPS CAN RECEDE in a column (`settled="quiet"`).
  *
  * THE TONE IS DRAWN, NEVER SPOKEN: a reader hears which step is current, not
  * that it is in the warning hue. A current step whose state is anything but

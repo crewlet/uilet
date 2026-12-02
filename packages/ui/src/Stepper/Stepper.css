@@ -529,17 +529,9 @@
 }
 
 /*
- * QUIET FINISHED STEPS (`settled="quiet"`, the column forms): a step that is
- * done (or, in a plan, not needed) recedes, so the step under way leads the
- * eye. Its mark is the green check on the success tint, the pair the palette
- * suite holds to 4.5:1 over every rung, and stays crisp. Its words (title,
- * until line, description) drop to the tertiary ink, the kit's dimmed step,
- * which clears 4.5:1 on every opaque rung, under a blur small enough to read.
- * The body is the step's own content and is drawn as given.
- *
- * BOTH CLEAR while the pointer is over the step or focus is inside it, so a
- * reader who turns to a finished step reads it at full clarity. The ink is a
- * measured step rather than an opacity, which no contrast check could see.
+ * QUIET FINISHED STEPS (`settled="quiet"`): a crisp green check, and words in
+ * the measured tertiary ink (never an opacity) under a slight blur, both
+ * cleared on hover and with focus inside. The body is drawn as given.
  */
 .crewlet-stepper--settled-quiet {
   /* Half a pixel: soft at the regular size, never smeared. Read it; do not set it. */
@@ -572,11 +564,7 @@
   }
 }
 
-/*
- * A reader who asked for less transparency or more contrast, or who reads in
- * forced colors, gets the tertiary ink alone: a blur softens every edge it
- * touches, which is what each of those preferences asks a page not to do.
- */
+/* Less transparency, more contrast or forced colors: the tertiary ink, no blur. */
 @media (prefers-reduced-transparency: reduce) {
   .crewlet-stepper--settled-quiet {
     --crewlet-stepper-settled-filter: none;

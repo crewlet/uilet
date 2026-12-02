@@ -1,11 +1,6 @@
 /**
- * NOTHING IN THE SHELL'S CONTENT COLUMN PAINTS OVER THE PAGE REGION'S LAYER.
- *
- * The region's layer target sticks to the scroller's view, and a sticky box is
- * a stacking context of its own, so every surface drawn in it is painted at
- * the target's level. A box in the column with a z-index of its own, such as a
- * grid's sticky head, painted over a sheet or a panel opened in the region.
- * These tests hit-test the stuck head's place with a surface open over it.
+ * NOTHING IN THE SHELL'S CONTENT COLUMN PAINTS OVER THE PAGE REGION'S LAYER:
+ * a stuck grid head is hit-tested with a sheet or a popover open over it.
  */
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
@@ -66,10 +61,7 @@ function Screen({ sheet = false, panel = false }: { sheet?: boolean; panel?: boo
   return (
     <AppShell topbar={<AppShell.Topbar title="Agents" />} pageLabel="Page">
       <p>Every agent in the company, and what each may reach.</p>
-      {/*
-        Stuck low in the view once scrolled, so a panel opened above it, as
-        tall as the room there, rises over the stuck head to the view's top.
-      */}
+      {/* Stuck low in the view, so a panel opened above it rises over the stuck head. */}
       <div style={{ position: 'sticky', top: 560, alignSelf: 'start' }}>
         <Popover
           open={panel}
@@ -106,9 +98,8 @@ async function stickHead(): Promise<DOMRect> {
 
 /** The topmost element painted at a point, with the region's content hit-testable. */
 function paintedAt(x: number, y: number): Element | null {
-  // A covered region's content is inert, and hit-testing passes over an inert
-  // box as if it were not drawn: lifted for the probe, so the probe answers
-  // what is PAINTED there rather than what is clickable.
+  // Hit-testing skips an inert box, and a covered region's content is inert:
+  // lifted for the probe, so it answers what is painted, not what is clickable.
   const content = host!.querySelector<HTMLElement>('.crewlet-layer-region__content')!;
   const inert = content.inert;
   content.inert = false;

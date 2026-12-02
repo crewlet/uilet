@@ -644,18 +644,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(100cqb, auto);
-  /* Holds the target's layer below inside the region, so it is weighed against nothing outside. */
+  /* Holds the target's raised step inside the region. */
   isolation: isolate;
 }
 
-/*
- * As tall as the screen, and as wide as a block: a grid item with auto
- * margins is otherwise only as wide as its content.
- *
- * THE COLUMN IS A STACKING CONTEXT, so a z-index in the screen (a grid's
- * sticky head, a pinned column, a docked bar) orders the screen's own boxes
- * and nothing beside it. It does not change what a sticky box sticks to.
- */
+/* As tall as the screen, and as wide as a block: a grid item with auto
+   margins is otherwise only as wide as its content. Isolated, so a z-index in
+   the screen (a sticky table head) never paints over the region's layer. */
 .crewlet-app-shell__page > .crewlet-layer-region__content > .crewlet-app-shell__content {
   grid-area: 1 / 1;
   align-self: start;
@@ -668,11 +663,8 @@
  * height at the cell's end, stuck to the view's edges, so a sheet opened from
  * a scrolled screen is drawn where the reader is. The region's end inset is a
  * margin here, since a sticky box's insets only say where it sticks.
- *
- * A STICKY BOX IS ALWAYS A STACKING CONTEXT, so every surface drawn here is
- * painted at the target's level whatever its own z-index. The target takes
- * the raised step above the isolated column: at no z-index, a sticky head in
- * the column was painted over a sheet opened in the region.
+ * A sticky box is always a stacking context, so the target takes the raised
+ * step to stay above the column.
  */
 .crewlet-app-shell__page.crewlet-layer-region > .crewlet-layer-host {
   grid-area: 1 / 1;

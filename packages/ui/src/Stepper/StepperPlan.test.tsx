@@ -442,10 +442,8 @@ describe('a compact plan', () => {
   });
 });
 
-// QUIET FINISHED STEPS: a finished step (done, or not needed) is marked settled
-// and recedes; the plan reads the same to a screen reader. Mutation: mark a
-// step that is not finished, or let the words take an opacity rather than a
-// measured ink, and this fails.
+// QUIET FINISHED STEPS: a done or not needed step is marked settled and drawn
+// in measured inks, never an opacity; the plan reads the same to a screen reader.
 describe('quiet finished steps', () => {
   test('the plan takes the quiet class, and only its finished steps are settled', () => {
     const { container, rerender } = render(<Stepper variant="plan" label="Plan" steps={oneOfEach()} current="next" />);
