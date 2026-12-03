@@ -9,7 +9,7 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { contrast, flatten, OPAQUE_SURFACES, parseHex } from '@crewlethq/tokens/test/palette';
-import { channels, installThemed, themeColours } from '../../../../apps/ui-tests/src/cascade.js';
+import { channels, installThemed, pseudoElement, themeColours } from '../../../../apps/ui-tests/src/cascade.js';
 import { CheckGlyph, ClockGlyph } from '@crewlethq/icons/glyphs';
 import { Announcer } from '../Announcer/index.js';
 import {
@@ -226,6 +226,104 @@ describe('a revision marks what it changed', () => {
   });
 });
 
+// THE CHIPS OF THE STEPS STILL TO DO CAN GO (`stateTags="done-and-optional"`):
+// a done or optional step keeps its chip, every other step draws none, and
+// every step's name and words are unchanged. Mutation: drop the hidden words
+// and the names lose their state; draw the chip and the option does nothing.
+describe('state tags', () => {
+  const KEPT: readonly StepperPlanState[] = ['done', 'optional', 'skipped', 'not-needed'];
+  const chips = (container: HTMLElement) =>
+    [...container.querySelectorAll('[id$="-state"] .crewlet-tag')].map((chip) => chip.textContent);
+
+  test('every state draws its chip by default', () => {
+    const { container } = render(<Stepper variant="plan" label="Plan" steps={oneOfEach()} current="next" />);
+    expect(chips(container)).toEqual(STEPPER_PLAN_STATES.map((state) => STEPPER_PLAN_LABELS[state]));
+  });
+
+  test('done-and-optional draws a chip on a done or optional step only, and names every step as before', () => {
+    const steps = oneOfEach().map((step) => (step.id === 'set-aside' ? { ...step, until: 'Back Wed 2 Dec' } : step));
+    // What each item's name is made of, node by node, and its words.
+    const read = () =>
+      items().map((item) => [
+        item.getAttribute('aria-current'),
+        item
+          .getAttribute('aria-labelledby')!
+          .split(' ')
+          .map((id) => document.getElementById(id)!.textContent),
+        item.textContent,
+      ]);
+    const all = render(<Stepper variant="plan" label="Plan" steps={steps} current="next" stateTags="all" />);
+    const before = read();
+    all.unmount();
+    const { container } = render(<Stepper variant="plan" label="Plan" steps={steps} current="next" stateTags="done-and-optional" />);
+    expect(chips(container)).toEqual(STEPPER_PLAN_STATES.filter((state) => KEPT.includes(state)).map((state) => STEPPER_PLAN_LABELS[state]));
+    expect(read()).toEqual(before);
+    for (const state of STEPPER_PLAN_STATES) {
+      const word = STEPPER_PLAN_LABELS[state];
+      const name = state === 'set-aside' ? `Step ${state}, ${word}, Back Wed 2 Dec` : `Step ${state}, ${word}`;
+      const item = screen.getByRole('listitem', { name });
+      const said = item.querySelector<HTMLElement>('[id$="-state"]')!;
+      expect(item.getAttribute('aria-labelledby')!.split(' '), state).toContain(said.id);
+      if (KEPT.includes(state)) continue;
+      // Said and not drawn: clipped, never display: none or hidden, which would take it out of the name.
+      expect(said.classList.contains('crewlet-visually-hidden'), state).toBe(true);
+      expect(said.hidden, state).toBe(false);
+      expect(within(item).queryByText(word, { selector: '.crewlet-tag, .crewlet-tag *' }), state).toBeNull();
+    }
+  });
+
+  test('a revised step without its chip still says its state before its mark and when it comes back', () => {
+    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" stateTags="done-and-optional" />);
+    expect(screen.getByRole('listitem', { name: 'Wait for the next deploy run, Set aside, Back Wed 2 Dec, Edited' })).toBeTruthy();
+    expect(screen.getByRole('listitem', { name: 'The deploy log shows the value, Waiting, New' })).toBeTruthy();
+    expect(screen.getByRole('listitem', { name: 'Add the repository variable, Done' })).toBeTruthy();
+    expect(within(screen.getByRole('listitem', { name: /^The deploy log/ })).getByText('New')).toBeTruthy();
+  });
+
+  test('a done step keeps its chip and its toggle its name', async () => {
+    const steps = PLAY.map((step) => (step.id === 'enabled' ? { ...step, body: <p>Saved.</p> } : step));
+    render(<Stepper variant="plan" label="Plan" steps={steps} current="reader" collapseDone stateTags="done-and-optional" />);
+    const done = screen.getByRole('listitem', { name: 'Turn Google Play on, Done' });
+    expect(done.querySelector('[id$="-state"] .crewlet-tag')!.textContent).toBe('Done');
+    await userEvent.click(within(done).getByRole('button', { name: 'Turn Google Play on, Done' }));
+    expect(screen.getByText('Saved.')).not.toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Invite the company reader, Failed' }).querySelector('.crewlet-tag')).toBeNull();
+  });
+
+  test('a change of state is announced as before', () => {
+    const steps = PLAY.slice(0, 4);
+    const { rerender } = render(
+      <>
+        <Announcer />
+        <Stepper variant="plan" label="Plan" steps={steps} current="reader" stateTags="done-and-optional" />
+      </>,
+    );
+    act(() =>
+      rerender(
+        <>
+          <Announcer />
+          <Stepper
+            variant="plan"
+            label="Plan"
+            steps={steps.map((step) => (step.id === 'reader' ? { ...step, state: 'checking' as const } : step))}
+            current="reader"
+            stateTags="done-and-optional"
+          />
+        </>,
+      ),
+    );
+    expect(screen.getByRole('status').textContent).toBe('Invite the company reader, Checking');
+  });
+
+  test('axe finds nothing to report', async () => {
+    const { container } = render(
+      <Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" collapseDone stateTags="done-and-optional" />,
+    );
+    const result = await axe.run(container, { rules: { region: { enabled: false } } });
+    expect(result.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});
+
 describe('the steps a revision removed', () => {
   const REMOVED = [
     { id: 'ask', label: 'Ask an administrator to add the variable' },
@@ -430,6 +528,35 @@ describe('a compact plan', () => {
     const weight = (id: string) =>
       getComputedStyle(screen.getByText(PLAY.find((s) => s.id === id)!.label as string).closest('.crewlet-stepper__title')!).fontWeight;
     expect(weight('reader')).not.toBe(weight('cloud'));
+  });
+
+  // THE STEPS STAND A GAP APART in a compact plan, and the hairline crosses it.
+  // Mutation: drop the compact plan's gap, or let the column or the hairline
+  // stop reading the shared property, and this fails.
+  test('sets its steps a step\'s gap apart, which the column and the hairline both read', () => {
+    uninstall = installThemed('light', 'Stepper/Stepper.css');
+    const spacing = (name: string) =>
+      getComputedStyle(container().querySelector('.crewlet-stepper')!).getPropertyValue(`--crewlet-stepper-${name}`).trim();
+    let container = () => document.body;
+    const roomy = render(<Stepper variant="plan" label="Plan" steps={PLAY} current="reader" />);
+    container = () => roomy.container;
+    const none = spacing('step-gap');
+    expect(Number.parseFloat(none)).toBe(0);
+    roomy.unmount();
+    const compact = render(<Stepper variant="plan" density="compact" label="Plan" steps={PLAY} current="reader" />);
+    container = () => compact.container;
+    const gap = spacing('step-gap');
+    expect(Number.parseFloat(gap)).toBe(Number.parseFloat(spacing('row-block')) * 2);
+    const list = compact.container.querySelector('.crewlet-stepper')!;
+    expect(getComputedStyle(list).getPropertyValue('gap')).toContain('--crewlet-stepper-step-gap');
+    const rule = getComputedStyle(pseudoElement(items()[0]!, 'after'));
+    expect(rule.bottom).toContain('--crewlet-stepper-step-gap');
+    expect(rule.bottom).toContain('--crewlet-stepper-connector-clearance');
+    compact.unmount();
+    // A compact column that is not a plan keeps its steps flush.
+    const sequence = render(<Stepper orientation="vertical" density="compact" label="Plan" steps={PLAY} current="reader" />);
+    container = () => sequence.container;
+    expect(Number.parseFloat(spacing('step-gap'))).toBe(0);
   });
 
   test('is the same plan to a screen reader: names, states and the current step are unchanged', () => {

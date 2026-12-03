@@ -257,6 +257,18 @@ Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
 
+## Changes in 0.203.0
+
+### A compact plan's steps stand apart and stay joined, and a plan can keep its chips for done and optional steps
+
+**A compact plan (`variant="plan"` with `density="compact"`) sets its steps a step's gap apart** (`--spacing-2`), outside their rows. A lifted step's open section stood 4px from the words of the steps beside it; it now stands their row's padding and the gap clear of them, and the lifted row keeps its tight frame. Closed rows stand the same gap apart.
+
+**A column's hairline runs from each mark to the next**, across the gap between two steps and past an open body, 4px clear of each mark. Between two closed rows of a compact column it had no length at all. It is still the strong hairline, and a column at the regular density draws it where it did.
+
+**`Stepper` takes `stateTags`** (`StepperStateTags`) in a plan: `all`, the default, or `done-and-optional`, where only a done (or already so) step and an optional (or skipped) one draw their chip. The steps still to do draw none, so "Next" and "Waiting" are not repeated beside every title, and neither are "In progress", "Checking", "Failed" or "Set aside", which their marks draw. Every step's name still says its state: the words stay in the node its `aria-labelledby` reads, clipped out of sight, and the revision chip and the chevron keep their places. Story: `Stepper` Plan Compact Open, Plan Done And Optional Tags.
+
+What to change: nothing to get the spacing and the hairline. A compact plan stands one gap taller per step, so a surface that folds it at a set height fits fewer rows. A plan that should draw chips on its done and optional steps only passes `stateTags="done-and-optional"`.
+
 ## Changes in 0.202.0
 
 ### A page region's sheet covers a sticky table head, and a plan's finished steps can recede
