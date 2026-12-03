@@ -15,11 +15,13 @@ import { BookOpenGlyph, CodeGlyph, FileTextGlyph, GlobeGlyph, MapGlyph, PlusGlyp
 let root: Root | null = null;
 let host: HTMLElement | null = null;
 
-afterEach(() => {
+afterEach(async () => {
   flushSync(() => root?.unmount());
   host?.remove();
   root = null;
   host = null;
+  // The real clicks here leave the pointer where the next file draws, hovering what it measures at rest.
+  await userEvent.unhover(document.body);
 });
 
 const PAGES = [
