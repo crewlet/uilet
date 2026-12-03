@@ -6,7 +6,7 @@
  */
 import { afterEach, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { useState } from 'react';
+import { useImperativeHandle, useState, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { IconButton, Tabs, type TabsVariant } from '@crewlethq/ui';
@@ -169,10 +169,24 @@ test.each(['pill', 'underline', 'chip'] as const)(
   },
 );
 
+/** What a test does to a strip from outside the row, such as a page opened elsewhere. */
+interface StripApi {
+  setPages: (update: (was: typeof PAGES) => typeof PAGES) => void;
+}
+
 /** A caller that owns its tabs, as `onClose` asks. */
-function Strip({ start }: { start: string }) {
-  const [pages, setPages] = useState(PAGES);
+function Strip({
+  start,
+  pages: initial = PAGES,
+  api,
+}: {
+  start: string;
+  pages?: typeof PAGES | undefined;
+  api?: Ref<StripApi> | undefined;
+}) {
+  const [pages, setPages] = useState(initial);
   const [value, setValue] = useState(start);
+  useImperativeHandle(api, () => ({ setPages }), []);
   return (
     <Tabs
       variant="pill"
@@ -190,14 +204,18 @@ function Strip({ start }: { start: string }) {
   );
 }
 
-async function mountStrip(width: number, start: string) {
+const frames = async (count: number) => {
+  for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+async function mountStrip(width: number, start: string, pages?: typeof PAGES, api?: Ref<StripApi>) {
   host = document.createElement('div');
   host.style.width = `${width}px`;
   document.body.append(host);
   root = createRoot(host);
-  flushSync(() => root!.render(<Strip start={start} />));
+  flushSync(() => root!.render(<Strip start={start} pages={pages} api={api} />));
   await document.fonts.ready;
-  for (let i = 0; i < 4; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+  await frames(4);
 }
 
 const named = (name: string) => document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
@@ -243,4 +261,25 @@ test('closing folded tabs from "More" keeps focus on it while it lasts, then on 
     for (let i = 0; i < 2; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(document.activeElement).toBe(folded().length > 0 ? more() : tabNamed('Map'));
   }
+});
+
+test('a tab that arrives while focus is on another tab keeps Tab and Enter on the focused tab', async () => {
+  const api = { current: null as StripApi | null };
+  // Room for every tab, so the arrival folds nothing and only the tab set changes.
+  await mountStrip(720, 'map', PAGES.slice(0, 3), api);
+  await userEvent.tab();
+  await userEvent.keyboard('{ArrowRight}');
+  expect(document.activeElement).toBe(tabNamed('Status'));
+  // A page opens elsewhere and its tab arrives at the start, ahead of the focused tab.
+  flushSync(() => api.current!.setPages((was) => [{ value: 'inbox', label: 'Inbox', icon: <GlobeGlyph /> }, ...was]));
+  await frames(2);
+  expect(document.querySelectorAll('.crewlet-tabs__tab.is-folded')).toHaveLength(0);
+  expect(document.activeElement).toBe(tabNamed('Status'));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(named('Close Status'));
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => tabNamed('Status')).toBeNull();
+  // The selected tab and the one that arrived are still open.
+  expect(tabNamed('Map')!.getAttribute('aria-selected')).toBe('true');
+  expect(tabNamed('Inbox')).not.toBeNull();
 });

@@ -2,7 +2,6 @@ import React, {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
-  useState,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -336,24 +335,29 @@ export function Tabs({
   const closing = onClose !== undefined && !renderItem;
   const canClose = (item: TabsItem) => closing && item.closable !== false;
   useImperativeHandle(ref, () => (boxed ? boxRef.current : navRef.current) as HTMLElement, [boxed]);
-  // In a closable row the stop follows focus, so Tab goes from the focused tab to its own close button.
-  const { buttons, onKeyDown, onFocusAt, reset, focused } = useRoving(items.length, null, { followFocus: closing });
-  const signature = items.map((item) => item.value).join('\n');
-  // A selection or a set of tabs changed from outside puts the stop back on the selected tab.
-  const stopKey = closing ? `${value ?? ''}\u0000${signature}` : '';
-  const [seenStop, setSeenStop] = useState(stopKey);
-  if (seenStop !== stopKey) {
-    setSeenStop(stopKey);
-    reset();
-  }
-  const fold = useFold(
-    folding,
-    boxed ? boxRef : navRef,
-    navRef,
-    items.map((item) => item.value),
-    value,
-    barred,
-  );
+  const itemValues = items.map((item) => item.value);
+  // In a closable row the stop follows focus, so Tab goes from the focused tab to its own close button. It is
+  // kept by value, since a tab arriving or closing ahead of the focused one shifts every index after it.
+  const { buttons, onKeyDown, onFocusAt, reset, focused } = useRoving(items.length, null, {
+    followFocus: closing,
+    keys: itemValues,
+  });
+  const signature = itemValues.join('\n');
+  /*
+   * A selection made from outside the row (Back, a shortcut, another control) puts the stop back on the
+   * selected tab, unless focus is in the row: the stop never leaves the tab that holds focus, or Tab would
+   * carry the reader to another tab's close button and Enter would close that tab. A change to the set of
+   * tabs leaves the stop alone, since it is kept by value.
+   */
+  const seenValue = useRef(value);
+  useLayoutEffect(() => {
+    if (seenValue.current === value) return;
+    seenValue.current = value;
+    const row = navRef.current;
+    const active = document.activeElement;
+    if (row === null || active === null || !row.contains(active)) reset();
+  }, [value, reset]);
+  const fold = useFold(folding, boxed ? boxRef : navRef, navRef, itemValues, value, barred);
   const isFolded = (item: TabsItem) => fold.folded.includes(item.value);
   const out = folding ? items.filter(isFolded) : [];
   // Only the selected tab is left beside "More": it may shrink to the room (Tabs.css). Never otherwise,
@@ -663,6 +667,8 @@ export function Tabs({
             tabIndex={index === selected ? 0 : -1}
             disabled={item.disabled}
             style={{ order: index * 2 + 1 }}
+            // Focus on a close button, by a pointer too, puts the stop on its own tab, so the pair stays together.
+            onFocus={() => onFocusAt(index)}
             onClick={() => requestClose(item, 'row')}
           >
             <XGlyph size="xs" aria-hidden="true" />

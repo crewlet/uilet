@@ -14,8 +14,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createRef, useImperativeHandle, useState, type Ref } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { installForcedColors, installSheets, installThemed, pseudoElement, px, themeColour } from '../../../../apps/ui-tests/src/cascade.js';
 import { DENSITIES, installSheetsAtDensity } from '../../../../apps/ui-tests/src/density.js';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -1063,6 +1063,12 @@ const PAGES: { value: string; label: string; closable?: boolean; loading?: boole
   { value: 'maps', label: 'Maps' },
 ];
 
+/** What a test does to a strip from outside the row: a tab arriving, a tab closed elsewhere, a selection. */
+interface StripApi {
+  setTabs: (update: (was: typeof PAGES) => typeof PAGES) => void;
+  setValue: (value: string) => void;
+}
+
 /**
  * A caller that owns its tabs, as `onClose` asks: it removes the closed tab
  * and, when that was the selected one, selects the tab the row hands it.
@@ -1072,14 +1078,17 @@ function Strip({
   start = 'docs',
   spy,
   overflow,
+  api,
 }: {
   pages?: typeof PAGES;
   start?: string;
   spy?: (value: string, next: string | undefined) => void;
   overflow?: 'menu';
+  api?: Ref<StripApi>;
 }) {
   const [tabs, setTabs] = useState(pages);
   const [value, setValue] = useState(start);
+  useImperativeHandle(api, () => ({ setTabs, setValue }), []);
   return (
     <Tabs
       ariaLabel="Pages"
@@ -1204,6 +1213,65 @@ test('a middle click closes a tab, and holds back the press that would start an 
   fireEvent(tab('Mail'), new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
   expect(spy).toHaveBeenCalledWith('mail', 'maps');
   expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual(['Docs', 'Maps']);
+});
+
+const middleClick = (el: HTMLElement) =>
+  fireEvent(el, new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+
+test('a middle click on another tab leaves the tab stop, and its close button, on the tab that has focus', () => {
+  const spy = vi.fn();
+  render(<Strip spy={spy} />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'ArrowRight' });
+  expect(document.activeElement).toBe(tab('Mail'));
+  // A middle click holds back its press, so focus stays on the tab the reader is on.
+  middleClick(tab('Maps'));
+  expect(spy).toHaveBeenCalledWith('maps', 'mail');
+  expect(document.activeElement).toBe(tab('Mail'));
+  // Tab then Enter closes the focused tab, never the selected one.
+  expect(tabbable()).toEqual(['Mail', 'Close Mail', 'New tab']);
+});
+
+test('a middle click on the selected tab, while focus is on another, keeps the stop on the focused tab', () => {
+  render(<Strip />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'End' });
+  expect(document.activeElement).toBe(tab('Maps'));
+  middleClick(tab('Docs'));
+  // The selection moves to the next tab; focus and the stop stay where the reader is.
+  expect(tab('Mail').getAttribute('aria-selected')).toBe('true');
+  expect(document.activeElement).toBe(tab('Maps'));
+  expect(tabbable()).toEqual(['Maps', 'Close Maps', 'New tab']);
+});
+
+test('a tab that arrives before the focused one leaves the stop on the focused tab, not on its old place', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'ArrowRight' });
+  act(() => api.current!.setTabs((was) => [{ value: 'news', label: 'News' }, ...was]));
+  expect(document.activeElement).toBe(tab('Mail'));
+  expect(tabbable()).toEqual(['Mail', 'Close Mail', 'New tab']);
+});
+
+test('a selection made from outside moves the stop only while focus is not in the row', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'ArrowRight' });
+  act(() => api.current!.setValue('maps'));
+  expect(document.activeElement).toBe(tab('Mail'));
+  expect(tabbable()).toEqual(['Mail', 'Close Mail', 'New tab']);
+  // Away from the row, the stop goes back to the selection, so Tab returns to the chosen tab.
+  act(() => tab('Mail').blur());
+  act(() => api.current!.setValue('docs'));
+  expect(tabbable()).toEqual(['Docs', 'Close Docs', 'New tab']);
+});
+
+test('focus on a close button puts the stop on its own tab, so Shift+Tab goes back to that tab', () => {
+  render(<Strip />);
+  act(() => closer('Maps').focus());
+  expect(tabbable()).toEqual(['Maps', 'Close Maps', 'New tab']);
 });
 
 test('a loading tab draws the kit spinner in place of its icon and says it is loading', () => {

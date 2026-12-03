@@ -57,6 +57,14 @@ export interface RovingOptions {
    * Unset, the options are one line.
    */
   columns?: number | undefined;
+  /**
+   * Each option's identity, for a row whose options come and go while the
+   * reader is in it (a closable tab row). With it, where focus landed is
+   * remembered BY KEY: a tab arriving ahead of the focused one, or one closing
+   * ahead of it, shifts every index after it, and a stop kept by index then
+   * sat on a neighbour while focus stayed put. Unset, it is kept by index.
+   */
+  keys?: readonly string[] | undefined;
 }
 
 /**
@@ -109,16 +117,18 @@ export function revealInRow(option: HTMLElement | null | undefined): void {
 export function useRoving(
   count: number,
   select: ((index: number) => void) | null,
-  { followFocus = false, columns }: RovingOptions = {},
+  { followFocus = false, columns, keys }: RovingOptions = {},
 ) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   /*
    * Where focus last WAS in the row, kept after it leaves: the stop a reader
    * Tabs back onto is the one they Tabbed away from. Written only under
    * `followFocus`, so a row that selects as it moves is rendered exactly as
-   * often as it was before this existed.
+   * often as it was before this existed. With `keys`, the option's key is
+   * kept as well, and it wins over the index.
    */
-  const [landed, setLanded] = useState<number | null>(null);
+  const [landed, setLanded] = useState<{ index: number; key: string | undefined } | null>(null);
+  const landedAt = landed === null ? null : keys && landed.key !== undefined ? keys.indexOf(landed.key) : landed.index;
 
   /** The next button that can take focus, walking `by` from `from`. */
   function step(from: number, by: 1 | -1): number | null {
@@ -167,7 +177,7 @@ export function useRoving(
    */
   const onFocusAt = (index: number) => {
     revealInRow(buttons.current[index]);
-    if (followFocus) setLanded(index);
+    if (followFocus) setLanded({ index, key: keys?.[index] });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, vertical: boolean) => {
@@ -195,8 +205,9 @@ export function useRoving(
      * Where the stop belongs, or null for "on the caller's selection, as
      * ever". Bounded by the CURRENT count, because a row whose options
      * changed under a remembered index would otherwise put its only stop past
-     * its own end, where Tab finds nothing at all.
+     * its own end, where Tab finds nothing at all. Null too when the option
+     * it was kept by key for has gone.
      */
-    focused: followFocus && landed !== null && landed < count ? landed : null,
+    focused: followFocus && landedAt !== null && landedAt >= 0 && landedAt < count ? landedAt : null,
   };
 }
