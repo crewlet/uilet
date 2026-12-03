@@ -314,6 +314,56 @@ test('a folded tab row carries no violation: a tab list and a row of links, each
   }
 });
 
+test('a closable tab row carries no violation: its close buttons beside the tab list, a folded tab closed from More', async () => {
+  // Laid out by hand, as the folded row above is: two tabs drawn, the rest folded.
+  const rect = HTMLElement.prototype.getBoundingClientRect;
+  const client = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+  HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    const w = this.classList.contains('crewlet-tabs__tab') ? 100 : this.hasAttribute('data-tabs-more') ? 70 : 0;
+    return { width: w, height: 20, top: 0, left: 0, right: w, bottom: 20, x: 0, y: 0 } as DOMRect;
+  };
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.matches('.crewlet-tabs-fold') ? 280 : 0;
+    },
+  });
+  try {
+    const items = [
+      { value: 'docs', label: 'Docs', icon: <svg aria-hidden="true" /> },
+      { value: 'mail', label: 'Mail', loading: true },
+      { value: 'home', label: 'Home', closable: false },
+      { value: 'maps', label: 'Maps', loading: true },
+      { value: 'news', label: 'News' },
+    ];
+    const { container } = render(
+      <main>
+        <h1>Browser</h1>
+        <Tabs
+          variant="pill"
+          overflow="menu"
+          ariaLabel="Open pages"
+          items={items}
+          value="docs"
+          onValueChange={() => {}}
+          onClose={() => {}}
+          actions={<IconButton label="New tab" icon={<PlusGlyph />} />}
+        />
+        <Tabs variant="underline" ariaLabel="Scrolled pages" items={items} value="mail" onClose={() => {}} />
+      </main>,
+    );
+    await waitFor(() => expect(container.querySelectorAll('.crewlet-tabs__tab.is-folded')).toHaveLength(3));
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'More of Open pages' }));
+    expect(screen.getByRole('menuitem', { name: 'Close Maps' })).toBeTruthy();
+    expect(await violations(document.body)).toEqual([]);
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = rect;
+    if (client) Object.defineProperty(HTMLElement.prototype, 'clientWidth', client);
+    else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+  }
+});
+
 test('a tab row with actions carries no violation: a tab list and a row of links, each with a button beside it', async () => {
   const items = ['Agents', 'Activity', 'Settings'].map((label) => ({ value: label.toLowerCase(), label }));
   const { container } = render(

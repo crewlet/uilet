@@ -462,6 +462,7 @@
  * note with no room alike.
  */
 .crewlet-tabs--fold > .crewlet-tabs__tab.is-folded,
+.crewlet-tabs--fold > .crewlet-tabs__list > .crewlet-tabs__tab.is-folded,
 .crewlet-tabs__more.is-folded,
 .crewlet-tabs__note.is-folded {
   position: absolute;
@@ -584,6 +585,77 @@
   align-self: center;
 }
 
+/* ─── Closable tabs (onClose) ─────────────────────────────────── */
+/*
+ * The tab list draws no box, so its tabs and their close buttons (its siblings) share the row. A close
+ * button is pulled back over the room its tab keeps, netting no width, so the fold's sums still hold.
+ */
+.crewlet-tabs--closable {
+  --crewlet-tabs-close-size: var(--size-target-min);
+  --crewlet-tabs-title-max: calc(var(--spacing-8) * 5);
+  /* The floor a tab alone beside "More" shrinks to: its glyph, a word and its close button. */
+  --crewlet-tabs-tab-min: calc(var(--crewlet-tabs-close-size) * 3);
+}
+
+.crewlet-tabs__list {
+  display: contents;
+}
+
+/* Three classes, so the room holds over every chrome's own side pad. */
+.crewlet-tabs.crewlet-tabs--closable .crewlet-tabs__tab--closable {
+  padding-inline-end: var(--crewlet-tabs-close-size);
+}
+
+.crewlet-tabs--closable .crewlet-tabs__label {
+  display: block;
+  max-width: var(--crewlet-tabs-title-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The one tab drawn beside "More" (`--alone`) shrinks to the room rather than running past it. */
+.crewlet-tabs.crewlet-tabs--alone > .crewlet-tabs__list > .crewlet-tabs__tab:not(.is-folded) {
+  flex-shrink: 1;
+  min-width: var(--crewlet-tabs-tab-min);
+}
+
+.crewlet-tabs__close {
+  /* Painted over the tab it closes, which a hit area positions. */
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crewlet-tabs-close-size);
+  height: var(--crewlet-tabs-close-size);
+  margin-inline-start: calc((var(--crewlet-tabs-gap, 0px) + var(--crewlet-tabs-close-size)) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-default),
+    color var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+.crewlet-tabs__close:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* Inside its box, as a tab's is: the row scrolls, and a scroller clips an outset ring. */
+.crewlet-tabs__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-inset-offset);
+}
+
+.crewlet-tabs__close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /*
  * The slider ARRIVES rather than travels, and a chip changes without a fade.
  * The indicator still moves; what stops is the animation between the two
@@ -591,7 +663,8 @@
  */
 @media (prefers-reduced-motion: reduce) {
   .crewlet-tabs--underline::after,
-  .crewlet-tabs__tab {
+  .crewlet-tabs__tab,
+  .crewlet-tabs__close {
     transition: none;
   }
 }

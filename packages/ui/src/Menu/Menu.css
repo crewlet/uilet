@@ -314,6 +314,27 @@
   font-size: var(--font-size-xs);
 }
 
+/* A row with a `trailingAction`: the item gives way first, the action is a square at its end, never under 24px. */
+.crewlet-menu__row {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.crewlet-menu__row > .crewlet-menu__item:not(.crewlet-menu__item--trailing) {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.crewlet-menu__item--trailing {
+  justify-content: center;
+  width: auto;
+  min-width: max(var(--size-target-min), var(--size-row-sm));
+  padding: 0;
+}
+
 /*
  * Facts above the items, across the panel's full width with a hairline under
  * them: what the actions below are about, read rather than pressed.
