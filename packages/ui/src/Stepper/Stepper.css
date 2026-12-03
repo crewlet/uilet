@@ -292,8 +292,9 @@
  * THE HAIRLINE RUNS FROM MARK TO MARK, whatever stands between them: the
  * step's description and its open body, the rest of its row, the gap between
  * two steps and the next row's padding above its mark. It is measured from
- * the same properties that place the marks, so it reaches the next mark at
- * every density and every gap.
+ * the same properties that place the marks, so it ends the clearance short
+ * of the next mark whatever the padding and the gap. A compact column that is
+ * not a plan has no gap, so two closed rows there still leave it no length.
  */
 .crewlet-stepper--vertical {
   flex-direction: column;
