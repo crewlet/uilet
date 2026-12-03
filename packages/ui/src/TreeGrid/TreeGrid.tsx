@@ -518,6 +518,8 @@ export function TreeGrid({
   const onPointerDownCapture = () => setPointer(true);
   const gridEl = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  // How many times the width has changed, which orders a drop after a retry (`fitGridColumns`).
+  const resizes = useRef({ width: -1, count: 0 });
   const reportWidth = useRef(onWidthChange);
   reportWidth.current = onWidthChange;
   const measures =
@@ -527,7 +529,11 @@ export function TreeGrid({
   useLayoutEffect(() => {
     const el = frame.current;
     if (!measures || !el) return;
-    const read = (next: number) => setWidth(Math.round(next));
+    const read = (next: number) => {
+      const px = Math.round(next);
+      if (px !== resizes.current.width) resizes.current = { width: px, count: resizes.current.count + 1 };
+      setWidth(px);
+    };
     read(el.getBoundingClientRect().width);
     if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver(([entry]) => {
@@ -621,6 +627,7 @@ export function TreeGrid({
       overflows: overrun || squeeze !== null,
       stack: phoneRows !== undefined && (overrun || squeeze === 'values'),
       visible: drawn,
+      resizes: resizes.current.count,
     });
     if (next !== null) setFit(next);
   }, [phone, fit, shownKeys, drawn, rows, width, phoneRows]);

@@ -128,7 +128,10 @@ export interface DataGridColumn<T> {
   /**
    * The order this column gives way in when the grid cannot fit every column:
    * the lowest number goes first, a column without one never goes, and the
-   * grid says which it dropped.
+   * grid says which it dropped. A dropped column comes back once the grid
+   * grows, or a drawn column needs less room (read over the head and the
+   * first 40 rows). Its own values are not drawn while it is out, so one that
+   * went for a long value of its own waits for the grid to grow.
    */
   drop?: number | undefined;
 }
@@ -526,15 +529,36 @@ export interface GridFit {
    * every give-way column gone, so its rows are cards, as on a phone.
    */
   readonly stacked?: boolean | undefined;
+  /**
+   * When every dropped column was last tried again: the grid's width then, and
+   * how many times its width had changed (`resizes`).
+   */
+  readonly tried?: { readonly width: number; readonly resizes: number } | undefined;
+  /**
+   * The width the last column to drop came back at before its own return
+   * pushed it out again (a scrollbar it brought in). It waits until the grid
+   * is wider than this, a drawn column needs less room, or another column drops.
+   */
+  readonly held?: number | undefined;
 }
 
 const NO_DROPS: readonly string[] = [];
 const NO_FIT: GridFit = { set: '', width: 0, dropped: NO_DROPS };
 
 /**
- * The next fit, or null when this one stands (pure). A grid that grew starts
- * again from every column; one that overruns drops the lowest `drop`, and
- * with nothing left to drop it stacks into card rows rather than clip.
+ * How much narrower a grid may get just after its dropped columns come back
+ * for that to be their return's own cost rather than a narrower frame: more
+ * than a scrollbar.
+ */
+export const GRID_REFIT_MARGIN_PX = 24;
+
+/**
+ * The next fit, or null when this one stands (pure). A grid that overruns
+ * drops the lowest `drop`, and with nothing left to drop it stacks into card
+ * rows rather than clip. A grid that grew, or whose drawn columns need less
+ * room (`retry`), tries every dropped column again; a stacked one only once it
+ * grows past the width it stacked at. A return its own cost undid at once is
+ * `held` at its width, so the fit cannot flip at that boundary.
  */
 export function fitGridColumns({
   fit,
@@ -542,6 +566,8 @@ export function fitGridColumns({
   overflows,
   stack = false,
   visible,
+  retry = false,
+  resizes,
 }: {
   fit: GridFit;
   width: number;
@@ -553,18 +579,49 @@ export function fitGridColumns({
    */
   stack?: boolean;
   visible: readonly { key: string; drop?: number | undefined }[];
+  /**
+   * A drawn column needs less room than when the fit last dropped one, so
+   * what it dropped may fit at the same width. A stacked grid ignores it.
+   */
+  retry?: boolean;
+  /**
+   * How many times the grid's width has changed. A drop in the passes that
+   * tried the dropped columns again, or at the next change of width, a little
+   * narrower, undoes that try. Without it no return is held.
+   */
+  resizes?: number | undefined;
 }): GridFit | null {
-  if ((fit.dropped.length > 0 || fit.stacked) && width > fit.width) {
-    return { set: fit.set, width, dropped: NO_DROPS };
+  if (fit.stacked) {
+    return width > fit.width ? { set: fit.set, width, dropped: NO_DROPS } : null;
   }
-  if (fit.stacked) return null;
+  const holding = fit.held !== undefined && width <= fit.held;
+  if (fit.dropped.length > 0 && (retry || (width > fit.width && !holding))) {
+    return { set: fit.set, width, dropped: NO_DROPS, ...(resizes === undefined ? {} : { tried: { width, resizes } }) };
+  }
   if (overflows || stack) {
     let next: { key: string; drop?: number | undefined } | undefined;
     for (const c of visible) {
       if (c.drop === undefined) continue;
       if (!next || c.drop < (next.drop as number)) next = c;
     }
-    if (next) return { set: fit.set, width, dropped: [...fit.dropped, next.key] };
+    if (next) {
+      // A HOLD BELONGS TO ONE DROP: this one, where the try's own cost undid
+      // it, and no later one.
+      const { tried } = fit;
+      const undone =
+        tried !== undefined &&
+        resizes !== undefined &&
+        resizes <= tried.resizes + 1 &&
+        width < tried.width &&
+        width > tried.width - GRID_REFIT_MARGIN_PX;
+      return {
+        set: fit.set,
+        width,
+        dropped: [...fit.dropped, next.key],
+        ...(tried === undefined ? {} : { tried }),
+        ...(undone ? { held: tried.width } : {}),
+      };
+    }
     if (stack) return { set: fit.set, width, dropped: fit.dropped, stacked: true };
   }
   if (width !== fit.width && (fit.dropped.length > 0 || fit.width === 0)) {
@@ -577,6 +634,21 @@ const NO_WIDTHS: Readonly<Record<string, number>> = {};
 
 /** How many rows a column's widest value is read over: the first screen and more. */
 const WIDEST_SAMPLE_ROWS = 40;
+
+/** The track that takes the room no column takes: see the grid's template. */
+const FILL_TRACK = 'minmax(0, 1fr)';
+
+/** Whether a track takes a share of the room left (a flexible `fr` track). */
+function sharesRoom(track: string): boolean {
+  return /\dfr\b/.test(track);
+}
+
+/** Where the fill track goes: before the trailing run of row controls, else last. */
+function trailingFrom<T>(drawn: readonly DataGridColumn<T>[]): number {
+  let at = drawn.length;
+  while (at > 0 && drawn[at - 1]!.action) at -= 1;
+  return at === 0 ? drawn.length : at;
+}
 
 /** Whether a column is FLEXIBLE: no exact track, not content-sized, not a mark or a row's controls. */
 function flexible<T>(column: DataGridColumn<T>): boolean {
@@ -613,28 +685,62 @@ function contentWidth(cell: Element): number {
 }
 
 /**
- * The widest value of each flexible column the grid draws, its head
- * included, read over the head and the first rows. A column nothing in could
- * be measured is left out.
+ * What each column the grid draws needs, read over its head and the first
+ * rows: its widest value, measured whole however narrow the cell. `which`
+ * picks the columns; a column nothing in could be measured is left out.
  */
-export function widestValues<T>(wrap: HTMLElement, visible: readonly DataGridColumn<T>[], leading = 0): Record<string, number> {
+export function columnNeeds<T>(
+  wrap: HTMLElement,
+  visible: readonly DataGridColumn<T>[],
+  leading = 0,
+  which: (column: DataGridColumn<T>) => boolean = () => true,
+): Record<string, number> {
   const head = wrap.querySelector(':scope > .crewlet-data-grid__head');
   if (!head) return {};
-  const rows = [...wrap.querySelectorAll(':scope > .crewlet-data-grid__body .crewlet-data-grid__row')].slice(0, WIDEST_SAMPLE_ROWS);
+  const rows = [...wrap.querySelectorAll(':scope > .crewlet-data-grid__body .crewlet-data-grid__row')]
+    .slice(0, WIDEST_SAMPLE_ROWS)
+    .map((row) => row.querySelectorAll(':scope > .crewlet-data-grid__cell'));
   const out: Record<string, number> = {};
   visible.forEach((column, i) => {
-    if (!flexible(column)) return;
+    if (!which(column)) return;
     let most = 0;
-    const cells = [head.children[i + leading], ...rows.map((row) => row.querySelectorAll(':scope > .crewlet-data-grid__cell')[i + leading])];
-    for (const cell of cells) if (cell) most = Math.max(most, contentWidth(cell));
+    for (const cell of [head.children[i + leading], ...rows.map((cells) => cells[i + leading])]) {
+      if (cell) most = Math.max(most, contentWidth(cell));
+    }
     if (most > 0) out[column.key] = most;
   });
   return out;
 }
 
+/** The widest value of each flexible column the grid draws: see [columnNeeds]. */
+export function widestValues<T>(wrap: HTMLElement, visible: readonly DataGridColumn<T>[], leading = 0): Record<string, number> {
+  return columnNeeds(wrap, visible, leading, flexible);
+}
+
+/** Whether a column now needs less room than it did, by a pixel or more. */
+export function needsLess(was: Readonly<Record<string, number>>, now: Readonly<Record<string, number>>): boolean {
+  return Object.keys(now).some((key) => was[key] !== undefined && now[key]! < was[key]! - 1);
+}
+
 function sameWidths(a: Readonly<Record<string, number>>, b: Readonly<Record<string, number>>): boolean {
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => Math.abs((a[key] ?? 0) - (b[key] ?? -1)) < 1);
+}
+
+/**
+ * Each column's widest value as the larger of what was held and what was just
+ * measured. A value wrapped in a shared track reads a little narrower than on
+ * one line, so a measure that could fall back would flip a column between
+ * short and shared on every pass; one that only grows settles on the value's
+ * own width.
+ */
+export function widerOf(
+  held: Readonly<Record<string, number>>,
+  measured: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const out: Record<string, number> = { ...held };
+  for (const [key, width] of Object.entries(measured)) out[key] = Math.max(out[key] ?? 0, width);
+  return out;
 }
 
 /**
@@ -967,31 +1073,72 @@ export function DataGrid<T>({
   const leading = leadingColumns.length;
 
   // A resize the grid reports is a new width, which re-runs the fit. Without
-  // the observer the grid keeps the fit of its first width.
+  // the observer the grid keeps the fit of its first width. How many times
+  // the width has changed orders a drop after a retry (`fitGridColumns`).
   const [boxWidth, setBoxWidth] = useState(0);
+  const resizes = useRef({ width: -1, count: 0 });
   useLayoutEffect(() => {
     if (!wrap || typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(() => setBoxWidth(wrap.clientWidth));
+    const watch = new ResizeObserver(() => {
+      const width = wrap.clientWidth;
+      if (width !== resizes.current.width) resizes.current = { width, count: resizes.current.count + 1 };
+      setBoxWidth(width);
+    });
     watch.observe(wrap);
     return () => watch.disconnect();
   }, [wrap]);
-  // THE WIDEST VALUE OF EACH FLEXIBLE COLUMN, measured after layout and kept
-  // only when it changes, so the tracks it decides cannot feed back into it:
-  // words are measured whole, however narrow the cell that cuts them.
   const [widest, setWidest] = useState<Readonly<Record<string, number>>>(NO_WIDTHS);
-  useLayoutEffect(() => {
-    const el = wrap;
-    if (!el || phone) return;
-    const next = widestValues(el, visibleColumns, leading);
-    if (!sameWidths(next, widest)) setWidest(next);
-  }, [wrap, phone, visibleColumns, leading, flat, boxWidth, widest]);
+  // A RENDER BY THE CALLER, as against one of the grid's own: only the caller
+  // changes what the cells hold.
+  const given = useMemo(() => ({ rows, bands, columns, summaryRows }), [rows, bands, columns, summaryRows]);
+  const passed = useRef<{ given: typeof given; widest: Readonly<Record<string, number>> } | null>(null);
+  // What each drawn column needed when the fit last dropped one; set while
+  // anything is dropped. A caller's render after which one needs less is room.
+  const needed = useRef<Readonly<Record<string, number>> | null>(null);
+  const roomier = useRef(false);
 
   // AFTER WHATEVER CAN CHANGE WHAT FITS: the rows (`flat`), the sort, the
-  // columns, the width. The decision is one compare, and a pass that changes
+  // columns, the width. Each decision is one compare, and a pass that changes
   // nothing returns null, so the chain ends.
   useLayoutEffect(() => {
     const el = wrap;
     if (!el || phone) return;
+    const last = passed.current;
+    const byCaller = last !== null && last.given !== given;
+    // THE WIDEST VALUE OF EACH FLEXIBLE COLUMN, measured after layout. It only
+    // grows while a column's values stay, so the tracks it decides cannot flip
+    // it back. It is read afresh for a column a caller's render changed and
+    // for one that has just come back, whose held value may be out of date.
+    const raw = widestValues(el, visibleColumns, leading);
+    passed.current = { given, widest: raw };
+    const fresh = visibleColumns
+      .map((column) => column.key)
+      .filter((key) =>
+        last === null
+          ? false
+          : byCaller && last.widest[key] !== undefined
+            ? Math.abs((raw[key] ?? 0) - last.widest[key]!) >= 1
+            : last.widest[key] === undefined && widest[key] !== undefined,
+      );
+    const held = fresh.length > 0 ? Object.fromEntries(Object.entries(widest).filter(([key]) => !fresh.includes(key))) : widest;
+    const measured = widerOf(held, raw);
+    // ROOM FROM THE VALUES: a drawn column that needs less than when the fit
+    // dropped one. Read only on a caller's render while a column is dropped,
+    // so a resize or the grid's own pass reads no more than it did.
+    if (byCaller && needed.current !== null) {
+      const now = columnNeeds(el, visibleColumns, leading);
+      if (needsLess(needed.current, now)) roomier.current = true;
+      needed.current = Object.fromEntries(
+        Object.entries(needed.current).map(([key, was]) => [key, Math.min(was, now[key] ?? was)]),
+      );
+    }
+    if (!sameWidths(measured, widest)) {
+      // The tracks change with it, so the fit waits for the layout they draw.
+      setWidest(measured);
+      return;
+    }
+    const retry = roomier.current;
+    roomier.current = false;
     const current = fit.set === shownKeys ? fit : { ...NO_FIT, set: shownKeys };
     // A STACKED GRID HAS NO COLUMNS TO MEASURE; only its width is read, to
     // try columns again when it grows past the width it stacked at.
@@ -1003,9 +1150,16 @@ export function DataGrid<T>({
       overflows: overrun || squeeze !== null,
       stack: overrun || squeeze === 'values',
       visible: visibleColumns,
+      retry,
+      resizes: resizes.current.count,
     });
-    if (next !== null) setFit(next);
-  }, [wrap, phone, fit, shownKeys, visibleColumns, leading, flat, boxWidth]);
+    if (next === null) return;
+    // WHAT THE DRAWN COLUMNS NEEDED where one had to drop, read off the layout
+    // that overran; nothing once every column is back.
+    if (next.dropped.length > current.dropped.length) needed.current = columnNeeds(el, visibleColumns, leading);
+    else if (next.dropped.length === 0) needed.current = null;
+    setFit(next);
+  }, [wrap, phone, fit, shownKeys, visibleColumns, leading, flat, boxWidth, widest, given]);
 
   useImperativeHandle(
     handleRef,
@@ -1052,11 +1206,21 @@ export function DataGrid<T>({
   }
 
   const short = shortColumns(visibleColumns, widest);
-  const template = drawnColumns
-    .map((c) =>
-      tableTrack({ ...c, width: c.width ?? (c.icon ? DATA_GRID_ICON_TRACK : undefined), short: short.has(c.key) }),
-    )
-    .join(' ');
+  const tracks = drawnColumns.map((c) =>
+    tableTrack({ ...c, width: c.width ?? (c.icon ? DATA_GRID_ICON_TRACK : undefined), short: short.has(c.key) }),
+  );
+  // THE TABLE FILLS ITS FRAME. Where no track takes a share of the room (its
+  // flexible columns gave way, or it had none), an empty track takes it, so
+  // the head and the rows still reach the frame's far edge. It stands before
+  // the row's own controls, which keep the row's end.
+  const fill = tracks.some(sharesRoom) ? -1 : trailingFrom(drawnColumns);
+  const template = (fill < 0 ? tracks : [...tracks.slice(0, fill), FILL_TRACK, ...tracks.slice(fill)]).join(' ');
+  // The first column after the fill skips its track (a grid line, from 1).
+  const afterFill = fill >= 0 && fill < drawnColumns.length ? drawnColumns[fill]!.key : undefined;
+  const gridStyle = {
+    gridTemplateColumns: template,
+    ...(afterFill === undefined ? {} : { '--crewlet-data-grid-after-fill': fill + 2 }),
+  } as CSSProperties;
 
   // A GROUPED ANSWER WITH NO ROWS ON THIS PAGE IS NOT AN EMPTY ANSWER: a band
   // still says how many are in it. The empty state is for nothing to draw, and
@@ -1122,6 +1286,7 @@ export function DataGrid<T>({
           column.shrink && 'crewlet-data-grid__cell--shrink',
           column.action && 'crewlet-data-grid__cell--action',
           column.overflow === 'wrap' && 'crewlet-data-grid__cell--wrap',
+          column.key === afterFill && 'crewlet-data-grid__after-fill',
         )}
         title={title}
         data-lead={column.phoneLead || undefined}
@@ -1320,7 +1485,7 @@ export function DataGrid<T>({
       data-stacked={stacked || undefined}
       data-flush={flush || undefined}
       data-density={density === 'compact' ? 'compact' : undefined}
-      style={{ gridTemplateColumns: template }}
+      style={gridStyle}
       onPointerDown={onPointerDown}
     >
       <div className="crewlet-data-grid__head" role="row">
@@ -1332,6 +1497,7 @@ export function DataGrid<T>({
             sortable={!ordered && sortsBy(column) && onSortChange !== undefined}
             onSort={() => headerClick(column)}
             actionsLabel={text.actions}
+            className={column.key === afterFill ? 'crewlet-data-grid__after-fill' : undefined}
           />
         ))}
       </div>

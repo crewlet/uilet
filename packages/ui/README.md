@@ -257,6 +257,22 @@ Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
 
+## Changes in 0.204.0
+
+### A data grid gives its dropped columns back as soon as they fit, and fills its frame
+
+**A `DataGrid` column that gave way comes back once it fits.** The grid tried its dropped columns again only when it grew, so a column pushed out by a long value (a status, a label) stayed hidden after the value was short again. A caller's render after which a drawn column needs less room, read over the head and the first 40 rows, now tries every dropped column again at the same width. A render of the same values, in fresh arrays or with a value that only grows (a ticking time, a counter), tries nothing. A column that went for a long value of its own is not drawn while it is out, so it waits for the grid to grow, as before. A stacked grid ignores new values and tries its columns again once it grows past the width it stacked at.
+
+**A grid's head and rows reach its frame's far edge.** Where no column takes a share of the room (its flexible columns gave way, or it has none), the grid draws an empty track before its trailing row controls, so a narrower table no longer stops short, left-aligned, inside its border, and an `action` column keeps the row's end. The columns' own tracks are unchanged.
+
+**A column whose return costs the room it needs does not come and go.** A column that comes back, brings in a page scrollbar and overruns at the next resize, less than `GRID_REFIT_MARGIN_PX` narrower, is held at the width it was tried at until the grid is wider, a drawn column needs less room, or another column drops. Any other growth still tries every column again. `TreeGrid` holds the same way.
+
+**A flexible column near the short-column bound no longer loops** (#388). A value wrapped in a shared track measures a little narrower than on one line, which flipped the column between its short and shared track until React's update limit. A column's widest value now only grows while its values stay the same, and is read afresh when they change or the column comes back.
+
+`fitGridColumns` takes `retry` and `resizes`, and `GridFit` carries `tried` and `held`; all are optional, and a caller of the pure function that passes neither gets the old rule and no hold. Story: `DataGrid refit on resize`.
+
+What to change: nothing.
+
 ## Changes in 0.203.0
 
 ### A compact plan's steps stand apart and stay joined, and a plan can leave out its progress chips
