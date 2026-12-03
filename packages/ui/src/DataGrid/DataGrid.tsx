@@ -547,7 +547,7 @@ const NO_FIT: GridFit = { set: '', width: 0, dropped: NO_DROPS };
 export const GRID_REFIT_MARGIN_PX = 24;
 
 /** How soon after the dropped columns come back a drop counts as undoing their return. */
-export const GRID_REFIT_SETTLE_MS = 500;
+export const GRID_REFIT_SETTLE_MS = 250;
 
 /**
  * The next fit, or null when this one stands (pure). A grid that overruns
@@ -665,17 +665,18 @@ function contentWidth(cell: Element): number {
 
 /**
  * Each column the grid draws, with its head cell and its cells in the first
- * rows (where it has them), by its drawn position. Empty with no head.
+ * `limit` rows (where it has them), by its drawn position. Empty with no head.
  */
 function sampledCells<T>(
   wrap: HTMLElement,
   visible: readonly DataGridColumn<T>[],
   leading: number,
+  limit: number,
 ): { column: DataGridColumn<T>; cells: Element[] }[] {
   const head = wrap.querySelector(':scope > .crewlet-data-grid__head');
   if (!head) return [];
   const rows = [...wrap.querySelectorAll(':scope > .crewlet-data-grid__body .crewlet-data-grid__row')]
-    .slice(0, WIDEST_SAMPLE_ROWS)
+    .slice(0, limit)
     .map((row) => row.querySelectorAll(':scope > .crewlet-data-grid__cell'));
   return visible.map((column, i) => ({
     column,
@@ -690,7 +691,7 @@ function sampledCells<T>(
  */
 export function widestValues<T>(wrap: HTMLElement, visible: readonly DataGridColumn<T>[], leading = 0): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const { column, cells } of sampledCells(wrap, visible, leading)) {
+  for (const { column, cells } of sampledCells(wrap, visible, leading, WIDEST_SAMPLE_ROWS)) {
     if (!flexible(column)) continue;
     const most = Math.max(0, ...cells.map(contentWidth));
     if (most > 0) out[column.key] = most;
@@ -698,11 +699,15 @@ export function widestValues<T>(wrap: HTMLElement, visible: readonly DataGridCol
   return out;
 }
 
-/** The words each column the grid draws holds over its head and first rows: whether its values changed. */
+/**
+ * What each column the grid draws holds, over its head and every row: its
+ * words and how many marks stand among them. Whether its values changed, as
+ * any row's value sizes a content-sized track.
+ */
 export function columnWords<T>(wrap: HTMLElement, visible: readonly DataGridColumn<T>[], leading = 0): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const { column, cells } of sampledCells(wrap, visible, leading)) {
-    out[column.key] = cells.map((cell) => cell.textContent ?? '').join('\n');
+  for (const { column, cells } of sampledCells(wrap, visible, leading, Infinity)) {
+    out[column.key] = cells.map((cell) => `${cell.querySelectorAll('svg, img').length}:${cell.textContent ?? ''}`).join('\n');
   }
   return out;
 }

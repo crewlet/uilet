@@ -252,6 +252,20 @@ test('a column that gave way to a long value comes back at the same width once t
   expect(errors).toEqual([]);
 });
 
+test('a column that gave way to a long value far down the rows comes back once the value is short again', async () => {
+  const many = Array.from({ length: 60 }, (_, i) => ({ ...SEATS[i % 3]!, id: `s${i}` }));
+  await mount(1000, <Seats rows={many} />);
+  expect(heads()).toEqual(EVERY_HEAD);
+  const status = 'Waiting for approval from an administrator of the organization';
+  render(again(many.map((s, i) => (i === 50 ? { ...s, status } : s))));
+  await settle();
+  expect(heads(), 'the long status in row 51 pushes a give-way column out').not.toContain('Apps');
+  render(again(many));
+  await settle();
+  expect(heads()).toEqual(EVERY_HEAD);
+  expect(errors).toEqual([]);
+});
+
 test('a sweep across every width settles at each step, never loops and fills its frame', async () => {
   await mount(1100, <Seats />);
   // Coarse, to find where the column set changes; then a pixel at a time
