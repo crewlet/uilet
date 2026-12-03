@@ -1079,12 +1079,15 @@ function Strip({
   spy,
   overflow,
   api,
+  defer = false,
 }: {
   pages?: typeof PAGES;
   start?: string;
   spy?: (value: string, next: string | undefined) => void;
   overflow?: 'menu';
   api?: Ref<StripApi>;
+  /** Removes nothing when asked, as a caller that asks first or saves first does; the test removes the tab later. */
+  defer?: boolean;
 }) {
   const [tabs, setTabs] = useState(pages);
   const [value, setValue] = useState(start);
@@ -1098,6 +1101,7 @@ function Strip({
       overflow={overflow}
       onClose={(closed, next) => {
         spy?.(closed, next);
+        if (defer) return;
         setTabs((was) => was.filter((tab) => tab.value !== closed));
         if (closed === value && next !== undefined) setValue(next);
       }}
@@ -1383,4 +1387,74 @@ test('closing a folded tab from "More" so the rest fit puts focus on the row, as
   } finally {
     restore();
   }
+});
+
+/* A close the caller declines, or carries out later (after asking, or after saving). */
+
+const removeTab = (api: { current: StripApi | null }, value: string) =>
+  act(() => api.current!.setTabs((was) => was.filter((page) => page.value !== value)));
+
+test('a close carried out later leaves focus on the tab the reader moved to', () => {
+  const api = createRef<StripApi>();
+  const spy = vi.fn();
+  render(<Strip api={api} spy={spy} defer />);
+  tab('Mail').focus();
+  fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+  expect(spy).toHaveBeenCalledWith('mail', 'maps');
+  // The caller asks first; the reader moves on meanwhile.
+  fireEvent.keyDown(tab('Mail'), { key: 'ArrowLeft' });
+  expect(document.activeElement).toBe(tab('Docs'));
+  removeTab(api, 'mail');
+  expect(document.activeElement).toBe(tab('Docs'));
+});
+
+test('a close carried out later does not pull focus back into the row once the reader has moved to another tab', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} defer />);
+  tab('Mail').focus();
+  fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+  fireEvent.keyDown(tab('Mail'), { key: 'ArrowLeft' });
+  // The reader then leaves the row for the page.
+  act(() => tab('Docs').blur());
+  expect(document.activeElement).toBe(document.body);
+  removeTab(api, 'mail');
+  expect(document.activeElement).toBe(document.body);
+});
+
+test('a close carried out later leaves focus on "More" when the reader moved there', () => {
+  const restore = installFoldGeometry();
+  try {
+    const api = createRef<StripApi>();
+    const pages = [...PAGES, { value: 'code', label: 'Code' }, { value: 'news', label: 'News' }];
+    render(<Strip api={api} pages={pages} overflow="menu" defer />);
+    tab('Mail').focus();
+    fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+    const more = screen.getByRole('button', { name: 'More of Pages' });
+    act(() => more.focus());
+    removeTab(api, 'mail');
+    expect(screen.queryByRole('tab', { name: 'Mail', hidden: true })).toBeNull();
+    expect(document.activeElement).toBe(more);
+  } finally {
+    restore();
+  }
+});
+
+test('a close carried out later leaves focus outside the row where the reader put it', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} defer />);
+  tab('Mail').focus();
+  fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+  const add = screen.getByRole('button', { name: 'New tab' });
+  act(() => add.focus());
+  removeTab(api, 'mail');
+  expect(document.activeElement).toBe(add);
+});
+
+test('a close carried out later still moves focus on when the closed tab held it to the end', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} defer />);
+  tab('Mail').focus();
+  fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+  removeTab(api, 'mail');
+  expect(document.activeElement).toBe(tab('Maps'));
 });

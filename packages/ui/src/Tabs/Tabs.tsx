@@ -471,9 +471,15 @@ export function Tabs({
       ),
   );
 
-  // Focus after a close: once the tab is gone, onto the tab that took over, unless the reader has moved
-  // on. From "More", focus stays on its trigger until nothing is folded, then goes to the row's stop.
+  /*
+   * Focus after a close: once the tab is gone, onto the tab that took over. From "More", focus stays on its
+   * trigger until nothing is folded, then goes to the row's stop. The caller may decline a close or carry it
+   * out later (after asking, or after saving), so the request lasts only while the reader stays with the
+   * closed tab: focus on another tab drops it, and focus is moved only from where the removal leaves it (the
+   * page body), or from "More" after a close from its menu, never from wherever the reader went meanwhile.
+   */
   const pending = useRef<PendingFocus | null>(null);
+  const moreRef = useRef<HTMLSpanElement | null>(null);
   const stop = useRef(selected);
   stop.current = selected;
   const foldKey = fold.folded.join('\n');
@@ -486,10 +492,10 @@ export function Tabs({
       pending.current = null;
       return;
     }
-    const host = (boxed ? boxRef : navRef).current;
     const free = () => {
       const active = document.activeElement;
-      return active === null || active === document.body || (host !== null && host.contains(active));
+      if (active === null || active === document.body) return true;
+      return want.fromMenu && moreRef.current !== null && moreRef.current.contains(active);
     };
     if (want.fromMenu && !nothingFolded) {
       // The fold has not yet measured the row without the closed tab; if the rest now fit, "More" folds
@@ -521,7 +527,7 @@ export function Tabs({
       if (free() && !land(target)) land(stop.current);
     });
     return () => cancelAnimationFrame(frame);
-  }, [signature, foldKey, nothingFolded, boxed, buttons]);
+  }, [signature, foldKey, nothingFolded, buttons]);
 
   /** Asks the caller to close a tab, and remembers where focus goes if it does. A disabled tab is not closed. */
   const requestClose = (item: TabsItem, from: 'row' | 'menu') => {
@@ -534,6 +540,12 @@ export function Tabs({
         (active instanceof HTMLElement && active.dataset['tabsClose'] === item.value));
     pending.current = from === 'menu' || owned ? { closed: item.value, next, fromMenu: from === 'menu' } : null;
     onClose(item.value, next);
+  };
+
+  /** Focus arrived on a tab or its close button: the stop follows, and a close pending for another tab lets go. */
+  const onFocusTab = (index: number, value: string) => {
+    onFocusAt(index);
+    if (pending.current !== null && pending.current.closed !== value) pending.current = null;
   };
 
   // Delete closes the focused tab (WAI-ARIA tabs), and so does Backspace, which the Mac "delete" key sends.
@@ -633,7 +645,7 @@ export function Tabs({
         // a row that is not focusable has no business listening for one.
         onKeyDown={(event) => onTabKeyDown(event, item)}
         // However focus arrived, the tab is shown whole (`revealInRow`); in a closable row the stop follows.
-        onFocus={() => onFocusAt(index)}
+        onFocus={() => onFocusTab(index, item.value)}
         // A middle click closes the tab; its press is held back so it starts no autoscroll.
         onMouseDown={closable ? (event: MouseEvent) => event.button === 1 && event.preventDefault() : undefined}
         onAuxClick={
@@ -668,7 +680,7 @@ export function Tabs({
             disabled={item.disabled}
             style={{ order: index * 2 + 1 }}
             // Focus on a close button, by a pointer too, puts the stop on its own tab, so the pair stays together.
-            onFocus={() => onFocusAt(index)}
+            onFocus={() => onFocusTab(index, item.value)}
             onClick={() => requestClose(item, 'row')}
           >
             <XGlyph size="xs" aria-hidden="true" />
@@ -689,6 +701,7 @@ export function Tabs({
    */
   const more = folding ? (
     <span
+      ref={moreRef}
       className={cx('crewlet-tabs__more', out.length === 0 && 'is-folded')}
       data-tabs-more=""
       {...(out.length === 0 ? FOLDED : SHOWN)}
