@@ -1012,3 +1012,79 @@ describe('the active-descendant mode', () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+describe("a row's trailing action", () => {
+  function pages(spies: { open?: () => void; close?: () => void } = {}): MenuEntry[] {
+    return [
+      {
+        key: 'docs',
+        label: 'Docs',
+        onSelect: spies.open ?? (() => {}),
+        trailingAction: { label: 'Close Docs', icon: <ChevronDownGlyph />, onSelect: spies.close ?? (() => {}) },
+      },
+      { key: 'mail', label: 'Mail', onSelect: () => {} },
+    ];
+  }
+  const open = () => fireEvent.click(screen.getByRole('button', { name: 'More pages' }));
+
+  test('is an item of its own, named by its label and walked right after its item', () => {
+    render(<Menu label="More pages" trigger="More" items={pages()} />);
+    open();
+    const menu = screen.getByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((el) => el.getAttribute('aria-label') ?? el.textContent)).toEqual([
+      'Docs',
+      'Close Docs',
+      'Mail',
+    ]);
+    // Never inside the item: a button there would be part of its name and reached by nothing.
+    expect(item('Docs').contains(item('Close Docs'))).toBe(false);
+    expect(document.activeElement).toBe(item('Docs'));
+    press('ArrowDown');
+    expect(document.activeElement).toBe(item('Close Docs'));
+    press('ArrowDown');
+    expect(document.activeElement).toBe(item('Mail'));
+  });
+
+  test('runs its own action and not the item’s, then closes the menu', () => {
+    const spies = { open: vi.fn(), close: vi.fn() };
+    render(<Menu label="More pages" trigger="More" items={pages(spies)} />);
+    open();
+    fireEvent.click(item('Close Docs'));
+    expect(spies.close).toHaveBeenCalledTimes(1);
+    expect(spies.open).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  test('in the active-descendant mode each item keeps its own id and highlight', () => {
+    const spies = { open: vi.fn(), close: vi.fn() };
+    render(<Menu label="More pages" trigger="More" items={pages(spies)} activeDescendant />);
+    open();
+    const menu = screen.getByRole('menu');
+    const ids = within(menu)
+      .getAllByRole('menuitem')
+      .map((el) => el.id);
+    expect(new Set(ids).size).toBe(3);
+    press('ArrowDown');
+    press('ArrowDown');
+    expect(menu.getAttribute('aria-activedescendant')).toBe(item('Close Docs').id);
+    expect(item('Close Docs').classList.contains('is-active')).toBe(true);
+    press('ArrowDown');
+    expect(menu.getAttribute('aria-activedescendant')).toBe(item('Mail').id);
+    press('ArrowUp');
+    press('Enter');
+    expect(spies.close).toHaveBeenCalledTimes(1);
+    expect(spies.open).not.toHaveBeenCalled();
+  });
+
+  test('the open menu with a trailing action carries no accessibility violation', async () => {
+    render(<Menu label="More pages" trigger="More" items={pages()} />);
+    open();
+    expect(item('Close Docs')).toBeTruthy();
+    const result = await axe.run(document.body, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+      resultTypes: ['violations'],
+    });
+    expect(result.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});

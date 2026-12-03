@@ -462,6 +462,7 @@
  * note with no room alike.
  */
 .crewlet-tabs--fold > .crewlet-tabs__tab.is-folded,
+.crewlet-tabs--fold > .crewlet-tabs__list > .crewlet-tabs__tab.is-folded,
 .crewlet-tabs__more.is-folded,
 .crewlet-tabs__note.is-folded {
   position: absolute;
@@ -584,6 +585,95 @@
   align-self: center;
 }
 
+/* ─── Closable tabs (onClose) ─────────────────────────────────── */
+/*
+ * THE ROW IS THE BOX, THE TAB LIST IS NOT. A tab list owns tabs alone, so the
+ * close buttons are its siblings in the row (Tabs.tsx, `closers`), and the
+ * list draws no box: its tabs are the row's own flex items, and each close
+ * button is ordered right after its tab. The row keeps every contract it has
+ * without them: it scrolls, folds into "More" and carries the slider.
+ *
+ * A CLOSE BUTTON TAKES NO ROOM OF ITS OWN. The tab keeps room at its end the
+ * button's width, and the button is pulled back over it by that width and the
+ * row's gap, so the button and the two gaps either side of it add up to one
+ * gap. The row is as wide as its tabs alone, which is what the fold measures,
+ * and a closable tab is as tall as any other: the button is the 24px target
+ * floor, which every tab chrome already clears.
+ *
+ * A LONG TITLE IS CUT, not the row: a closable row is one of pages a reader
+ * opened, whose titles are as long as their authors made them. The whole
+ * title stays in the tab's name, and on hover once it is cut.
+ */
+.crewlet-tabs--closable {
+  --crewlet-tabs-close-size: var(--size-target-min);
+  --crewlet-tabs-title-max: calc(var(--spacing-8) * 5);
+  /* The narrowest a tab left alone beside "More" gives way to: its glyph, a word and its close button. */
+  --crewlet-tabs-tab-min: calc(var(--crewlet-tabs-close-size) * 3);
+}
+
+.crewlet-tabs__list {
+  display: contents;
+}
+
+/* Three classes, so the room holds over every chrome's own side pad. */
+.crewlet-tabs.crewlet-tabs--closable .crewlet-tabs__tab--closable {
+  padding-inline-end: var(--crewlet-tabs-close-size);
+}
+
+.crewlet-tabs--closable .crewlet-tabs__label {
+  display: block;
+  max-width: var(--crewlet-tabs-title-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The one tab drawn beside "More" (`--alone`, see Tabs.tsx) gives way to the
+ * row rather than running past it: it shrinks to the room, its title cut
+ * further, down to a floor that still holds its close button.
+ */
+.crewlet-tabs.crewlet-tabs--alone > .crewlet-tabs__list > .crewlet-tabs__tab:not(.is-folded) {
+  flex-shrink: 1;
+  min-width: var(--crewlet-tabs-tab-min);
+}
+
+.crewlet-tabs__close {
+  /* Painted over the tab it closes, which a hit area positions. */
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--crewlet-tabs-close-size);
+  height: var(--crewlet-tabs-close-size);
+  margin-inline-start: calc((var(--crewlet-tabs-gap, 0px) + var(--crewlet-tabs-close-size)) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-default),
+    color var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+.crewlet-tabs__close:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* Inside its box, as a tab's is: the row scrolls, and a scroller clips an outset ring. */
+.crewlet-tabs__close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-inset-offset);
+}
+
+.crewlet-tabs__close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /*
  * The slider ARRIVES rather than travels, and a chip changes without a fade.
  * The indicator still moves; what stops is the animation between the two
@@ -591,7 +681,8 @@
  */
 @media (prefers-reduced-motion: reduce) {
   .crewlet-tabs--underline::after,
-  .crewlet-tabs__tab {
+  .crewlet-tabs__tab,
+  .crewlet-tabs__close {
     transition: none;
   }
 }

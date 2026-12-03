@@ -1,9 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, TabPanel, Tabs, type TabsSize } from '@crewlethq/ui';
+import { Button, IconButton, TabPanel, Tabs, type TabsItem, type TabsSize } from '@crewlethq/ui';
 import {
+  BookOpenGlyph,
   ChartNoAxesGanttGlyph,
+  CodeGlyph,
+  FileTextGlyph,
+  GlobeGlyph,
   InboxGlyph,
+  MapGlyph,
+  PlusGlyph,
   RotateCwGlyph,
   SquareTerminalGlyph,
 } from '@crewlethq/icons/glyphs';
@@ -478,6 +484,74 @@ export const WithActionsPillAndChip: Story = {
       <LensesWithNew variant="pill" width={320} />
       <LensesWithNew variant="chip" width={640} />
       <LensesWithNew variant="chip" width={320} />
+    </div>
+  ),
+};
+
+const OPEN_PAGES: TabsItem[] = [
+  { value: 'home', label: 'Home', icon: <GlobeGlyph />, closable: false },
+  { value: 'notes', label: 'Release notes for the spring update and everything it changes', icon: <FileTextGlyph /> },
+  { value: 'guide', label: 'Getting started guide', icon: <BookOpenGlyph />, loading: true },
+  { value: 'map', label: 'Office map', icon: <MapGlyph /> },
+  { value: 'source', label: 'Source', icon: <CodeGlyph /> },
+  { value: 'status', label: 'Status', icon: <GlobeGlyph /> },
+  { value: 'search', label: 'Search results', icon: <GlobeGlyph /> },
+  { value: 'help', label: 'Help centre', icon: <GlobeGlyph /> },
+];
+
+function OpenPages({ variant, width }: { variant: 'pill' | 'underline' | 'chip'; width: number }) {
+  const [pages, setPages] = useState(OPEN_PAGES);
+  const [value, setValue] = useState('notes');
+  const [opened, setOpened] = useState(0);
+  return (
+    <div style={{ maxWidth: width, resize: 'horizontal', overflow: 'hidden', paddingBottom: 'var(--spacing-2)' }}>
+      <Tabs
+        variant={variant}
+        overflow="menu"
+        ariaLabel={`Open pages, ${variant}, ${width}px`}
+        items={pages}
+        value={value}
+        onValueChange={setValue}
+        onClose={(closed, next) => {
+          setPages((was) => was.filter((page) => page.value !== closed));
+          if (closed === value && next !== undefined) setValue(next);
+        }}
+        actions={
+          <IconButton
+            label="New tab"
+            icon={<PlusGlyph />}
+            size="sm"
+            onClick={() => {
+              const page = `new-${opened + 1}`;
+              setOpened(opened + 1);
+              setPages((was) => [...was, { value: page, label: 'New tab', icon: <GlobeGlyph /> }]);
+              setValue(page);
+            }}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+/**
+ * A STRIP OF OPEN PAGES. Every tab but the pinned first one closes: its close
+ * button, Delete or Backspace on the focused tab, or a middle click. Closing
+ * the selected tab selects the next one (the one before it at the end), and
+ * focus follows. A page that is loading draws the spinner in place of its
+ * glyph and is read as loading; a long title is cut with an ellipsis and
+ * stays whole in the tab's name. "New tab" is the row's action, and what does
+ * not fit folds into "More", where each page closes from its own row. Tab
+ * reaches the selected tab, then its close button, then "New tab". Drag a
+ * row's corner to try other widths.
+ */
+export const BrowserTabStrip: Story = {
+  name: 'Browser tab strip',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--spacing-6)' }}>
+      <OpenPages variant="pill" width={720} />
+      <OpenPages variant="underline" width={720} />
+      <OpenPages variant="pill" width={360} />
     </div>
   ),
 };

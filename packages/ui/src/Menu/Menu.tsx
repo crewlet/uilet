@@ -56,6 +56,24 @@ export interface MenuItem {
    * the current value when true. Left out, the item is an action.
    */
   checked?: boolean | undefined;
+  /**
+   * A second action on the item's row, drawn as a glyph at its end: closing
+   * the tab a row opens, taking a recent search off the list.
+   *
+   * IT IS AN ITEM OF ITS OWN, named by `label`, and the arrows reach it right
+   * after the item it belongs to. A button inside the item would be part of
+   * the item's name and reached by nothing; a menu owns items alone.
+   */
+  trailingAction?: MenuTrailingAction | undefined;
+}
+
+/** A row's second action. See [MenuItem.trailingAction]. */
+export interface MenuTrailingAction {
+  /** What it does, in words, including what it does it to ("Close Docs"). */
+  label: string;
+  /** The glyph drawn at the row's end. A component, not a name. */
+  icon: ReactNode;
+  onSelect: () => void;
 }
 
 export interface MenuSeparator {
@@ -418,7 +436,7 @@ export function Menu({
     }
   }
 
-  function activate(item: MenuItem) {
+  function activate(item: Pick<MenuItem, 'disabled' | 'onSelect'>) {
     if (item.disabled) return;
     // Focus returns to the opener before the action runs, so a dialog the
     // action opens captures the trigger rather than an unmounting item.
@@ -433,12 +451,39 @@ export function Menu({
     entry.description !== false &&
     entry.description !== '';
 
-  // Every item's place among the items the keys walk, for its id and its highlight.
-  const order = new Map(
-    items.filter((entry): entry is MenuItem => entry.kind !== 'separator').map((entry, index) => [entry.key, index]),
-  );
+  // Every item's place among the items the keys walk, for its id and its
+  // highlight. A row's trailing action is walked right after its item.
+  const order = new Map<string, number>();
+  const trailingOrder = new Map<string, number>();
+  for (const entry of items) {
+    if (entry.kind === 'separator') continue;
+    order.set(entry.key, order.size + trailingOrder.size);
+    if (entry.trailingAction) trailingOrder.set(entry.key, order.size + trailingOrder.size);
+  }
 
-  const item = (entry: MenuItem) => (
+  /** A row's second action: an icon-only item at its end, highlighted and walked like any other. */
+  const trailing = (entry: MenuItem, action: MenuTrailingAction) => {
+    const at = trailingOrder.get(entry.key)!;
+    return (
+      <button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        id={activeDescendant ? itemId(at) : undefined}
+        aria-label={action.label}
+        onPointerMove={activeDescendant ? () => setActive(at) : undefined}
+        onMouseDown={activeDescendant ? (event) => event.preventDefault() : undefined}
+        className={cx(activeDescendant && at === active && 'is-active', 'crewlet-menu__item', 'crewlet-menu__item--trailing')}
+        onClick={() => activate(action)}
+      >
+        <span className="crewlet-menu__icon" aria-hidden="true">
+          {action.icon}
+        </span>
+      </button>
+    );
+  };
+
+  const primary = (entry: MenuItem) => (
     <button
       key={entry.key}
       type="button"
@@ -473,6 +518,17 @@ export function Menu({
       {entry.hint && <span className="crewlet-menu__hint">{entry.hint}</span>}
     </button>
   );
+
+  // A row with a second action holds the two items side by side.
+  const item = (entry: MenuItem) =>
+    entry.trailingAction ? (
+      <div key={entry.key} className="crewlet-menu__row">
+        {primary(entry)}
+        {trailing(entry, entry.trailingAction)}
+      </div>
+    ) : (
+      primary(entry)
+    );
 
   const list = open ? (
     // Not a control: its keys bubble from the list, and its presses stop

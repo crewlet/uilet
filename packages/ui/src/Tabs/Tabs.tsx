@@ -1,13 +1,24 @@
-import React, { useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
-import { ChevronDownGlyph } from '@crewlethq/icons/glyphs';
+import React, {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { ChevronDownGlyph, XGlyph } from '@crewlethq/icons/glyphs';
 import { Count } from '../Count/index.js';
 import { Menu, type MenuItem } from '../Menu/index.js';
+import { Spinner } from '../Spinner/index.js';
 import { StatusDot } from '../StatusDot/index.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 import { HIT_AREA_CLASS } from '../HitArea/hitArea.js';
 import { cx } from '../utils/cx.js';
+import { titleWhenCut } from '../utils/titleIfCut.js';
 import { useFold } from './fold.js';
-import { revealInRow, tabStop, useRoving } from './roving.js';
+import { tabStop, useRoving } from './roving.js';
 
 /**
  * How the row is drawn. `pill` is a segmented well with a raised chip for the
@@ -62,8 +73,21 @@ export interface TabsItem {
    */
   live?: string | undefined;
   /**
-   * How the tab reads folded into "More", where `label` is a node (a label
-   * drawn with a lock, say). A string `label` is used as it is.
+   * Work under way behind the tab, such as a page that is loading: drawn as
+   * the kit's spinner in place of the icon, and read after the label as the
+   * row's `loadingLabel`, because the ring itself has no words.
+   */
+  loading?: boolean | undefined;
+  /**
+   * Whether the tab can be closed, in a row given `onClose`, where every tab
+   * can be by default. `false` keeps a tab that has to stay, such as a pinned
+   * one: it draws no close button and Delete leaves it alone.
+   */
+  closable?: boolean | undefined;
+  /**
+   * How the tab reads folded into "More", and the title its close button is
+   * named by, where `label` is a node (a label drawn with a lock, say). A
+   * string `label` is used as it is.
    */
   menuLabel?: string | undefined;
   disabled?: boolean;
@@ -191,10 +215,61 @@ export interface TabsProps {
    */
   note?: ReactNode;
   /**
+   * Makes the tabs CLOSABLE, in a tab list (a row without `renderItem`): each
+   * tab draws a close button at its end, named "Close" and its title (see
+   * `closeLabel`), and Delete or Backspace on a focused tab and a middle click
+   * close it too. A tab folded into "More" is closed from its row there.
+   *
+   * THE CALLER OWNS THE TABS AND THE SELECTION. The row asks; it removes
+   * nothing itself. `next` is the tab to select when the closed one was the
+   * selected one: the next tab that can be chosen, else the one before it, or
+   * undefined when none is left. Remove the item, and select `next` if the
+   * closed tab was selected; a caller that confirms first, or keeps the tab,
+   * simply does not remove it.
+   *
+   * FOCUS FOLLOWS THE SAME RULE. When the tab or its close button held focus,
+   * focus moves to `next` once the tab is gone. When the last tab closes there
+   * is nothing in the row to hold it, and the caller moves it somewhere that
+   * continues the reader's work.
+   */
+  onClose?: ((value: string, next: string | undefined) => void) | undefined;
+  /** The close button's name for a tab, from its title. Defaults to "Close" and the title. */
+  closeLabel?: ((title: string) => string) | undefined;
+  /** What a `loading` tab is read as after its label. Defaults to "loading". */
+  loadingLabel?: string | undefined;
+  /**
    * The row's root element, for a consumer that measures the row: which of
    * its items fit, and what folds into its trailing menu.
    */
   ref?: Ref<HTMLElement> | undefined;
+}
+
+/** A tab's title in words: its menu label, a string label as it is, else its value. */
+function titleOf(item: TabsItem): string {
+  return item.menuLabel ?? (typeof item.label === 'string' ? item.label : item.value);
+}
+
+const closeLabelOf = (title: string) => `Close ${title}`;
+
+/**
+ * The tab that takes over when one closes: the next one that can be chosen,
+ * else the one before it, which is the rule the WAI-ARIA tabs pattern gives
+ * for deleting a tab. Undefined when no other tab can be.
+ */
+function tabAfterClose(items: readonly TabsItem[], value: string): string | undefined {
+  const at = items.findIndex((item) => item.value === value);
+  if (at < 0) return undefined;
+  for (let i = at + 1; i < items.length; i++) if (!items[i]!.disabled) return items[i]!.value;
+  for (let i = at - 1; i >= 0; i--) if (!items[i]!.disabled) return items[i]!.value;
+  return undefined;
+}
+
+/** A close the row asked for while focus was on what it removes, kept until the tab is gone. */
+interface PendingFocus {
+  closed: string;
+  /** The tab focus moves to; undefined from "More", where focus stays on the trigger while it lasts. */
+  next: string | undefined;
+  fromMenu: boolean;
 }
 
 /** A tab's figure, as a menu entry's hint: a number in the reader's own grouping, a string as given. */
@@ -270,6 +345,9 @@ export function Tabs({
   moreLabel = 'More',
   moreMenuLabel,
   note,
+  onClose,
+  closeLabel = closeLabelOf,
+  loadingLabel = 'loading',
   ref,
 }: TabsProps) {
   const navRef = useRef<HTMLDivElement | null>(null);
@@ -280,8 +358,26 @@ export function Tabs({
   const boxed = folding && !renderItem;
   // Actions stand beside the row in a bar, which then carries `className`.
   const barred = actions !== undefined && actions !== null && actions !== false;
+  // Closing is a tab list's: a row of links is a set of places, not of tabs.
+  const closing = onClose !== undefined && !renderItem;
+  const canClose = (item: TabsItem) => closing && item.closable !== false;
   useImperativeHandle(ref, () => (boxed ? boxRef.current : navRef.current) as HTMLElement, [boxed]);
-  const { buttons, onKeyDown } = useRoving(items.length, null);
+  /*
+   * A CLOSABLE ROW'S STOP FOLLOWS FOCUS. The close button a reader Tabs to is
+   * the one of the tab they are on, so the stop has to be on that tab too:
+   * left on the selection, Tab from a tab the arrows reached went to the
+   * selected tab, or to its close button, rather than to the close button
+   * beside the reader, and Shift+Tab from there came back somewhere else.
+   */
+  const { buttons, onKeyDown, onFocusAt, reset, focused } = useRoving(items.length, null, { followFocus: closing });
+  const signature = items.map((item) => item.value).join('\n');
+  // A selection or a set of tabs changed from outside puts the stop back on the selected tab.
+  const stopKey = closing ? `${value ?? ''}\u0000${signature}` : '';
+  const [seenStop, setSeenStop] = useState(stopKey);
+  if (seenStop !== stopKey) {
+    setSeenStop(stopKey);
+    reset();
+  }
   const fold = useFold(
     folding,
     boxed ? boxRef : navRef,
@@ -291,6 +387,17 @@ export function Tabs({
     barred,
   );
   const isFolded = (item: TabsItem) => fold.folded.includes(item.value);
+  const out = folding ? items.filter(isFolded) : [];
+  /*
+   * ONE TAB LEFT BESIDE "MORE": the selected tab, which the fold always draws,
+   * however wide it is. A closable tab is a long title cut to a cap, which can
+   * still be wider than a narrow row with "More" beside it, so that one tab
+   * gives way, cutting its title further, rather than running past the row's
+   * edge with its close button. Only then: a tab that can shrink at any other
+   * time is measured at its shrunk width, and the fold would keep drawing
+   * more of them.
+   */
+  const alone = closing && out.length > 0 && out.length === items.length - 1;
 
   /*
    * Slider-position effect. Runs only for the underline variant. It reads the
@@ -386,33 +493,129 @@ export function Tabs({
     `crewlet-tabs--${size}`,
     density === 'chat' && 'crewlet-tabs--chat',
     folding && 'crewlet-tabs--fold',
+    closing && 'crewlet-tabs--closable',
+    alone && 'crewlet-tabs--alone',
     !boxed && !barred && className,
   );
   const selected = tabStop(
     items.map((item) => ({ disabled: item.disabled || isFolded(item) })),
-    Math.max(
-      0,
-      items.findIndex((item) => item.value === value),
-    ),
+    focused ??
+      Math.max(
+        0,
+        items.findIndex((item) => item.value === value),
+      ),
   );
+
+  /*
+   * FOCUS AFTER A CLOSE. Removing the focused tab, or the close button a
+   * reader pressed, drops focus on the page body, so the row puts it on the
+   * tab that took over. It waits for the tab to be gone, because the caller
+   * owns the items, and it moves focus only while focus is lost or still in
+   * the row: a reader who has moved on is left where they are.
+   *
+   * From "More", focus has gone back to its trigger, which keeps it while
+   * anything is still folded; once nothing is, the trigger leaves the row and
+   * focus goes to the row's stop instead.
+   */
+  const pending = useRef<PendingFocus | null>(null);
+  const stop = useRef(selected);
+  stop.current = selected;
+  const foldKey = fold.folded.join('\n');
+  const nothingFolded = out.length === 0;
+  useLayoutEffect(() => {
+    const want = pending.current;
+    if (!want) return;
+    const values = signature === '' ? [] : signature.split('\n');
+    if (values.includes(want.closed)) {
+      pending.current = null;
+      return;
+    }
+    const host = (boxed ? boxRef : navRef).current;
+    const free = () => {
+      const active = document.activeElement;
+      return active === null || active === document.body || (host !== null && host.contains(active));
+    };
+    const target = want.fromMenu ? (nothingFolded ? stop.current : -1) : want.next === undefined ? -1 : values.indexOf(want.next);
+    const land = (at: number) => {
+      const button = at < 0 ? null : buttons.current[at];
+      if (!button || button.disabled || button.hasAttribute('inert')) return false;
+      button.focus();
+      return true;
+    };
+    if (target < 0 || !free()) {
+      pending.current = null;
+      return;
+    }
+    if (land(target)) {
+      pending.current = null;
+      return;
+    }
+    /*
+     * FOLDED, FOR NOW. The tab that took over is often the one the fold is
+     * about to draw (the selected tab always is), and that measure lands a
+     * render later, when this runs again. A frame is as long as it waits: then
+     * focus goes to the row's stop rather than nowhere.
+     */
+    const frame = requestAnimationFrame(() => {
+      if (pending.current !== want) return;
+      pending.current = null;
+      if (free() && !land(target)) land(stop.current);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [signature, foldKey, nothingFolded, boxed, buttons]);
+
+  /** Asks the caller to close a tab, and remembers where focus goes if it does. A disabled tab is not closed. */
+  const requestClose = (item: TabsItem, from: 'row' | 'menu') => {
+    if (!canClose(item) || item.disabled || !onClose) return;
+    const next = tabAfterClose(items, item.value);
+    const active = document.activeElement;
+    const owned =
+      active !== null &&
+      (active === buttons.current[items.indexOf(item)] ||
+        (active instanceof HTMLElement && active.dataset['tabsClose'] === item.value));
+    pending.current = from === 'menu' || owned ? { closed: item.value, next, fromMenu: from === 'menu' } : null;
+    onClose(item.value, next);
+  };
+
+  /*
+   * DELETE CLOSES THE FOCUSED TAB, as the WAI-ARIA tabs pattern gives for a
+   * tab list that allows deletion, and so does BACKSPACE: the key a Mac
+   * keyboard labels "delete" sends Backspace, and a reader pressing the key
+   * named in the pattern should not need a second key to reach it. A chord is
+   * left alone, since it is somebody else's shortcut.
+   */
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, item: TabsItem) => {
+    const chord = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (canClose(item) && !chord && (event.key === 'Delete' || event.key === 'Backspace')) {
+      event.preventDefault();
+      requestClose(item, 'row');
+      return;
+    }
+    onKeyDown(event, false);
+  };
 
   const rows = items.map((item, index) => {
     const isActive = value !== undefined && value === item.value;
     const folded = isFolded(item);
+    const closable = canClose(item);
     const tabClassName = cx(
       'crewlet-tabs__tab',
       HIT_AREA_CLASS,
+      closable && 'crewlet-tabs__tab--closable',
       isActive && 'is-active',
       item.disabled && 'is-disabled',
       folded && 'is-folded',
     );
 
-    const icon = item.live ? <StatusDot tone="info" pulse /> : item.icon;
+    // A ring while the tab loads, the live dot while work runs behind it, else its own glyph.
+    const icon = item.loading ? <Spinner /> : item.live ? <StatusDot tone="info" pulse /> : item.icon;
     const children = (
       <>
         {icon ? <span className="crewlet-tabs__icon">{icon}</span> : null}
-        <span className="crewlet-tabs__label">
+        {/* A closable row cuts a long title with an ellipsis: its whole words are on hover, and always in the name. */}
+        <span className="crewlet-tabs__label" onMouseEnter={closing ? titleWhenCut : undefined}>
           {item.label}
+          {item.loading ? <VisuallyHidden>{`, ${loadingLabel}`}</VisuallyHidden> : null}
           {item.live ? <VisuallyHidden>{`, ${item.live}`}</VisuallyHidden> : null}
         </span>
         {item.marker?.tone === 'danger' ? (
@@ -469,13 +672,28 @@ export function Tabs({
         disabled={item.disabled}
         className={tabClassName}
         {...(folded ? FOLDED : SHOWN)}
+        // A closable row places each close button after its tab (see `closers`).
+        style={closing ? { order: index * 2 } : undefined}
         onClick={onSelect}
         // On the TAB, not on the row: a key pressed on a tab is the tab's, and
         // a row that is not focusable has no business listening for one.
-        onKeyDown={(event) => onKeyDown(event, false)}
+        onKeyDown={(event) => onTabKeyDown(event, item)}
         // However focus arrived (Tab into the row, a press on a tab half past
-        // the edge), the tab is shown whole: see `revealInRow`.
-        onFocus={(event) => revealInRow(event.currentTarget)}
+        // the edge), the tab is shown whole (see `revealInRow`), and in a
+        // closable row the stop moves with it.
+        onFocus={() => onFocusAt(index)}
+        // A middle click closes a tab, as it does a browser's. The press
+        // itself is held back so it does not start the page's autoscroll.
+        onMouseDown={closable ? (event: MouseEvent) => event.button === 1 && event.preventDefault() : undefined}
+        onAuxClick={
+          closable
+            ? (event: MouseEvent) => {
+                if (event.button !== 1) return;
+                event.preventDefault();
+                requestClose(item, 'row');
+              }
+            : undefined
+        }
       >
         {children}
       </button>
@@ -483,11 +701,44 @@ export function Tabs({
   });
 
   /*
+   * THE CLOSE BUTTONS ARE THE TAB LIST'S SIBLINGS, NEVER ITS CHILDREN. A tab
+   * list owns tabs alone, and a tab's children are presentational: a button
+   * inside a tab is announced as part of its name and reached by nothing,
+   * and one beside a tab inside the list is a child the list may not own.
+   * axe reports both. So the list draws no box of its own (`display:
+   * contents`), its tabs are laid out in the row, and each close button
+   * follows them in the document and is ORDERED after its own tab, over the
+   * room the tab leaves at its end.
+   *
+   * ONE OF THEM IS A TAB STOP: the close button of the tab holding the row's
+   * stop, so a reader Tabs from a tab to its close button, and on to the
+   * row's actions. A folded tab has none here: "More" closes it.
+   */
+  const closers = closing
+    ? items.map((item, index) =>
+        canClose(item) && !isFolded(item) ? (
+          <button
+            key={item.value}
+            type="button"
+            className="crewlet-tabs__close"
+            aria-label={closeLabel(titleOf(item))}
+            data-tabs-close={item.value}
+            tabIndex={index === selected ? 0 : -1}
+            disabled={item.disabled}
+            style={{ order: index * 2 + 1 }}
+            onClick={() => requestClose(item, 'row')}
+          >
+            <XGlyph size="xs" aria-hidden="true" />
+          </button>
+        ) : null,
+      )
+    : null;
+
+  /*
    * A NAV IN ROUTER MODE, a plain div otherwise. A tab list is not a
    * navigation landmark: a screen reader listing a page's landmarks was
    * offered every tab strip on it. A row of router links IS one.
    */
-  const out = folding ? items.filter(isFolded) : [];
   /*
    * "MORE" AND THE NOTE ARE ALWAYS IN THE DOCUMENT while the row folds, so
    * their widths are known before they are needed; each is folded itself (out
@@ -513,11 +764,21 @@ export function Tabs({
         items={out.map(
           (item): MenuItem => ({
             key: item.value,
-            label: item.menuLabel ?? (typeof item.label === 'string' ? item.label : item.value),
+            label: titleOf(item),
             hint: figureOf(item.count),
             disabled: item.disabled,
             ...(item.live ? { icon: <StatusDot tone="info" pulse />, description: item.live } : {}),
-            ...(!item.live && item.marker ? { description: item.marker.label } : {}),
+            ...(item.loading ? { icon: <Spinner />, description: loadingLabel } : {}),
+            ...(!item.live && !item.loading && item.marker ? { description: item.marker.label } : {}),
+            ...(canClose(item) && !item.disabled
+              ? {
+                  trailingAction: {
+                    label: closeLabel(titleOf(item)),
+                    icon: <XGlyph size="xs" />,
+                    onSelect: () => requestClose(item, 'menu'),
+                  },
+                }
+              : {}),
             onSelect: () => onValueChange?.(item.value),
           }),
         )}
@@ -575,7 +836,14 @@ export function Tabs({
     );
   }
 
-  const list = (
+  const list = closing ? (
+    <div ref={navRef} className={rootClass}>
+      <div className="crewlet-tabs__list" aria-label={ariaLabel} role="tablist">
+        {rows}
+      </div>
+      {closers}
+    </div>
+  ) : (
     <div ref={navRef} className={rootClass} aria-label={ariaLabel} role="tablist">
       {rows}
     </div>
