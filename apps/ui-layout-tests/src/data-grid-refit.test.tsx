@@ -9,7 +9,7 @@ import { page } from 'vitest/browser';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { Profiler, type ReactNode } from 'react';
-import { DataGrid, Switch, Tag, VisuallyHidden, type DataGridColumn } from '@crewlethq/ui';
+import { Button, DataGrid, Switch, Tag, VisuallyHidden, type DataGridColumn } from '@crewlethq/ui';
 
 let root: Root | null = null;
 let host: HTMLElement | null = null;
@@ -252,17 +252,99 @@ test('a column that gave way to a long value comes back at the same width once t
   expect(errors).toEqual([]);
 });
 
-test('a column that gave way to a long value far down the rows comes back once the value is short again', async () => {
-  const many = Array.from({ length: 60 }, (_, i) => ({ ...SEATS[i % 3]!, id: `s${i}` }));
-  await mount(1000, <Seats rows={many} />);
-  expect(heads()).toEqual(EVERY_HEAD);
+const TICK_COLUMNS: DataGridColumn<Seat & { seen: string }>[] = [
+  ...(SEAT_COLUMNS as DataGridColumn<Seat & { seen: string }>[]),
+  { key: 'seen', header: 'Seen', shrink: true, cell: (s) => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{s.seen}</span> },
+];
+
+test('a value that changes on every render at the same or a greater width tries nothing; a shorter one brings the column back', async () => {
   const status = 'Waiting for approval from an administrator of the organization';
-  render(again(many.map((s, i) => (i === 50 ? { ...s, status } : s))));
+  const rows = (seen: string, long = true) =>
+    SEATS.map((s) => ({ ...s, seen, ...(long && s.id === 'b' ? { status } : {}) }));
+  const ticking = (seen: string, long = true) => (
+    <DataGrid aria-label="Agents" rows={rows(seen, long)} columns={TICK_COLUMNS.map((c) => ({ ...c }))} rowKey={(s) => s.id} />
+  );
+  await mount(1040, ticking('10:00:00'));
+  expect(heads(), 'the long status keeps Apps out').not.toContain('Apps');
+  for (const seen of ['10:00:01', '10:00:02', '10:00:03', '10:00:04', '10:00:15', '10:00:155']) {
+    const before = commits;
+    render(ticking(seen));
+    await settle();
+    expect(commits - before, `ticking to ${seen}`).toBe(1);
+  }
+  render(ticking('10:00:155', false));
   await settle();
-  expect(heads(), 'the long status in row 51 pushes a give-way column out').not.toContain('Apps');
-  render(again(many));
+  expect(heads()).toContain('Apps');
+  expect(errors).toEqual([]);
+});
+
+test('a resize reads a bounded sample of a long grid, not every row', async () => {
+  const many = Array.from({ length: 300 }, (_, i) => ({ ...SEATS[i % 3]!, id: `s${i}` }));
+  await mount(1000, <Seats rows={many} />);
+  const read = Element.prototype.querySelectorAll;
+  let cells = 0;
+  Element.prototype.querySelectorAll = function (this: Element, selector: string) {
+    if (selector === ':scope > .crewlet-data-grid__cell') cells += 1;
+    return read.call(this, selector);
+  } as typeof read;
+  try {
+    host!.style.width = '999px';
+    await settle();
+  } finally {
+    Element.prototype.querySelectorAll = read;
+  }
+  expect(cells, 'rows read for one resize').toBeGreaterThan(0);
+  expect(cells, 'rows read for one resize').toBeLessThan(many.length);
+});
+
+test("with no column to take the room, the row's own controls keep its end", async () => {
+  const columns: DataGridColumn<Seat>[] = [
+    SEAT_COLUMNS[0]!,
+    SEAT_COLUMNS[4]!,
+    { key: 'open', header: '', action: true, width: 'max-content', cell: (s) => <Button size="small" variant="ghost">Open {s.name}</Button> },
+  ];
+  await mount(1000, <DataGrid aria-label="Agents" rows={SEATS} columns={columns} rowKey={(s) => s.id} />);
+  const frame = grid();
+  const inner = frame.getBoundingClientRect().left + frame.clientLeft + frame.clientWidth;
+  const ends = [...frame.querySelectorAll<HTMLElement>('.crewlet-data-grid__cell--action')].map((cell) => cell.getBoundingClientRect().right);
+  expect(ends).toHaveLength(SEATS.length);
+  for (const end of ends) expect(Math.abs(end - inner)).toBeLessThanOrEqual(1);
+  expect(shortfall()).toBeLessThanOrEqual(1);
+  // The status keeps its place beside the name; the room stands between it and the controls.
+  const status = frame.querySelectorAll<HTMLElement>('.crewlet-data-grid__head > [role="columnheader"]')[1]!;
+  const name = frame.querySelectorAll<HTMLElement>('.crewlet-data-grid__head > [role="columnheader"]')[0]!;
+  expect(Math.abs(status.getBoundingClientRect().left - name.getBoundingClientRect().right)).toBeLessThanOrEqual(1);
+});
+
+interface Pair {
+  id: string;
+  name: string;
+  note: string;
+}
+
+const PAIR_COLUMNS: DataGridColumn<Pair>[] = [
+  { key: 'name', header: 'Name', floor: '10rem', cell: (p) => p.name },
+  { key: 'note', header: 'Note', floor: '20rem', drop: 1, cell: (p) => p.note },
+];
+
+test('a column that comes back is measured afresh, not by the values it held before it went', async () => {
+  const name = 'Maximiliana Konstantinopoulou-Vanderberg of the long names';
+  const long = 'A note long enough to take a share of the grid beside the name';
+  const pairs = (note: string) => [{ id: 'p', name, note }];
+  await mount(1000, <DataGrid aria-label="Pairs" rows={pairs(long)} columns={PAIR_COLUMNS} rowKey={(p) => p.id} />);
+  expect(heads()).toEqual(['Name', 'Note']);
+  host!.style.width = '420px';
   await settle();
-  expect(heads()).toEqual(EVERY_HEAD);
+  expect(heads()).toEqual(['Name']);
+  // While it is out of sight its value becomes short; widened, it comes back at its content.
+  render(<DataGrid aria-label="Pairs" rows={pairs('Ok')} columns={PAIR_COLUMNS} rowKey={(p) => p.id} />);
+  await settle();
+  host!.style.width = '1000px';
+  await settle();
+  expect(heads()).toEqual(['Name', 'Note']);
+  const note = grid().querySelectorAll<HTMLElement>('.crewlet-data-grid__head > [role="columnheader"]')[1]!;
+  expect(note.getBoundingClientRect().width, 'the short note is drawn at what it holds').toBeLessThanOrEqual(20 * 16 + 1);
+  expect(note.getBoundingClientRect().width).toBeLessThan(grid().clientWidth / 2 - 50);
   expect(errors).toEqual([]);
 });
 

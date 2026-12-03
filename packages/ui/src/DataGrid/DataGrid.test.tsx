@@ -22,7 +22,7 @@ import {
   type DataGridColumn,
   type DataGridHandle,
 } from './index.js';
-import { GRID_REFIT_MARGIN_PX, GRID_REFIT_SETTLE_MS, shortColumns, squeezed, widerOf } from './DataGrid.js';
+import { GRID_REFIT_MARGIN_PX, needsLess, shortColumns, squeezed, widerOf } from './DataGrid.js';
 import { tableTrack } from '../utils/tableTrack.js';
 import { installSheets } from '../../../../apps/ui-tests/src/cascade.js';
 
@@ -131,6 +131,23 @@ describe('the columns', () => {
     expect(grid.style.gridTemplateColumns).toBe('minmax(10rem, 18rem) fit-content(20%) max-content minmax(0, 1fr)');
     rerender(<DataGrid rows={ROWS} columns={[...fixed, { key: 'note', header: 'Note', width: '2fr', cell: () => '' }]} rowKey={(r) => r.id} />);
     expect(grid.style.gridTemplateColumns).toBe('minmax(10rem, 18rem) fit-content(20%) max-content 2fr');
+  });
+
+  test("put the fill before the row's own controls, which skip it to keep the row's end", () => {
+    const columns: DataGridColumn<Row>[] = [
+      { key: 'name', header: 'Name', width: 'minmax(10rem, 18rem)', cell: (r) => r.name },
+      { key: 'go', header: '', action: true, width: 'max-content', cell: (r) => <button type="button">Open {r.name}</button> },
+    ];
+    const { container } = render(<DataGrid rows={ROWS} columns={columns} rowKey={(r) => r.id} />);
+    const grid = container.querySelector<HTMLElement>('.crewlet-data-grid')!;
+    expect(grid.style.gridTemplateColumns).toBe('minmax(10rem, 18rem) minmax(0, 1fr) max-content');
+    expect(grid.style.getPropertyValue('--crewlet-data-grid-after-fill')).toBe('3');
+    const after = [...container.querySelectorAll('.crewlet-data-grid__after-fill')];
+    expect(after).toHaveLength(1 + ROWS.length);
+    expect(after.every((el) => el.matches('.crewlet-data-grid__th, .crewlet-data-grid__cell--action'))).toBe(true);
+    expect(sheet().replace(/\s+/g, ' ')).toMatch(
+      /\.crewlet-data-grid:not\(\[data-stacked\]\) \.crewlet-data-grid__after-fill \{ grid-column-start: var\(--crewlet-data-grid-after-fill, auto\); \}/,
+    );
   });
 
   test('name each cell for the phone card where the column has a word, and leave an action cell unnamed', () => {
@@ -734,46 +751,60 @@ describe('the fit', () => {
     expect(fitGridColumns({ fit: { set: 'a', width: 600, dropped: [] }, width: 600, overflows: false, visible: [] })).toBeNull();
   });
 
-  test('holds a return that its own cost undid at once, until the grid is wider than where it was tried', () => {
+  test('holds a return undone by its own cost, in its own passes or at the next resize, however long it took to draw', () => {
     const dropped = { set: 'a', width: 600, dropped: ['c'] };
-    // Any growth tries every column again, at that width and time.
-    const tried = fitGridColumns({ fit: dropped, width: 601, overflows: false, visible: [], now: 1000 })!;
-    expect(tried).toEqual({ set: 'a', width: 601, dropped: [], tried: { width: 601, at: 1000 } });
-    // Its return brings in a scrollbar, and the column overruns 15px narrower at once: held.
+    // Any growth tries every column again, at that width and count of resizes.
+    const tried = fitGridColumns({ fit: dropped, width: 601, overflows: false, visible: [], resizes: 5 })!;
+    expect(tried).toEqual({ set: 'a', width: 601, dropped: [], tried: { width: 601, resizes: 5 } });
+    // Its return brings in a scrollbar, and at the next resize the column
+    // overruns 15px narrower: held, whatever the time between.
     const visible = [{ key: 'c', drop: 1 }];
-    const undone = fitGridColumns({ fit: tried, width: 586, overflows: true, visible, now: 1016 })!;
-    expect(undone).toEqual({ set: 'a', width: 586, dropped: ['c'], held: 601 });
+    const undone = fitGridColumns({ fit: tried, width: 586, overflows: true, visible, resizes: 6 })!;
+    expect(undone).toEqual({ set: 'a', width: 586, dropped: ['c'], tried: { width: 601, resizes: 5 }, held: 601 });
+    // So is a drop in the try's own passes, before any resize is reported.
+    expect(fitGridColumns({ fit: tried, width: 586, overflows: true, visible, resizes: 5 })?.held).toBe(601);
     // The scrollbar goes: back at the width it was tried at, it stands.
-    const back = fitGridColumns({ fit: undone, width: 601, overflows: false, visible: [], now: 1032 })!;
+    const back = fitGridColumns({ fit: undone, width: 601, overflows: false, visible: [], resizes: 7 })!;
     expect(back.dropped).toEqual(['c']);
-    expect(fitGridColumns({ fit: back, width: 601, overflows: false, visible: [], now: 1048 })).toBeNull();
-    // Wider than that, or new values, and it is tried again.
-    expect(fitGridColumns({ fit: back, width: 602, overflows: false, visible: [], now: 1064 })?.dropped).toEqual([]);
-    expect(fitGridColumns({ fit: back, width: 601, overflows: false, visible: [], retry: true, now: 1064 })?.dropped).toEqual([]);
-    // NOTHING IS HELD for a drop long after the return, or further under it
-    // than a scrollbar: those are a narrower frame, not the return's cost.
-    const later = fitGridColumns({ fit: tried, width: 586, overflows: true, visible, now: 1000 + GRID_REFIT_SETTLE_MS + 1 });
-    expect(later?.held).toBeUndefined();
-    const narrower = fitGridColumns({ fit: tried, width: 601 - GRID_REFIT_MARGIN_PX, overflows: true, visible, now: 1016 });
-    expect(narrower?.held).toBeUndefined();
+    expect(fitGridColumns({ fit: back, width: 601, overflows: false, visible: [], resizes: 7 })).toBeNull();
+    // Wider than that, or a drawn column that needs less, and it is tried again.
+    expect(fitGridColumns({ fit: back, width: 602, overflows: false, visible: [], resizes: 8 })?.dropped).toEqual([]);
+    expect(fitGridColumns({ fit: back, width: 601, overflows: false, visible: [], retry: true, resizes: 7 })?.dropped).toEqual([]);
+    // NOTHING IS HELD for a drop after a later resize (a drag that went on),
+    // or further under the try than a scrollbar: a narrower frame, not its cost.
+    expect(fitGridColumns({ fit: tried, width: 586, overflows: true, visible, resizes: 7 })?.held).toBeUndefined();
+    expect(fitGridColumns({ fit: tried, width: 601 - GRID_REFIT_MARGIN_PX, overflows: true, visible, resizes: 6 })?.held).toBeUndefined();
     // Narrowed and widened back to where it dropped a column, it tries it again.
-    const cut = fitGridColumns({ fit: { set: 'a', width: 620, dropped: [] }, width: 600, overflows: true, visible, now: 5000 })!;
-    const narrowest = fitGridColumns({ fit: cut, width: 580, overflows: false, visible: [], now: 5100 })!;
-    expect(fitGridColumns({ fit: narrowest, width: 620, overflows: false, visible: [], now: 5200 })?.dropped).toEqual([]);
+    const cut = fitGridColumns({ fit: { set: 'a', width: 620, dropped: [] }, width: 600, overflows: true, visible, resizes: 20 })!;
+    const narrowest = fitGridColumns({ fit: cut, width: 580, overflows: false, visible: [], resizes: 21 })!;
+    expect(fitGridColumns({ fit: narrowest, width: 620, overflows: false, visible: [], resizes: 22 })?.dropped).toEqual([]);
   });
 
-  test('tries every dropped column again at the same width once what it draws has changed', () => {
+  test('a hold belongs to the drop it undid: another column dropping ends it', () => {
+    const held = { set: 'a', width: 586, dropped: ['b'], tried: { width: 601, resizes: 5 }, held: 601 };
+    // Narrowed far: c drops too, and the hold is gone with it.
+    const narrow = fitGridColumns({ fit: held, width: 450, overflows: true, visible: [{ key: 'c', drop: 2 }], resizes: 9 })!;
+    expect(narrow.dropped).toEqual(['b', 'c']);
+    expect(narrow.held).toBeUndefined();
+    // Widened under the old hold: every column is tried again, so c comes back where it fits.
+    expect(fitGridColumns({ fit: narrow, width: 600, overflows: false, visible: [], resizes: 10 })?.dropped).toEqual([]);
+  });
+
+  test('tries every dropped column again at the same width once a drawn column needs less room', () => {
     const fit = { set: 'a', width: 600, dropped: ['c', 'b'] };
-    expect(fitGridColumns({ fit, width: 600, overflows: false, visible: [], retry: true, now: 7 })).toEqual({
+    expect(fitGridColumns({ fit, width: 600, overflows: false, visible: [], retry: true, resizes: 3 })).toEqual({
       set: 'a',
       width: 600,
       dropped: [],
-      tried: { width: 600, at: 7 },
+      tried: { width: 600, resizes: 3 },
     });
-    // Nothing dropped, nothing to try; a stacked grid waits for room.
+    // Nothing dropped, nothing to try; a stacked grid ignores it and waits for room.
     expect(fitGridColumns({ fit: { set: 'a', width: 600, dropped: [] }, width: 600, overflows: false, visible: [], retry: true })).toBeNull();
     const stacked = { set: 'a', width: 500, dropped: [] as string[], stacked: true };
     expect(fitGridColumns({ fit: stacked, width: 500, overflows: false, visible: [], retry: true })).toBeNull();
+    // Less is a pixel or more under what a column needed; the same or more is not.
+    expect(needsLess({ status: 180, name: 120 }, { status: 140, name: 120 })).toBe(true);
+    expect(needsLess({ status: 180, name: 120 }, { status: 179.5, name: 130, other: 10 })).toBe(false);
   });
 
   test("a column's widest value only grows while what it holds stays, so a wrapped measure cannot pull it back", () => {

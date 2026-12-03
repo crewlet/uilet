@@ -82,6 +82,15 @@
   grid-column: 1 / -1;
 }
 
+/*
+ * THE CONTROLS AFTER THE FILL. Where no column takes the room left, the grid
+ * draws an empty track before the row's own controls (`DataGrid`), and the
+ * first of them skips it, so the controls keep the row's end.
+ */
+.crewlet-data-grid:not([data-stacked]) .crewlet-data-grid__after-fill {
+  grid-column-start: var(--crewlet-data-grid-after-fill, auto);
+}
+
 .crewlet-data-grid__head,
 .crewlet-data-grid__body,
 .crewlet-data-grid__band,

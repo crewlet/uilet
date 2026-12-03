@@ -155,6 +155,8 @@ export interface GridHeadCellProps {
   actionsLabel?: string | undefined;
   /** `aria-colindex`, for a grid that counts its columns (a treegrid). */
   colIndex?: number | undefined;
+  /** A class of the grid's own on the head cell. */
+  className?: string | undefined;
 }
 
 /**
@@ -174,11 +176,13 @@ export function GridHeadCell({
   hidden = false,
   colIndex,
   actionsLabel,
+  className,
 }: GridHeadCellProps) {
   const align = alignOf(column);
   const sorted = sort?.key === column.key;
   const headClass = cx(
     'crewlet-data-grid__th',
+    className,
     align !== 'left' && `crewlet-data-grid__th--${align}`,
     column.icon && 'crewlet-data-grid__th--icon',
     column.shrink && 'crewlet-data-grid__th--shrink',
