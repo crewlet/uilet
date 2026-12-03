@@ -76,12 +76,16 @@ const ACTIVE: ReadonlySet<StepperPlanState> = new Set(['next', 'in-progress', 'c
 /** The finished states: `collapseDone` folds their body away, and `settled="quiet"` lets them recede. */
 const FINISHED: ReadonlySet<StepperPlanState> = new Set(['done', 'not-needed']);
 
-/** The states a plan can finish without, drawn with a dashed ring. */
-const SPARED: ReadonlySet<StepperPlanState> = new Set(['optional', 'skipped']);
+/**
+ * The progress of a step still to do, which its mark and its place already
+ * draw: `stateTags="except-progress"` says these without drawing a chip.
+ * Failed is not among them: a failed step reads as failed at a glance.
+ */
+const PROGRESS: ReadonlySet<StepperPlanState> = new Set(['next', 'waiting', 'in-progress', 'checking', 'set-aside']);
 
 /** Whether a step in `state` draws its chip under `stateTags`. */
 function drawsTag(state: StepperPlanState, stateTags: StepperStateTags): boolean {
-  return stateTags === 'all' || FINISHED.has(state) || SPARED.has(state);
+  return stateTags === 'all' || !PROGRESS.has(state);
 }
 
 const TAG_TONE: Record<StepperPlanState, Tone> = {

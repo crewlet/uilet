@@ -38,7 +38,7 @@ const meta: Meta<typeof Stepper> = {
     pulse: { control: 'boolean' },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     settled: { control: 'inline-radio', options: ['default', 'quiet'] },
-    stateTags: { control: 'inline-radio', options: ['all', 'done-and-optional'] },
+    stateTags: { control: 'inline-radio', options: ['all', 'except-progress'] },
   },
   /* On a card, which is where the design draws every step row. */
   render: (args) => (
@@ -381,28 +381,46 @@ export const PlanCompactOpen: Story = {
   ),
 };
 
+/** The same plan once the reader's check has failed. */
+const PLAY_FAILED: StepperStep[] = PLAY_NEXT.map((step) => (step.id === 'reader' ? { ...step, state: 'failed' } : step));
+
 /**
- * ONLY DONE AND OPTIONAL STEPS DRAW A CHIP (`stateTags="done-and-optional"`):
- * "Done", "Already so", "Optional" and "Skipped" stay beside their titles, and
- * the steps still to do draw none, their marks and the lifted row saying where
- * they stand. Each step's name still says its state: "Invite the company
- * reader, Next", "Turn agents on, Waiting".
+ * NO PROGRESS CHIPS (`stateTags="except-progress"`): "Next", "Waiting", "In
+ * progress", "Checking" and "Set aside" are not drawn, the marks and the lifted
+ * row saying where those steps stand. "Done", "Already so", "Failed",
+ * "Optional" and "Skipped" stay beside their titles, so a failed check reads
+ * as failed at a glance. Each step's name still says its state: "Invite the
+ * company reader, Next", "Turn agents on, Waiting".
  */
-export const PlanDoneAndOptionalTags: Story = {
+export const PlanExceptProgressTags: Story = {
   render: () => (
     <BothThemes>
-      <PlanCard title="Finish setting up Google Play">
-        <Stepper
-          variant="plan"
-          density="compact"
-          settled="quiet"
-          stateTags="done-and-optional"
-          label="Finish setting up Google Play"
-          steps={PLAY_NEXT}
-          current="reader"
-          collapseDone
-        />
-      </PlanCard>
+      <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
+        <PlanCard title="Finish setting up Google Play">
+          <Stepper
+            variant="plan"
+            density="compact"
+            settled="quiet"
+            stateTags="except-progress"
+            label="Finish setting up Google Play"
+            steps={PLAY_NEXT}
+            current="reader"
+            collapseDone
+          />
+        </PlanCard>
+        <PlanCard title="The reader's check failed">
+          <Stepper
+            variant="plan"
+            density="compact"
+            settled="quiet"
+            stateTags="except-progress"
+            label="The reader's check failed"
+            steps={PLAY_FAILED}
+            current="reader"
+            collapseDone
+          />
+        </PlanCard>
+      </div>
     </BothThemes>
   ),
 };

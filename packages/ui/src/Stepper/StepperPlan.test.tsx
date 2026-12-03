@@ -226,12 +226,14 @@ describe('a revision marks what it changed', () => {
   });
 });
 
-// THE CHIPS OF THE STEPS STILL TO DO CAN GO (`stateTags="done-and-optional"`):
-// a done or optional step keeps its chip, every other step draws none, and
-// every step's name and words are unchanged. Mutation: drop the hidden words
-// and the names lose their state; draw the chip and the option does nothing.
+// THE PROGRESS CHIPS CAN GO (`stateTags="except-progress"`): Next, Waiting,
+// In progress, Checking and Set aside draw none; a done, failed or optional
+// step keeps its chip; and every step's name and words are unchanged.
+// Mutation: drop the hidden words and the names lose their state; draw the
+// chip and the option does nothing; hide Failed and a failed step reads as
+// failed by its cross alone.
 describe('state tags', () => {
-  const KEPT: readonly StepperPlanState[] = ['done', 'optional', 'skipped', 'not-needed'];
+  const KEPT: readonly StepperPlanState[] = ['done', 'failed', 'optional', 'skipped', 'not-needed'];
   const chips = (container: HTMLElement) =>
     [...container.querySelectorAll('[id$="-state"] .crewlet-tag')].map((chip) => chip.textContent);
 
@@ -240,7 +242,7 @@ describe('state tags', () => {
     expect(chips(container)).toEqual(STEPPER_PLAN_STATES.map((state) => STEPPER_PLAN_LABELS[state]));
   });
 
-  test('done-and-optional draws a chip on a done or optional step only, and names every step as before', () => {
+  test('except-progress draws no progress chip, keeps every other, and names every step as before', () => {
     const steps = oneOfEach().map((step) => (step.id === 'set-aside' ? { ...step, until: 'Back Wed 2 Dec' } : step));
     // What each item's name is made of, node by node, and its words.
     const read = () =>
@@ -255,7 +257,7 @@ describe('state tags', () => {
     const all = render(<Stepper variant="plan" label="Plan" steps={steps} current="next" stateTags="all" />);
     const before = read();
     all.unmount();
-    const { container } = render(<Stepper variant="plan" label="Plan" steps={steps} current="next" stateTags="done-and-optional" />);
+    const { container } = render(<Stepper variant="plan" label="Plan" steps={steps} current="next" stateTags="except-progress" />);
     expect(chips(container)).toEqual(STEPPER_PLAN_STATES.filter((state) => KEPT.includes(state)).map((state) => STEPPER_PLAN_LABELS[state]));
     expect(read()).toEqual(before);
     for (const state of STEPPER_PLAN_STATES) {
@@ -273,7 +275,7 @@ describe('state tags', () => {
   });
 
   test('a revised step without its chip still says its state before its mark and when it comes back', () => {
-    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" stateTags="done-and-optional" />);
+    render(<Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" stateTags="except-progress" />);
     expect(screen.getByRole('listitem', { name: 'Wait for the next deploy run, Set aside, Back Wed 2 Dec, Edited' })).toBeTruthy();
     expect(screen.getByRole('listitem', { name: 'The deploy log shows the value, Waiting, New' })).toBeTruthy();
     expect(screen.getByRole('listitem', { name: 'Add the repository variable, Done' })).toBeTruthy();
@@ -282,12 +284,32 @@ describe('state tags', () => {
 
   test('a done step keeps its chip and its toggle its name', async () => {
     const steps = PLAY.map((step) => (step.id === 'enabled' ? { ...step, body: <p>Saved.</p> } : step));
-    render(<Stepper variant="plan" label="Plan" steps={steps} current="reader" collapseDone stateTags="done-and-optional" />);
+    render(<Stepper variant="plan" label="Plan" steps={steps} current="reader" collapseDone stateTags="except-progress" />);
     const done = screen.getByRole('listitem', { name: 'Turn Google Play on, Done' });
     expect(done.querySelector('[id$="-state"] .crewlet-tag')!.textContent).toBe('Done');
     await userEvent.click(within(done).getByRole('button', { name: 'Turn Google Play on, Done' }));
     expect(screen.getByText('Saved.')).not.toBeNull();
-    expect(screen.getByRole('listitem', { name: 'Invite the company reader, Failed' }).querySelector('.crewlet-tag')).toBeNull();
+  });
+
+  // A FAILED STEP READS AS FAILED AT A GLANCE: the danger chip beside its
+  // title, not the cross in its mark alone, whether it is the current step or
+  // one the plan has moved past. Mutation: count failed among the progress
+  // states and this fails.
+  test('a failed step keeps its Failed chip, current or not', () => {
+    const passed = PLAY.map((step) => (step.id === 'reader' ? { ...step, state: 'failed' as const } : step));
+    for (const current of ['reader', 'agents']) {
+      cleanup();
+      const steps = current === 'agents' ? passed.map((step) => (step.id === 'agents' ? { ...step, state: 'next' as const } : step)) : passed;
+      render(<Stepper variant="plan" label="Plan" steps={steps} current={current} stateTags="except-progress" />);
+      const failed = screen.getByRole('listitem', { name: 'Invite the company reader, Failed' });
+      const chip = failed.querySelector<HTMLElement>('[id$="-state"] .crewlet-tag');
+      expect(chip?.textContent, current).toBe(STEPPER_PLAN_LABELS.failed);
+      expect(chip!.className, current).toContain('crewlet-tag--danger');
+      expect(failed.querySelector('.crewlet-visually-hidden[id$="-state"]'), current).toBeNull();
+      // Beside it, the step still to do draws none.
+      const next = screen.getByRole('listitem', { name: current === 'agents' ? 'Turn agents on, Next' : 'Turn agents on, Waiting' });
+      expect(next.querySelector('[id$="-state"] .crewlet-tag'), current).toBeNull();
+    }
   });
 
   test('a change of state is announced as before', () => {
@@ -295,7 +317,7 @@ describe('state tags', () => {
     const { rerender } = render(
       <>
         <Announcer />
-        <Stepper variant="plan" label="Plan" steps={steps} current="reader" stateTags="done-and-optional" />
+        <Stepper variant="plan" label="Plan" steps={steps} current="reader" stateTags="except-progress" />
       </>,
     );
     act(() =>
@@ -307,7 +329,7 @@ describe('state tags', () => {
             label="Plan"
             steps={steps.map((step) => (step.id === 'reader' ? { ...step, state: 'checking' as const } : step))}
             current="reader"
-            stateTags="done-and-optional"
+            stateTags="except-progress"
           />
         </>,
       ),
@@ -317,7 +339,7 @@ describe('state tags', () => {
 
   test('axe finds nothing to report', async () => {
     const { container } = render(
-      <Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" collapseDone stateTags="done-and-optional" />,
+      <Stepper variant="plan" label="Plan" steps={REVISED} current="deploy" collapseDone stateTags="except-progress" />,
     );
     const result = await axe.run(container, { rules: { region: { enabled: false } } });
     expect(result.violations.map((violation) => violation.id)).toEqual([]);

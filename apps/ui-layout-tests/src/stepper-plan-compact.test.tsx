@@ -1,8 +1,9 @@
 /**
  * A COMPACT PLAN KEEPS ITS STEPS APART AND JOINED: a step's gap between every
  * two steps, closed or with a section open in one, and a hairline that runs
- * from each mark to the next past an open body. Under `stateTags` the steps
- * still to do draw no chip, and their state stays in their accessible name.
+ * from each mark to the next past an open body. Under `stateTags` the
+ * progress chips go, a failed step keeps its chip, and every state stays in
+ * its step's accessible name.
  */
 import { afterEach, expect, test } from 'vitest';
 import { cdp, page } from 'vitest/browser';
@@ -228,12 +229,13 @@ function oneOfEach(): StepperStep[] {
   }));
 }
 
-const DRAWN = new Set(['done', 'not-needed', 'optional', 'skipped']);
+const DRAWN = new Set(['done', 'failed', 'not-needed', 'optional', 'skipped']);
 
-// Mutation: hide the state node with `display: none` (it leaves the name) or
-// leave it in the flow (it pushes the revision chip a gap along).
-test('under stateTags="done-and-optional" only done and optional steps draw a chip, and the rest take no room', async () => {
-  await mount(<Stepper variant="plan" density="compact" stateTags="done-and-optional" label="Plan" steps={oneOfEach()} current="next" />);
+// Mutation: hide the state node with `display: none` (it leaves the name),
+// leave it in the flow (it pushes the revision chip a gap along), or hide
+// Failed (the failed step reads as failed by its cross alone).
+test('under stateTags="except-progress" no progress chip is drawn, Failed and the rest are, and a hidden one takes no room', async () => {
+  await mount(<Stepper variant="plan" density="compact" stateTags="except-progress" label="Plan" steps={oneOfEach()} current="next" />);
   const gap = tokenLength('--spacing-2');
   for (const state of STEPPER_PLAN_STATES) {
     const item = host!.querySelector<HTMLElement>(`.crewlet-stepper__step--${state}`)!;
@@ -298,10 +300,10 @@ async function listItemNames(): Promise<string[]> {
 
 // A CHIP NOT DRAWN IS STILL SAID: each step's name, as the browser computes
 // it, is the one it has with every chip drawn, its state's words included.
-// Mutation: drop the hidden words and the next, waiting and failed steps lose
+// Mutation: drop the hidden words and the next, waiting and checking steps lose
 // their state from their name.
-test('under stateTags="done-and-optional" every step is still named with its state', async () => {
-  const draw = (stateTags: 'all' | 'done-and-optional') => (
+test('under stateTags="except-progress" every step is still named with its state', async () => {
+  const draw = (stateTags: 'all' | 'except-progress') => (
     <Stepper variant="plan" density="compact" stateTags={stateTags} label="Plan" steps={oneOfEach()} current="next" />
   );
   await mount(draw('all'));
@@ -309,7 +311,7 @@ test('under stateTags="done-and-optional" every step is still named with its sta
   flushSync(() =>
     root!.render(
       <Card>
-        <Card.Body>{draw('done-and-optional')}</Card.Body>
+        <Card.Body>{draw('except-progress')}</Card.Body>
       </Card>,
     ),
   );
