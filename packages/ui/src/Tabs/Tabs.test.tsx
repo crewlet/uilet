@@ -1057,7 +1057,7 @@ test("the chat density sets an underline row's labels at 13px in the bold weight
 
 /* ─── Closable tabs ──────────────────────────────────────────────────────── */
 
-const PAGES: { value: string; label: string; closable?: boolean; loading?: boolean; disabled?: boolean }[] = [
+const PAGES: { value: string; label: string; closable?: boolean; loading?: boolean; disabled?: boolean; live?: string }[] = [
   { value: 'docs', label: 'Docs' },
   { value: 'mail', label: 'Mail' },
   { value: 'maps', label: 'Maps' },
@@ -1288,6 +1288,30 @@ test('a loading tab draws the kit spinner in place of its icon and says it is lo
   expect(tab('Mail').querySelector('.crewlet-spinner')).toBeNull();
   // The close button is named by the title, not by what is happening behind it.
   expect(closer('Docs')).toBeTruthy();
+});
+
+test('a cut title shows its words alone on hover, without what only a screen reader hears', () => {
+  const title = 'Quarterly planning notes for the platform team';
+  render(
+    <Strip
+      pages={[
+        { value: 'long', label: title, loading: true },
+        { value: 'run', label: `${title}, run`, live: 'running now' },
+      ]}
+      start="long"
+    />,
+  );
+  for (const [name, words] of [
+    [`${title}, loading`, title],
+    [`${title}, run, running now`, `${title}, run`],
+  ] as const) {
+    const label = tab(name).querySelector<HTMLElement>('.crewlet-tabs__label')!;
+    // jsdom lays nothing out: the label is drawn cut.
+    Object.defineProperty(label, 'scrollWidth', { configurable: true, value: 400 });
+    Object.defineProperty(label, 'clientWidth', { configurable: true, value: 160 });
+    fireEvent.mouseEnter(label);
+    expect(label.getAttribute('title')).toBe(words);
+  }
 });
 
 test('a closable row cuts a long title with an ellipsis, and keeps the whole of it in the name', () => {
