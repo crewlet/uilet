@@ -14,6 +14,7 @@ import { Spinner } from '../Spinner/index.js';
 import { StatusDot } from '../StatusDot/index.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 import { HIT_AREA_CLASS } from '../HitArea/hitArea.js';
+import { focusables } from '../Layer/stack.js';
 import { cx } from '../utils/cx.js';
 import { titleWhenCut } from '../utils/titleIfCut.js';
 import { useFold } from './fold.js';
@@ -207,7 +208,8 @@ export interface TabsProps {
   /**
    * Makes a tab list closable: a close button per tab, Delete or Backspace, a middle click, and "More".
    * The caller removes the tab and, if it was selected, selects `next` (the following tab, else the one
-   * before); focus moves to `next` once the tab is gone. After the last tab, the caller moves focus.
+   * before); focus moves to `next` once the tab is gone. After the last tab, focus moves to the first of
+   * the row's `actions` (a "New tab" button); with none, the caller moves it.
    */
   onClose?: ((value: string, next: string | undefined) => void) | undefined;
   /** The close button's name for a tab, from its title. Defaults to "Close" and the title. */
@@ -480,6 +482,7 @@ export function Tabs({
    */
   const pending = useRef<PendingFocus | null>(null);
   const moreRef = useRef<HTMLSpanElement | null>(null);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
   const stop = useRef(selected);
   stop.current = selected;
   const foldKey = fold.folded.join('\n');
@@ -505,15 +508,23 @@ export function Tabs({
       });
       return () => cancelAnimationFrame(frame);
     }
-    const target = want.fromMenu ? stop.current : want.next === undefined ? -1 : values.indexOf(want.next);
+    // The row's stop after a close from "More", or when the tab that would take over has gone as well.
+    const after = want.next === undefined ? -1 : values.indexOf(want.next);
+    const target = want.fromMenu || (want.next !== undefined && after < 0) ? stop.current : after;
     const land = (at: number) => {
       const button = at < 0 ? null : buttons.current[at];
       if (!button || button.disabled || button.hasAttribute('inert')) return false;
       button.focus();
       return true;
     };
-    if (target < 0 || !free()) {
+    if (!free()) {
       pending.current = null;
+      return;
+    }
+    if (target < 0) {
+      // No tab is left to take focus: the first of the row's actions takes it (a "New tab" button), if any.
+      pending.current = null;
+      if (actionsRef.current) focusables(actionsRef.current)[0]?.focus();
       return;
     }
     if (land(target)) {
@@ -768,7 +779,7 @@ export function Tabs({
     <div className={barred ? cx('crewlet-tabs-bar', `crewlet-tabs-bar--${variant}`, className) : 'crewlet-tabs-host'}>
       {row}
       {barred ? (
-        <div className="crewlet-tabs__actions" data-tabs-actions="">
+        <div ref={actionsRef} className="crewlet-tabs__actions" data-tabs-actions="">
           {actions}
         </div>
       ) : null}

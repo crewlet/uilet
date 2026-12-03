@@ -1057,7 +1057,7 @@ test("the chat density sets an underline row's labels at 13px in the bold weight
 
 /* ─── Closable tabs ──────────────────────────────────────────────────────── */
 
-const PAGES: { value: string; label: string; closable?: boolean; loading?: boolean }[] = [
+const PAGES: { value: string; label: string; closable?: boolean; loading?: boolean; disabled?: boolean }[] = [
   { value: 'docs', label: 'Docs' },
   { value: 'mail', label: 'Mail' },
   { value: 'maps', label: 'Maps' },
@@ -1080,6 +1080,7 @@ function Strip({
   overflow,
   api,
   defer = false,
+  bare = false,
 }: {
   pages?: typeof PAGES;
   start?: string;
@@ -1088,6 +1089,8 @@ function Strip({
   api?: Ref<StripApi>;
   /** Removes nothing when asked, as a caller that asks first or saves first does; the test removes the tab later. */
   defer?: boolean;
+  /** No actions beside the row. */
+  bare?: boolean;
 }) {
   const [tabs, setTabs] = useState(pages);
   const [value, setValue] = useState(start);
@@ -1105,7 +1108,7 @@ function Strip({
         setTabs((was) => was.filter((tab) => tab.value !== closed));
         if (closed === value && next !== undefined) setValue(next);
       }}
-      actions={<button type="button">New tab</button>}
+      actions={bare ? undefined : <button type="button">New tab</button>}
     />
   );
 }
@@ -1432,7 +1435,7 @@ test('a close carried out later leaves focus on "More" when the reader moved the
     const more = screen.getByRole('button', { name: 'More of Pages' });
     act(() => more.focus());
     removeTab(api, 'mail');
-    expect(screen.queryByRole('tab', { name: 'Mail', hidden: true })).toBeNull();
+    expect(screen.getAllByRole('tab', { hidden: true }).map((el) => el.textContent)).not.toContain('Mail');
     expect(document.activeElement).toBe(more);
   } finally {
     restore();
@@ -1457,4 +1460,64 @@ test('a close carried out later still moves focus on when the closed tab held it
   fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
   removeTab(api, 'mail');
   expect(document.activeElement).toBe(tab('Maps'));
+});
+
+/* Where focus goes when nothing obvious takes it. */
+
+test('closing the last tab puts focus on the first of the row\'s actions', () => {
+  render(<Strip pages={[PAGES[0]!]} />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'Delete' });
+  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'New tab' }));
+});
+
+test('closing the last tab of a row with no actions leaves focus to the caller', () => {
+  render(<Strip pages={[PAGES[0]!]} bare />);
+  tab('Docs').focus();
+  fireEvent.keyDown(tab('Docs'), { key: 'Delete' });
+  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  expect(document.activeElement).toBe(document.body);
+});
+
+test('when the tab that would take over closes along with the closed one, focus goes to the row\'s stop', () => {
+  const api = createRef<StripApi>();
+  render(<Strip api={api} defer />);
+  tab('Mail').focus();
+  fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+  act(() => api.current!.setTabs((was) => was.filter((page) => page.value === 'docs')));
+  expect(document.activeElement).toBe(tab('Docs'));
+});
+
+test('the tab that takes over skips a disabled one, after the closed tab and before it', () => {
+  const pages = [
+    { value: 'docs', label: 'Docs' },
+    { value: 'mail', label: 'Mail', disabled: true },
+    { value: 'maps', label: 'Maps' },
+    { value: 'code', label: 'Code', disabled: true },
+  ];
+  const spy = vi.fn();
+  render(<Strip spy={spy} pages={pages} />);
+  fireEvent.click(closer('Docs'));
+  expect(spy).toHaveBeenLastCalledWith('docs', 'maps');
+  cleanup();
+  render(<Strip spy={spy} pages={pages} start="maps" />);
+  fireEvent.click(closer('Maps'));
+  expect(spy).toHaveBeenLastCalledWith('maps', 'docs');
+});
+
+test('a tab to take over that stays folded hands focus to the row\'s stop', async () => {
+  // "Maps" is wider than the row, so it stays in "More" once "Mail" closes.
+  const restore = installFoldGeometry({ Maps: 300 });
+  try {
+    const pages = [...PAGES, { value: 'code', label: 'Code' }];
+    render(<Strip pages={pages} overflow="menu" />);
+    tab('Mail').focus();
+    fireEvent.keyDown(tab('Mail'), { key: 'Delete' });
+    const maps = screen.getAllByRole('tab', { hidden: true }).find((el) => el.textContent === 'Maps')!;
+    expect(maps.classList.contains('is-folded')).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(tab('Docs')));
+  } finally {
+    restore();
+  }
 });
