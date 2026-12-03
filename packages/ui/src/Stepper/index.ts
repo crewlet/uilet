@@ -8,6 +8,7 @@ export type {
   StepperProps,
   StepperRemovedStep,
   StepperSettled,
+  StepperStateTags,
   StepperStatus,
   StepperStep,
   StepperTone,

@@ -38,6 +38,7 @@ const meta: Meta<typeof Stepper> = {
     pulse: { control: 'boolean' },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     settled: { control: 'inline-radio', options: ['default', 'quiet'] },
+    stateTags: { control: 'inline-radio', options: ['all', 'except-progress'] },
   },
   /* On a card, which is where the design draws every step row. */
   render: (args) => (
@@ -322,6 +323,104 @@ export const PlanQuiet: Story = {
           collapseDone
         />
       </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/** Google Play's setup with the company reader to invite now, its own section open under it. */
+const PLAY_NEXT: StepperStep[] = [
+  ...PLAY.slice(0, 2),
+  {
+    id: 'reader',
+    label: 'Invite the company reader',
+    description: 'Outside · Play Console',
+    state: 'next',
+    body: (
+      <Card>
+        <Card.Body>
+          <div style={{ display: 'grid', gap: 'var(--spacing-2)' }}>
+            <Text variant="body" as="p">
+              Invite the reader in Play Console with View app information for all apps.
+            </Text>
+            <Actions>
+              <Button size="small" variant="primary">
+                Check again
+              </Button>
+            </Actions>
+          </div>
+        </Card.Body>
+      </Card>
+    ),
+  },
+  { id: 'agents', label: 'Turn agents on', description: 'Crewlet · Google Play › Agents', state: 'waiting' },
+  { id: 'signin', label: 'Sign in as a Play Console admin', description: 'Outside · Google sign-in', state: 'optional' },
+  { id: 'accounts', label: "Invite each agent's account", description: 'Outside · Play Console', state: 'waiting' },
+];
+
+/**
+ * A COMPACT PLAN WITH A SECTION OPEN: a compact plan sets its steps a step's
+ * gap (`--spacing-2`) apart, so the lifted step's section stands clear of the
+ * steps beside it, and the hairline runs from every mark to the next, across
+ * the gap, past the open section and between two closed rows alike.
+ */
+export const PlanCompactOpen: Story = {
+  render: () => (
+    <BothThemes>
+      <PlanCard title="Finish setting up Google Play">
+        <Stepper
+          variant="plan"
+          density="compact"
+          settled="quiet"
+          label="Finish setting up Google Play"
+          steps={PLAY_NEXT}
+          current="reader"
+          collapseDone
+        />
+      </PlanCard>
+    </BothThemes>
+  ),
+};
+
+/** The same plan once the reader's check has failed. */
+const PLAY_FAILED: StepperStep[] = PLAY_NEXT.map((step) => (step.id === 'reader' ? { ...step, state: 'failed' } : step));
+
+/**
+ * NO PROGRESS CHIPS (`stateTags="except-progress"`): "Next", "Waiting", "In
+ * progress", "Checking" and "Set aside" are not drawn, the marks and the lifted
+ * row saying where those steps stand. "Done", "Already so", "Failed",
+ * "Optional" and "Skipped" stay beside their titles, so a failed check reads
+ * as failed at a glance. Each step's name still says its state: "Invite the
+ * company reader, Next", "Turn agents on, Waiting".
+ */
+export const PlanExceptProgressTags: Story = {
+  render: () => (
+    <BothThemes>
+      <div style={{ display: 'grid', gap: 'var(--spacing-4)' }}>
+        <PlanCard title="Finish setting up Google Play">
+          <Stepper
+            variant="plan"
+            density="compact"
+            settled="quiet"
+            stateTags="except-progress"
+            label="Finish setting up Google Play"
+            steps={PLAY_NEXT}
+            current="reader"
+            collapseDone
+          />
+        </PlanCard>
+        <PlanCard title="The reader's check failed">
+          <Stepper
+            variant="plan"
+            density="compact"
+            settled="quiet"
+            stateTags="except-progress"
+            label="The reader's check failed"
+            steps={PLAY_FAILED}
+            current="reader"
+            collapseDone
+          />
+        </PlanCard>
+      </div>
     </BothThemes>
   ),
 };

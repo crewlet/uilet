@@ -51,6 +51,14 @@ export type StepperDensity = 'default' | 'compact';
 /** How a column draws its finished steps: `default`, or `quiet`, receding behind the step under way. */
 export type StepperSettled = 'default' | 'quiet';
 
+/**
+ * Which steps of a plan draw their state as a chip beside the title: `all`, or
+ * `except-progress`, every step but one whose chip would only say how a step
+ * still to do is getting on (Next, Waiting, In progress, Checking, Set aside).
+ * Every step says its state to a screen reader either way.
+ */
+export type StepperStateTags = 'all' | 'except-progress';
+
 /** One step of the sequence. */
 export interface StepperStep {
   /** What tells two steps apart, unique within the stepper: `execute`, `review`. */
@@ -163,10 +171,25 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
   /** In a plan, a done or not-needed step's body folds away behind its title, which opens it again. */
   collapseDone?: boolean | undefined;
   /**
+   * In a plan, which steps draw their state as a chip beside the title. `all`
+   * by default. With `except-progress`, a step whose chip would only say how
+   * a step still to do is getting on draws none, so "Next" and "Waiting" are
+   * not repeated beside every title, and neither are "In progress",
+   * "Checking" or "Set aside", which their marks draw (the dot, the pulsing
+   * dot, the spinner, the clock and its until line). Done, Already so,
+   * Failed, Optional and Skipped keep their chip, so a failed step reads as
+   * failed at a glance. Every step's name still says its state: the words
+   * stay in the step's name, read through `aria-labelledby`, and are not drawn.
+   */
+  stateTags?: StepperStateTags | undefined;
+  /**
    * How tightly the column's rows sit (`vertical` and `plan`): `compact`
    * halves each row's block padding and the gap beside its mark, and a plan
-   * draws every title but the current one at the regular weight. The marks
-   * keep their size and the targets their floor. `default` by default.
+   * draws every title but the current one at the regular weight and sets its
+   * steps a step's gap (`--spacing-2`) apart, so an open step's body stands
+   * clear of the steps beside it and the hairline between two closed marks
+   * keeps its length. The marks keep their size and the targets their floor.
+   * `default` by default.
    */
   density?: StepperDensity | undefined;
   /**
@@ -208,7 +231,9 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, 'ch
  * A PLAN (`variant="plan"`) is the column as a task list: each step carries
  * its own state, shown once as a tag and as its mark, a where line and a body.
  *
- * FINISHED STEPS CAN RECEDE in a column (`settled="quiet"`).
+ * FINISHED STEPS CAN RECEDE in a column (`settled="quiet"`), and a plan can
+ * say the progress of its steps still to do without drawing it as a chip
+ * (`stateTags="except-progress"`).
  *
  * THE TONE IS DRAWN, NEVER SPOKEN: a reader hears which step is current, not
  * that it is in the warning hue. A current step whose state is anything but
@@ -234,6 +259,7 @@ export function Stepper({
   removed = NONE,
   removedLabel = 'Removed',
   collapseDone = false,
+  stateTags = 'all',
   density = 'default',
   settled = 'default',
   className,
@@ -270,6 +296,7 @@ export function Stepper({
         removed={removed}
         removedLabel={removedLabel}
         collapseDone={collapseDone}
+        stateTags={stateTags}
         attributes={{ ...rest, className: cx(column, className) }}
       />
     );

@@ -7,7 +7,7 @@ import { Tag } from '../Tag/index.js';
 import { cx } from '../utils/cx.js';
 import type { Tone } from '../utils/tone.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
-import type { StepperRemovedStep, StepperStep } from './Stepper.js';
+import type { StepperRemovedStep, StepperStateTags, StepperStep } from './Stepper.js';
 
 /**
  * Where one step of a plan stands (`variant="plan"`), each step on its own:
@@ -75,6 +75,18 @@ const ACTIVE: ReadonlySet<StepperPlanState> = new Set(['next', 'in-progress', 'c
 
 /** The finished states: `collapseDone` folds their body away, and `settled="quiet"` lets them recede. */
 const FINISHED: ReadonlySet<StepperPlanState> = new Set(['done', 'not-needed']);
+
+/**
+ * The progress of a step still to do, which its mark and its place already
+ * draw: `stateTags="except-progress"` says these without drawing a chip.
+ * Failed is not among them: a failed step reads as failed at a glance.
+ */
+const PROGRESS: ReadonlySet<StepperPlanState> = new Set(['next', 'waiting', 'in-progress', 'checking', 'set-aside']);
+
+/** Whether a step in `state` draws its chip under `stateTags`. */
+function drawsTag(state: StepperPlanState, stateTags: StepperStateTags): boolean {
+  return stateTags === 'all' || !PROGRESS.has(state);
+}
 
 const TAG_TONE: Record<StepperPlanState, Tone> = {
   done: 'success',
@@ -149,6 +161,7 @@ export interface StepperPlanProps {
   removed: readonly StepperRemovedStep[];
   removedLabel: string;
   collapseDone: boolean;
+  stateTags: StepperStateTags;
   attributes: HTMLAttributes<HTMLOListElement>;
 }
 
@@ -162,6 +175,7 @@ export function StepperPlan({
   removed,
   removedLabel,
   collapseDone,
+  stateTags,
   attributes,
 }: StepperPlanProps) {
   const words = useMemo(() => (stateLabels ? { ...STEPPER_PLAN_LABELS, ...stateLabels } : STEPPER_PLAN_LABELS), [stateLabels]);
@@ -233,12 +247,21 @@ export function StepperPlan({
               </span>
               <VisuallyHidden>,</VisuallyHidden>
             </span>
-            <span id={`${id}-state`} className="crewlet-stepper__state">
-              <Tag size="xs" variant={TAG_TONE[state]}>
-                {words[state]}
-              </Tag>
-              {until || mark ? <VisuallyHidden>,</VisuallyHidden> : null}
-            </span>
+            {drawsTag(state, stateTags) ? (
+              <span id={`${id}-state`} className="crewlet-stepper__state">
+                <Tag size="xs" variant={TAG_TONE[state]}>
+                  {words[state]}
+                </Tag>
+                {until || mark ? <VisuallyHidden>,</VisuallyHidden> : null}
+              </span>
+            ) : (
+              /*
+               * SAID AND NOT DRAWN: the same node the name reads, its words
+               * clipped out of sight and out of the title's flow, so the
+               * revision chip and the chevron keep their places.
+               */
+              <VisuallyHidden id={`${id}-state`}>{until || mark ? `${words[state]},` : words[state]}</VisuallyHidden>
+            )}
             {mark ? (
               <span id={`${id}-mark`} className="crewlet-stepper__revision">
                 <Tag size="xs" appearance="outline" variant={MARK_TONE[mark]}>

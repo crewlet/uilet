@@ -34,6 +34,12 @@
   /* A column row's block padding, which the hairline between two marks
      measures from. `compact` halves it (see THE COMPACT COLUMN). */
   --crewlet-stepper-row-block: var(--spacing-2);
+  /* The space between two steps of a column, outside their rows: none, and a
+     step's gap in a compact plan (see THE COMPACT COLUMN). The hairline
+     between two marks crosses it. */
+  --crewlet-stepper-step-gap: var(--spacing-0);
+  /* How far the hairline between two marks stands clear of each. */
+  --crewlet-stepper-connector-clearance: var(--spacing-1);
 
   display: flex;
   flex-wrap: wrap;
@@ -279,14 +285,22 @@
  * under it. A hairline in the strong hairline's colour joins one mark to the
  * next, 4px clear of each, drawn by the step it leaves so nothing trails the
  * last. The mark is the pills' 20px, following the density as they do, and
- * the label's line is the mark's height so the two stand level. The row's words follow the same three inks as the pills: the current
- * step primary and medium, a finished one secondary, the rest tertiary.
+ * the label's line is the mark's height so the two stand level. The row's
+ * words follow the same three inks as the pills: the current step primary
+ * and medium, a finished one secondary, the rest tertiary.
+ *
+ * THE HAIRLINE RUNS FROM MARK TO MARK, whatever stands between them: the
+ * step's description and its open body, the rest of its row, the gap between
+ * two steps and the next row's padding above its mark. It is measured from
+ * the same properties that place the marks, so it ends the clearance short
+ * of the next mark whatever the padding and the gap. A compact column that is
+ * not a plan has no gap, so two closed rows there still leave it no length.
  */
 .crewlet-stepper--vertical {
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
-  gap: 0;
+  gap: var(--crewlet-stepper-step-gap);
   /* A column does not wrap, so it has no leading rule to cut. */
   overflow-x: visible;
 }
@@ -303,8 +317,8 @@
 .crewlet-stepper--vertical .crewlet-stepper__step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: calc(var(--crewlet-stepper-row-block) + var(--crewlet-stepper-pill-height) + 4px);
-  bottom: calc(4px - var(--crewlet-stepper-row-block));
+  top: calc(var(--crewlet-stepper-row-block) + var(--crewlet-stepper-pill-height) + var(--crewlet-stepper-connector-clearance));
+  bottom: calc(var(--crewlet-stepper-connector-clearance) - var(--crewlet-stepper-row-block) - var(--crewlet-stepper-step-gap));
   left: calc(var(--spacing-2) + var(--crewlet-stepper-pill-height) / 2);
   width: 1px;
   background: var(--color-border-strong);
@@ -503,13 +517,24 @@
 
 /*
  * THE COMPACT COLUMN, for a plan in a narrow surface such as a chat: half the
- * row's block padding and a smaller gap beside the mark, so a five step plan
- * stands about 40px shorter. The mark keeps the density's height and the
- * hairline still joins the marks 4px clear of each. In a plan only the
- * current title keeps the medium weight, so the step to do now leads the eye.
+ * row's block padding and a smaller gap beside the mark and between the lines
+ * of a step's words. The mark keeps the density's height and the hairline
+ * still joins the marks 4px clear of each. In a plan only the current title
+ * keeps the medium weight, so the step to do now leads the eye.
+ *
+ * A COMPACT PLAN SETS ITS STEPS A STEP'S GAP APART. With half the padding and
+ * nothing between them, a lifted step's section stood 4px from the words of
+ * the steps beside it, and two closed rows left the hairline between their
+ * marks no length at all. The gap is outside the rows, so the lifted row
+ * keeps its tight frame and the space falls where the eye reads one step from
+ * the next, open or closed.
  */
 .crewlet-stepper--compact {
   --crewlet-stepper-row-block: var(--spacing-1);
+}
+
+.crewlet-stepper--plan.crewlet-stepper--compact {
+  --crewlet-stepper-step-gap: var(--spacing-2);
 }
 
 .crewlet-stepper--compact .crewlet-stepper__row {
