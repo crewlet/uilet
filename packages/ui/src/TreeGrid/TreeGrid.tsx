@@ -621,6 +621,7 @@ export function TreeGrid({
       overflows: overrun || squeeze !== null,
       stack: phoneRows !== undefined && (overrun || squeeze === 'values'),
       visible: drawn,
+      now: performance.now(),
     });
     if (next !== null) setFit(next);
   }, [phone, fit, shownKeys, drawn, rows, width, phoneRows]);
