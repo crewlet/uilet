@@ -57,12 +57,8 @@ export interface MenuItem {
    */
   checked?: boolean | undefined;
   /**
-   * A second action on the item's row, drawn as a glyph at its end: closing
-   * the tab a row opens, taking a recent search off the list.
-   *
-   * IT IS AN ITEM OF ITS OWN, named by `label`, and the arrows reach it right
-   * after the item it belongs to. A button inside the item would be part of
-   * the item's name and reached by nothing; a menu owns items alone.
+   * A second action on the item's row, a glyph at its end (closing the tab a row opens). It is an item
+   * of its own, named by `label` and walked right after this one, since a menu owns items alone.
    */
   trailingAction?: MenuTrailingAction | undefined;
 }
@@ -451,8 +447,7 @@ export function Menu({
     entry.description !== false &&
     entry.description !== '';
 
-  // Every item's place among the items the keys walk, for its id and its
-  // highlight. A row's trailing action is walked right after its item.
+  // Each item's place in the keys' walk, for its id and highlight; a trailing action follows its item.
   const order = new Map<string, number>();
   const trailingOrder = new Map<string, number>();
   for (const entry of items) {

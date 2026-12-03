@@ -587,27 +587,13 @@
 
 /* ─── Closable tabs (onClose) ─────────────────────────────────── */
 /*
- * THE ROW IS THE BOX, THE TAB LIST IS NOT. A tab list owns tabs alone, so the
- * close buttons are its siblings in the row (Tabs.tsx, `closers`), and the
- * list draws no box: its tabs are the row's own flex items, and each close
- * button is ordered right after its tab. The row keeps every contract it has
- * without them: it scrolls, folds into "More" and carries the slider.
- *
- * A CLOSE BUTTON TAKES NO ROOM OF ITS OWN. The tab keeps room at its end the
- * button's width, and the button is pulled back over it by that width and the
- * row's gap, so the button and the two gaps either side of it add up to one
- * gap. The row is as wide as its tabs alone, which is what the fold measures,
- * and a closable tab is as tall as any other: the button is the 24px target
- * floor, which every tab chrome already clears.
- *
- * A LONG TITLE IS CUT, not the row: a closable row is one of pages a reader
- * opened, whose titles are as long as their authors made them. The whole
- * title stays in the tab's name, and on hover once it is cut.
+ * The tab list draws no box, so its tabs and their close buttons (its siblings) share the row. A close
+ * button is pulled back over the room its tab keeps, netting no width, so the fold's sums still hold.
  */
 .crewlet-tabs--closable {
   --crewlet-tabs-close-size: var(--size-target-min);
   --crewlet-tabs-title-max: calc(var(--spacing-8) * 5);
-  /* The narrowest a tab left alone beside "More" gives way to: its glyph, a word and its close button. */
+  /* The floor a tab alone beside "More" shrinks to: its glyph, a word and its close button. */
   --crewlet-tabs-tab-min: calc(var(--crewlet-tabs-close-size) * 3);
 }
 
@@ -627,11 +613,7 @@
   text-overflow: ellipsis;
 }
 
-/*
- * The one tab drawn beside "More" (`--alone`, see Tabs.tsx) gives way to the
- * row rather than running past it: it shrinks to the room, its title cut
- * further, down to a floor that still holds its close button.
- */
+/* The one tab drawn beside "More" (`--alone`) shrinks to the room rather than running past it. */
 .crewlet-tabs.crewlet-tabs--alone > .crewlet-tabs__list > .crewlet-tabs__tab:not(.is-folded) {
   flex-shrink: 1;
   min-width: var(--crewlet-tabs-tab-min);

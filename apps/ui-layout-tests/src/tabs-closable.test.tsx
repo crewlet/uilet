@@ -5,6 +5,8 @@
  * top, and at the 24px target, with the row no taller than one without them.
  */
 import { afterEach, expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { IconButton, Tabs, type TabsVariant } from '@crewlethq/ui';
@@ -164,3 +166,79 @@ test.each(['pill', 'underline', 'chip'] as const)(
     expect(long.textContent).toBe(PAGES[2]!.label);
   },
 );
+
+/** A caller that owns its tabs, as `onClose` asks. */
+function Strip({ start }: { start: string }) {
+  const [pages, setPages] = useState(PAGES);
+  const [value, setValue] = useState(start);
+  return (
+    <Tabs
+      variant="pill"
+      overflow="menu"
+      ariaLabel="Open pages"
+      items={pages}
+      value={value}
+      onValueChange={setValue}
+      onClose={(closed, next) => {
+        setPages((was) => was.filter((page) => page.value !== closed));
+        if (closed === value && next !== undefined) setValue(next);
+      }}
+      actions={<IconButton label="New tab" icon={<PlusGlyph />} size="sm" />}
+    />
+  );
+}
+
+async function mountStrip(width: number, start: string) {
+  host = document.createElement('div');
+  host.style.width = `${width}px`;
+  document.body.append(host);
+  root = createRoot(host);
+  flushSync(() => root!.render(<Strip start={start} />));
+  await document.fonts.ready;
+  for (let i = 0; i < 4; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
+const named = (name: string) => document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
+const tabNamed = (title: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) => tab.textContent === title) ?? null;
+
+test('a real keyboard: Tab reaches the tab, then its close button, and Enter there focuses the next tab', async () => {
+  await mountStrip(720, 'map');
+  await userEvent.tab();
+  expect(document.activeElement).toBe(tabNamed('Map'));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(named('Close Map'));
+  await userEvent.tab({ shift: true });
+  expect(document.activeElement).toBe(tabNamed('Map'));
+  await userEvent.keyboard('{ArrowRight}');
+  expect(document.activeElement).toBe(tabNamed('Status'));
+  await userEvent.tab();
+  expect(document.activeElement).toBe(named('Close Status'));
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => document.activeElement).toBe(tabNamed(PAGES[2]!.label));
+  expect(tabNamed('Status')).toBeNull();
+  await userEvent.keyboard('{Delete}');
+  await expect.poll(() => document.activeElement).toBe(tabNamed('Getting started guide, loading'));
+});
+
+test('a real click on a close button closes its tab and puts focus on the next one', async () => {
+  await mountStrip(720, 'map');
+  await userEvent.click(named('Close Map')!);
+  await expect.poll(() => document.activeElement).toBe(tabNamed('Status'));
+  expect(tabNamed('Status')!.getAttribute('aria-selected')).toBe('true');
+});
+
+test('closing folded tabs from "More" keeps focus on it while it lasts, then on the selected tab', async () => {
+  await mountStrip(440, 'map');
+  const more = () => document.querySelector<HTMLElement>('[data-tabs-more] button')!;
+  const folded = () => [...document.querySelectorAll<HTMLElement>('.crewlet-tabs__tab.is-folded')];
+  expect(folded().length).toBeGreaterThan(1);
+  while (folded().length > 0) {
+    const title = folded()[0]!.textContent!.replace(', loading', '');
+    await userEvent.click(more());
+    await userEvent.click(named(`Close ${title}`)!);
+    // Two frames: the fold re-measures the row without the closed tab, and may fold "More" away.
+    for (let i = 0; i < 2; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(document.activeElement).toBe(folded().length > 0 ? more() : tabNamed('Map'));
+  }
+});

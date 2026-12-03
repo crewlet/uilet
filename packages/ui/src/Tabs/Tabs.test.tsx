@@ -1229,14 +1229,18 @@ test('a closable row cuts a long title with an ellipsis, and keeps the whole of 
 });
 
 /**
- * Folding measures widths jsdom does not lay out, so these give every tab 100px,
- * "More" 70px and the box 280px: two tabs are drawn and the rest fold.
+ * Folding measures widths jsdom does not lay out, so these give every tab 100px (or its width in
+ * `widths`, by title), "More" 70px and the box 280px: two 100px tabs are drawn and the rest fold.
  */
-function installFoldGeometry() {
+function installFoldGeometry(widths: Record<string, number> = {}) {
   const rect = HTMLElement.prototype.getBoundingClientRect;
   const client = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
-    const w = this.classList.contains('crewlet-tabs__tab') ? 100 : this.hasAttribute('data-tabs-more') ? 70 : 0;
+    const w = this.classList.contains('crewlet-tabs__tab')
+      ? (widths[this.textContent ?? ''] ?? 100)
+      : this.hasAttribute('data-tabs-more')
+        ? 70
+        : 0;
     return { width: w, height: 20, top: 0, left: 0, right: w, bottom: 20, x: 0, y: 0 } as DOMRect;
   };
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
@@ -1291,6 +1295,23 @@ test('closing the last folded tab from "More" puts focus on the row, as the trig
     fireEvent.click(screen.getByRole('menuitem', { name: 'Close Maps' }));
     await waitFor(() => expect(document.activeElement).toBe(tab('Docs')));
     expect(screen.getAllByRole('tab')).toHaveLength(2);
+  } finally {
+    restore();
+  }
+});
+
+test('closing a folded tab from "More" so the rest fit puts focus on the row, as the trigger leaves it', async () => {
+  // A wide "Mail" folds itself and "Maps" after it; without "Mail", "Maps" fits and "More" folds away.
+  const restore = installFoldGeometry({ Mail: 150, Maps: 60 });
+  try {
+    render(<Strip pages={PAGES} overflow="menu" />);
+    const folded = () =>
+      screen.getAllByRole('tab', { hidden: true }).filter((el) => el.classList.contains('is-folded'));
+    expect(folded().map((el) => el.textContent)).toEqual(['Mail', 'Maps']);
+    fireEvent.click(screen.getByRole('button', { name: 'More of Pages' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close Mail' }));
+    expect(folded()).toHaveLength(0);
+    await waitFor(() => expect(document.activeElement).toBe(tab('Docs')));
   } finally {
     restore();
   }

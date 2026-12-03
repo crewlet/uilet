@@ -314,12 +314,7 @@
   font-size: var(--font-size-xs);
 }
 
-/*
- * A ROW WITH A SECOND ACTION (`trailingAction`) is two items side by side:
- * the item takes the row and gives way first, so a long label is cut rather
- * than the action pushed out, and the action is a square at its end, as tall
- * as the row and never under the 24px target.
- */
+/* A row with a `trailingAction`: the item gives way first, the action is a square at its end, never under 24px. */
 .crewlet-menu__row {
   display: flex;
   flex: none;
