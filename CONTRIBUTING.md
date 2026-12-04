@@ -45,7 +45,7 @@ Dependencies install with `--ignore-scripts`: no package in the workspace needs 
 - **Components, icons and tokens belong here.** A visual primitive that more than one application needs is added to this repository with a Storybook story, not reimplemented in an application.
 - **Class names and custom properties are namespaced.** Component classes start with `crewlet-`, component custom properties with `--crewlet-`, and colours, spacing and type come from `@crewlethq/tokens`. `npm run lint` rejects a stylesheet that reads a token the tokens build does not emit.
 - **Accessible defaults.** Interactive components are reachable and operable from the keyboard and expose their state to assistive technology.
-- **No third-party requests.** Nothing a package ships may fetch from a third-party host, apart from the documented, opt-in Material Symbols stylesheet.
+- **No third-party requests.** Nothing a package ships may fetch from a third-party host, apart from two documented, opt-in exceptions: the Material Symbols stylesheet, and the Cloudflare Turnstile script a `HumanCheck` loads while it is on the screen.
 - **Breaking changes are called out.** A renamed export, CSS class, CSS variable, icon name or import path is a breaking change. Mark the commit that makes it as breaking (see [Commits](#commits)), because that is what moves the version, and list it in the pull request, because the release notes are built from pull request titles.
 
 ## Commits
