@@ -119,6 +119,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * the dark palette in both modes, and the page is the base surface, flush
    * to the window, with no floating sheet. `workspace` (the default) keeps
    * the frame and its sheet.
+   * The rail's palette is `@crewlethq/tokens/css/brand-scope`, which an
+   * application imports beside the themes.
    */
   variant?: AppShellVariant | undefined;
   /**
