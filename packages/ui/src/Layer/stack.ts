@@ -153,7 +153,6 @@ function owns(entry: Entry, target: EventTarget | null): boolean {
   return region === null || (target instanceof Node && region.contains(target));
 }
 
-/** The topmost surface a key or a press at `target` belongs to. */
 /**
  * The surfaces that take Escape without being on the stack (`useEscapeWithin`),
  * by their root. Kept apart from the shared stack, which another copy of this
@@ -175,6 +174,7 @@ function heldWithin(entry: Entry, target: EventTarget | null): boolean {
   return false;
 }
 
+/** The topmost surface a key or a press at `target` belongs to. */
 function topOwning(target: EventTarget | null): Entry | undefined {
   let found: Entry | undefined;
   for (const entry of shared.entries) {
@@ -657,7 +657,9 @@ export function useEscapeWithin(
     const surface = root.current;
     if (!active || !surface) return undefined;
     const doc = surface.ownerDocument;
-    const current = () => root.current;
+    // Held from the stack only while there is something to call: a root with
+    // no handler would swallow Escape inside a dialog and close nothing.
+    const current = () => (handler.current ? root.current : null);
     withinRoots.add(current);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return;

@@ -207,7 +207,8 @@ test('Escape meant for a list opened inside the editor closes the list and leave
   fireEvent.click(trigger);
   expect(screen.getByRole('listbox')).toBeDefined();
 
-  fireEvent.keyDown(document.activeElement ?? trigger, { key: 'Escape' });
+  // At the list itself: where the key lands while it is open.
+  fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(screen.getByRole('region', { name: 'Default role' })).toBeDefined();
   expect((screen.getByRole('textbox', { name: 'Note' }) as HTMLInputElement).value).toBe('a draft');
@@ -282,4 +283,19 @@ test('a list with an open editor, a status and a held action carries no accessib
   );
   const results = await axe.run(container, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
+});
+
+test('a closed editor inside a dialog leaves Escape to the dialog', () => {
+  const onClose = vi.fn();
+  render(
+    <Modal open onClose={onClose} title="Settings">
+      <SettingsList>
+        <SettingsList.Row label="Display name">
+          <input aria-label="New name" />
+        </SettingsList.Row>
+      </SettingsList>
+    </Modal>,
+  );
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Edit Display name' }), { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
