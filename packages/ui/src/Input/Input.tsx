@@ -1,5 +1,5 @@
-import { forwardRef, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react';
-import { XGlyph } from '@crewlethq/icons/glyphs';
+import { forwardRef, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { EyeGlyph, EyeOffGlyph, XGlyph } from '@crewlethq/icons/glyphs';
 import { IconButton } from '../IconButton/index.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 import { cx } from '../utils/cx.js';
@@ -75,6 +75,21 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   onClear?: (() => void) | undefined;
   /** What the clear control is called. */
   clearLabel?: string | undefined;
+  /**
+   * On a password field, draws a control at the trailing edge that shows the
+   * characters typed, and hides them again.
+   *
+   * THE SECOND CONTROL THAT BELONGS INSIDE A TEXT BOX, for the same reason as
+   * the clear control: every sign-in form a reader has met puts it there. It is
+   * a toggle button with one name and `aria-pressed`, in the tab order, and the
+   * field hides its value again when its form is submitted, so a browser never
+   * records a shown password as plain text. Ignored on any other type.
+   */
+  reveal?: boolean | undefined;
+  /** What the reveal control is called. Its `aria-pressed` says whether the value is shown. */
+  revealLabel?: string | undefined;
+  /** The reveal control's hint while the value is shown. */
+  concealHint?: string | undefined;
 }
 
 /**
@@ -96,6 +111,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     trailing,
     onClear,
     clearLabel = 'Clear',
+    reveal = false,
+    revealLabel = 'Show password',
+    concealHint = 'Hide password',
     disabled,
     ...rest
   },
@@ -116,6 +134,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   // A password field that names no autocomplete holds a secret to store, so no
   // saved login is offered into it. A sign-in form names `current-password`.
   const secret = rest.type === 'password' && rest.autoComplete === undefined;
+
+  const revealable = reveal && rest.type === 'password';
+  const [shown, setShown] = useState(false);
+  // A submitted form hides the value again, so it is never sent or saved from a text field.
+  useEffect(() => {
+    const form = field.current?.form;
+    if (!revealable || !form) return undefined;
+    const conceal = () => setShown(false);
+    form.addEventListener('submit', conceal);
+    return () => form.removeEventListener('submit', conceal);
+  }, [revealable]);
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (!controlled) setTyped(event.target.value !== '');
@@ -157,10 +186,25 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         disabled={disabled}
         aria-invalid={error || undefined}
         {...rest}
+        {...(revealable && shown ? { type: 'text' } : {})}
         {...(secret ? SECRET_INPUT_PROPS : {})}
         {...(onClear ? { onChange } : {})}
       />
       {trailing ? <span className="crewlet-input__trailing">{trailing}</span> : null}
+      {revealable ? (
+        <span className="crewlet-input__reveal">
+          <IconButton
+            size="sm"
+            variant="ghost"
+            label={revealLabel}
+            pressed={shown}
+            tooltip={shown ? concealHint : revealLabel}
+            icon={shown ? <EyeOffGlyph size="sm" /> : <EyeGlyph size="sm" />}
+            onClick={() => setShown((value) => !value)}
+            disabled={disabled}
+          />
+        </span>
+      ) : null}
       {onClear && filled ? (
         <span className="crewlet-input__clear">
           <IconButton size="sm" variant="ghost" label={clearLabel} icon={<XGlyph size="xs" />} onClick={clear} disabled={disabled} />

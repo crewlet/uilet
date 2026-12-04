@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AuthLayout, Button, FormField, Input, Text } from '@crewlethq/ui';
+import { AuthLayout, Button, Divider, FormField, Input, Link, ProviderButton, Text } from '@crewlethq/ui';
 
 const meta: Meta<typeof AuthLayout> = {
   title: 'UI/AuthLayout',
@@ -44,6 +44,39 @@ export const Done: Story = {
   render: (args) => (
     <AuthLayout {...args}>
       <Button variant="primary">Sign in</Button>
+    </AuthLayout>
+  ),
+};
+
+/**
+ * Sign-in with identity providers above the email form, and the way to the
+ * sign-up screen in the footer under the card.
+ */
+export const WithProviders: Story = {
+  args: { title: 'Sign in to your account', description: 'Welcome back. Choose how you want to sign in.' },
+  render: (args) => (
+    <AuthLayout
+      {...args}
+      footer={
+        <>
+          New here? <Link href="#signup">Create an account</Link>
+        </>
+      }
+    >
+      <ProviderButton provider="google" />
+      <ProviderButton provider="github" />
+      <Divider label="or" align="center" />
+      <form aria-label="Sign in with email" onSubmit={(event) => event.preventDefault()}>
+        <FormField label="Email">
+          {(field) => <Input id={field.id} type="email" autoComplete="email" width="full" />}
+        </FormField>
+        <FormField label="Password" labelAction={<Link href="#forgot">Forgot password?</Link>}>
+          {(field) => <Input id={field.id} type="password" autoComplete="current-password" width="full" reveal />}
+        </FormField>
+        <Button type="submit" variant="primary" block>
+          Sign in
+        </Button>
+      </form>
     </AuthLayout>
   ),
 };

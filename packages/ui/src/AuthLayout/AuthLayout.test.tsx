@@ -48,6 +48,20 @@ describe('AuthLayout', () => {
     expect(screen.getByRole('link', { name: 'Acme' }).getAttribute('href')).toBe('/');
   });
 
+  test('draws a footer under the card, outside it, only when given one', () => {
+    const { container, rerender } = render(<AuthLayout title="Sign in" />);
+    expect(container.querySelector('.crewlet-auth-layout__footer')).toBeNull();
+    rerender(
+      <AuthLayout title="Sign in" footer={<a href="/signup">Create an account</a>}>
+        <button type="submit">Sign in</button>
+      </AuthLayout>,
+    );
+    const footer = container.querySelector('.crewlet-auth-layout__footer')!;
+    expect(footer.textContent).toBe('Create an account');
+    expect(screen.getByRole('region', { name: 'Sign in' }).contains(footer)).toBe(false);
+    expect(screen.getByRole('main').contains(footer)).toBe(true);
+  });
+
   test('carries no axe violation', async () => {
     const { container } = render(
       <AuthLayout title="Set your password" description="Choose a password for jane.founder.">

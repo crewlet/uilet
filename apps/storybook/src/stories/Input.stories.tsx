@@ -91,6 +91,33 @@ export const Slots: Story = {
 };
 
 /**
+ * A password field with a show control at its trailing edge: one toggle
+ * button, named once, whose pressed state says whether the value is shown.
+ * Submitting the form hides the value again.
+ */
+export const PasswordReveal: Story = {
+  render: () => (
+    <form style={column} onSubmit={(event) => event.preventDefault()}>
+      <FormField label="Password" helper="8 to 72 characters.">
+        {(field) => (
+          <Input
+            id={field.id}
+            aria-describedby={field.describedBy}
+            type="password"
+            autoComplete="new-password"
+            defaultValue="correct horse"
+            reveal
+          />
+        )}
+      </FormField>
+      <Button type="submit" variant="primary">
+        Save password
+      </Button>
+    </form>
+  ),
+};
+
+/**
  * The case the family exists for: a refusal does not take the line that says
  * what a valid value looks like away with it.
  */
