@@ -23,7 +23,9 @@ import { BookOpenGlyph } from '@crewlethq/icons/glyphs';
 </Card>
 ```
 
-**Nothing here contacts a third-party host.** A glyph is an SVG that ships in
+**Nothing here contacts a third-party host**, with one opt-in exception: a
+`HumanCheck` on the screen loads Cloudflare Turnstile's script (see
+[Human check](#human-check)). A glyph is an SVG that ships in
 `@crewlethq/icons`, never a ligature of a font fetched from somewhere else: a
 ligature renders the WORD until the font arrives, renders it for good on a
 closed network, and is read aloud as that word by a screen reader.
@@ -44,7 +46,7 @@ import { Button } from '@crewlethq/ui/Button';  // 8 KB of CSS, not 182 KB
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `StepTimeline` (a process's steps, one plain line each with its state, with `STEP_TIMELINE_LABELS`), `RelativeTime`, `Note`, `Divider` |
 
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `RelativeTime`, `Note`, `Divider`, `VendorUI` (a name on a vendor's screen, a menu path with its levels, a link to the vendor's page with `href`), `StepLink` (the words of a step that name a vendor's page, linked) and `VendorText` (a vendor instruction drawn from its parts, with `VendorTextPart` and `vendorTextString`) |
-| Forms | `Input`, `Textarea`, `Label`, `FormField`, `FormRow`, `Checkbox`, `CheckboxGroup`, `ConfirmField`, `Select`, `Tag`, `TagsInput`, `DateTimePicker`, `TimeWindowPicker`, `TimeRangePicker`, `ImageUpload`, `CharacterPicker`, `HuePicker`, `AvatarPicker`, `FactList`, `ChoiceList`, `ChoiceCards`, `MemberPicker` (groups granted whole, with members left out or chosen on their own, and `chosenMembers`), `KeyValueRows` (keys and their values as rows under one column head, with `keyValueRowsLabels`), `ChipField` (chosen items as chips inside the field), `PersonRow` (a person or an agent as one row of a list), `Composer` (with `dictation`), `MarkdownEditor`, `RichEditor` (with `preloadRichEditor`, and the round trip `roundTripMarkdown` and `canonicalMarkdown` from `@crewlethq/ui/RichEditorMarkdown`), `MoneyField` (an amount typed as text, never a number, with `moneyFieldProblem`), `ScopeList` (what an agent may reach at a vendor, a row to tick each: the name first, its IDs quiet, grouped under what holds it, with `SCOPE_LIST_LABELS`), `AssignmentList` and `AssignmentPicker` (who is assigned what, the value right after the name, a name that links and a value split by part, with `ASSIGNMENT_LIST_LABELS`), `FieldSpotlight` (a ring and a pinned label round a control an assistant fills or points at, with `reveal`) |
+| Forms | `Input`, `Textarea`, `Label`, `FormField`, `FormRow`, `Checkbox`, `CheckboxGroup`, `ConfirmField`, `Select`, `Tag`, `TagsInput`, `DateTimePicker`, `TimeWindowPicker`, `TimeRangePicker`, `ImageUpload`, `CharacterPicker`, `HuePicker`, `AvatarPicker`, `FactList`, `ChoiceList`, `ChoiceCards`, `MemberPicker` (groups granted whole, with members left out or chosen on their own, and `chosenMembers`), `KeyValueRows` (keys and their values as rows under one column head, with `keyValueRowsLabels`), `ChipField` (chosen items as chips inside the field), `PersonRow` (a person or an agent as one row of a list), `Composer` (with `dictation`), `MarkdownEditor`, `RichEditor` (with `preloadRichEditor`, and the round trip `roundTripMarkdown` and `canonicalMarkdown` from `@crewlethq/ui/RichEditorMarkdown`), `MoneyField` (an amount typed as text, never a number, with `moneyFieldProblem`), `ScopeList` (what an agent may reach at a vendor, a row to tick each: the name first, its IDs quiet, grouped under what holds it, with `SCOPE_LIST_LABELS`), `AssignmentList` and `AssignmentPicker` (who is assigned what, the value right after the name, a name that links and a value split by part, with `ASSIGNMENT_LIST_LABELS`), `FieldSpotlight` (a ring and a pinned label round a control an assistant fills or points at, with `reveal`), `HumanCheck` (a human check before a public form is sent, with `HUMAN_CHECK_LABELS`, the error codes `HUMAN_CHECK_LOAD_FAILED`, `HUMAN_CHECK_SCRIPT_BLOCKED` and `HUMAN_CHECK_RENDER_FAILED`, and `HUMAN_CHECK_CSP_ORIGINS`: see [Human check](#human-check)) |
 | Data display | `DataGrid` (with `useDataGridDriving`, `useAnyDataGridDriving` and `countDataGridRows`), `DataTable`, `CopyableCell`, `Table`, the read-only table cells (`TableKeyCell`, `TableNumberCell`, `TableDateCell`, `TableEntityCell`, `TableStatusCell`, `TableTagsCell`, `TableTextCell`, `TableTwoLineCell`), `StatCard`, `Meter`, `SegmentedMeter`, `Stepper` (with a plan form, `STEPPER_PLAN_STATES` and `STEPPER_PLAN_LABELS`), `PricingCard`, `Avatar`, `AvatarStack`, `EntityChip`, `CodeBlock`, `QrCode`, `ObjectHeader`, `FactLine`, `SetByLine` (set, seen, observed or confirmed by, with `SET_BY_VERBS`), `GraphCanvas` (a layered map of clusters, groups and three families of line, with its legend, the card beside an entry, the selection dock and fullscreen, its pure layout `layoutGraph`, the trunks `graphTrunks`, the reach `graphReach` and the keyboard walk `graphStep`), `Skeleton`, `Eyebrow`, `StatGroup`, `PinTile`, `IconTile`, `SettingsTable` (with `SettingsTable.Row`), `CatalogTile`, `Money` (an amount drawn from integer micros, with `formatMoney`, `parseMoney`, `moneyDecimal`, `minorUnits`, `sumByCurrency`, `toMicros` and `decimalOf`), `Rating` (stars, read only) |
 | List screens | `DataView`, and its parts on their own: `DataViewToolbar`, `FilterAxisBar`, `FilterAxisChip`, `FilterPill`, plus the filter model (`filterDefsFromColumns`, `applyColumnFilters`, `filterPredicate`, `blankFilterValue`) |
 | Agents at vendors | `AgentIdentity` (an agent's identity at a vendor, heading its box, with `AGENT_IDENTITY_CHIPS`, `AGENT_IDENTITY_WORDS`, `AGENT_IDENTITY_NEEDS_YOU`, `agentIdentityNeedsSetUp` and `agentIdentityNeedsYou`), `AgentIdentitySheet` (the one three-step sheet every vendor's identity is set up in, with a checklist of `entries` and `agentIdentityEntryChip`) |
@@ -256,6 +258,89 @@ its parts are props, so the layout, spacing, rules and tones come with them:
 Stories: Patterns / Confirmation dialogs (remove a model, remove an MCP server,
 disconnect an integration, move a seat's model, review and save, long names,
 many rows), `ConsequenceList`, `ChangeGroups` and `AssignmentList`.
+
+## Human check
+
+`HumanCheck` asks whether the reader is a person before a public form (sign-in,
+sign-up, a password reset) is sent, and hands the form a token to send with its
+request. The props name no provider; the implementation is
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/), rendered
+explicitly in its managed mode.
+
+```tsx
+import { HumanCheck, type HumanCheckHandle } from '@crewlethq/ui';
+
+const check = useRef<HumanCheckHandle>(null);
+const [token, setToken] = useState<string | null>(null);
+
+<HumanCheck
+  ref={check}
+  siteKey={siteKey}          // public, from your server's configuration
+  action="login"             // the form, so the server can refuse a token solved elsewhere
+  onToken={setToken}
+  onExpire={() => setToken(null)}
+  onError={() => setToken(null)}
+/>
+<Button type="submit" disabledReason={token ? undefined : 'Waiting for the human check.'}>Sign in</Button>
+
+// after every submit, successful or not:
+setToken(null);
+check.current?.reset();
+```
+
+- **A token is single use**, and it expires after about five minutes. Send it
+  with one request, then `reset()` through the ref and wait for `onToken`
+  again. `onExpire` fires whenever the token the form holds is no longer
+  good: it expired, the challenge timed out, `reset()` was called, or the
+  widget was rendered again for a new `siteKey`, `action`, `theme` or `size`.
+- **The server checks the token**, with its secret key, against the
+  provider's verification endpoint, and should check that its action is the
+  one the form sent. Nothing on the client proves anything on its own.
+- **A failure is announced.** The widget sits above a status region that is
+  on the page from the start; a script that cannot load or does not arrive
+  within 20 seconds (`onError` with `load-failed`, `HUMAN_CHECK_LOAD_FAILED`),
+  a script the page's Trusted Types policy refuses (`script-blocked`,
+  `HUMAN_CHECK_SCRIPT_BLOCKED`), a widget the provider refuses to draw, such
+  as for a malformed site key (`render-failed`, `HUMAN_CHECK_RENDER_FAILED`,
+  also logged to the console), or an error the provider reports (its own
+  error code) puts a message and a "Try again" button there. Focus never moves on its own, and the provider's frame is in
+  the normal tab order. `labels` replaces the words.
+- **The theme follows the kit's** (`data-theme` on the root, else the
+  system's), and the widget is drawn again when it changes. `theme` pins it.
+- **`size`**: `flexible` (the default) fills its line and needs at least
+  300px, which a phone-width form has; `compact` fits a narrower column.
+- **One script per page.** The first check on a screen inserts
+  `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` once,
+  every other check shares it, and a page that already carries Turnstile's
+  script is used as it is (unless that script once timed out, when the check
+  inserts its own). A script that fails is removed, so "Try again" asks the
+  network afresh; one that is only slow is kept and waited on again, because
+  an async script still runs when it arrives late. Nothing loads during
+  server rendering.
+
+### Content-Security-Policy
+
+A page with a Content-Security-Policy has to allow the provider's script and
+its frame (`HUMAN_CHECK_CSP_ORIGINS` lists the origins, exported):
+
+```text
+script-src https://challenges.cloudflare.com;
+frame-src https://challenges.cloudflare.com;
+```
+
+Add them to the directives the page already has, not in place of them. A
+policy that refuses them shows the "could not load" state.
+
+A page that enforces Trusted Types (`require-trusted-types-for 'script'`)
+refuses the plain URL the check assigns to its script element. Let it through
+with a default policy that allows exactly that URL, for example
+`trustedTypes.createPolicy('default', { createScriptURL: (url) => (url.startsWith('https://challenges.cloudflare.com/turnstile/') ? url : null) })`,
+and name the policy in the `trusted-types` directive. Without one the check
+reports `script-blocked` and shows the "could not load" state.
+
+Stories: `HumanCheck` (Cloudflare's test keys that always pass, always block
+and force an interactive challenge; a form that holds its submit until a token
+arrives; phone width).
 
 ## Changes in 0.204.0
 

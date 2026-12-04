@@ -1,0 +1,31 @@
+/*
+ * A human check: the provider's widget, then a status line under it.
+ *
+ * THE WIDGET'S SPACE IS HELD WHILE ITS SCRIPT LOADS, at the height the
+ * provider draws, so the submit button under it does not jump when it appears.
+ */
+.crewlet-human-check {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.crewlet-human-check__widget {
+  min-block-size: 65px;
+  max-width: 100%;
+}
+
+.crewlet-human-check--compact .crewlet-human-check__widget {
+  min-block-size: 140px;
+}
+
+/* The status region stays in the tree while empty, so what it later says is
+   announced; only its content takes room. */
+.crewlet-human-check__status > * {
+  margin-block-start: var(--spacing-2);
+}
+
+.crewlet-human-check__widget[hidden] + .crewlet-human-check__status > * {
+  margin-block-start: 0;
+}

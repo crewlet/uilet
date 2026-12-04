@@ -112,6 +112,21 @@ describe('component source', () => {
     expect(offenders).toEqual([]);
   });
 
+  test('only the human check loads a script, and only from its provider', () => {
+    /*
+     * The kit's one third-party request is Turnstile's script while a
+     * HumanCheck is on the screen, which the README and CONTRIBUTING name. A
+     * second component inserting a script would be a request nobody
+     * documented, and one every consumer's Content-Security-Policy refuses.
+     */
+    const offenders = files
+      .filter(({ path }) => !path.endsWith('.css') && !/\.test\.tsx?$/.test(path))
+      .filter(({ path }) => !path.endsWith('HumanCheck/turnstile.ts'))
+      .filter(({ text }) => /createElement\(\s*['"]script['"]|<script[\s>]|challenges\.cloudflare\.com/i.test(text))
+      .map(({ path }) => path);
+    expect(offenders).toEqual([]);
+  });
+
   test('the reader\'s motion preference is asked through one query, written once', () => {
     /*
      * `REDUCED_MOTION_QUERY` beside `useMediaMatch`, and `prefersReducedMotion`
