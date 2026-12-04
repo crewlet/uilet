@@ -12,13 +12,19 @@ import { Button } from '../Button/index.js';
 import { Callout } from '../Callout/index.js';
 import { useSystemTheme, type ResolvedTheme } from '../ThemeSwitcher/preferences.js';
 import { cx } from '../utils/cx.js';
-import { loadTurnstile, type TurnstileApi } from './turnstile.js';
+import { TURNSTILE_ORIGIN, TurnstileLoadError, loadTurnstile, type TurnstileApi } from './turnstile.js';
 
 /** The widget's footprint: `flexible` fills its line (at least 300px), `compact` fits a narrow column. */
 export type HumanCheckSize = 'normal' | 'compact' | 'flexible';
 
 /** The code `onError` receives when the provider's script could not be loaded at all. */
 export const HUMAN_CHECK_LOAD_FAILED = 'load-failed';
+
+/** The code `onError` receives when the page's Trusted Types policy refused the provider's script. */
+export const HUMAN_CHECK_SCRIPT_BLOCKED = 'script-blocked';
+
+/** The origins a Content-Security-Policy must allow in `script-src` and `frame-src` for the check to load. */
+export const HUMAN_CHECK_CSP_ORIGINS: readonly string[] = [TURNSTILE_ORIGIN];
 
 /** The code `onError` receives when the script loaded but refused to draw the widget (a malformed site key). */
 export const HUMAN_CHECK_RENDER_FAILED = 'render-failed';
@@ -55,7 +61,7 @@ export interface HumanCheckProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   onToken: (token: string) => void;
   /** The last token expired or was dropped. The widget asks for a new one on its own. */
   onExpire?: (() => void) | undefined;
-  /** The check failed; `code` is the provider's error code, `load-failed` or `render-failed`. */
+  /** The check failed; `code` is the provider's error code, `load-failed`, `script-blocked` or `render-failed`. */
   onError?: ((code: string) => void) | undefined;
   /** Follows the kit's theme on the root element when left out. */
   theme?: ResolvedTheme | undefined;
@@ -181,11 +187,11 @@ export const HumanCheck = forwardRef<HumanCheckHandle, HumanCheckProps>(function
         needsRender.current = false;
         widget.current = { api, id };
       },
-      () => {
+      (error: unknown) => {
         if (cancelled) return;
         needsRender.current = true;
         setProblem({ kind: 'load', render });
-        handlers.current.onError?.(HUMAN_CHECK_LOAD_FAILED);
+        handlers.current.onError?.(error instanceof TurnstileLoadError ? error.code : HUMAN_CHECK_LOAD_FAILED);
       },
     );
 

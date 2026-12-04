@@ -6,10 +6,17 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
-import { createRef } from 'react';
+import { StrictMode, createRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { HUMAN_CHECK_LOAD_FAILED, HUMAN_CHECK_RENDER_FAILED, HumanCheck, type HumanCheckHandle } from './index.js';
+import {
+  HUMAN_CHECK_CSP_ORIGINS,
+  HUMAN_CHECK_LOAD_FAILED,
+  HUMAN_CHECK_RENDER_FAILED,
+  HUMAN_CHECK_SCRIPT_BLOCKED,
+  HumanCheck,
+  type HumanCheckHandle,
+} from './index.js';
 import {
   TURNSTILE_LOAD_TIMEOUT_MS,
   TURNSTILE_SCRIPT_URL,
@@ -18,6 +25,9 @@ import {
   type TurnstileApi,
   type TurnstileRenderOptions,
 } from './turnstile.js';
+
+/** The page's Turnstile API, as the loader reads it. */
+const win = window as Window & { turnstile?: TurnstileApi | undefined };
 
 interface Rendered {
   container: HTMLElement;
@@ -60,9 +70,22 @@ function onlyScript(): HTMLScriptElement {
   return script;
 }
 
+/** Makes assigning a script URL throw, as an enforced Trusted Types policy does; returns the undo. */
+function refuseScriptUrls(): () => void {
+  const src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+  if (!src) throw new Error('this DOM has no script src property to refuse');
+  Object.defineProperty(HTMLScriptElement.prototype, 'src', {
+    ...src,
+    set() {
+      throw new TypeError("This document requires 'TrustedScriptURL' assignment.");
+    },
+  });
+  return () => Object.defineProperty(HTMLScriptElement.prototype, 'src', src);
+}
+
 function reset() {
   cleanup();
-  delete window.turnstile;
+  delete win.turnstile;
   for (const script of scripts()) script.remove();
   document.documentElement.removeAttribute('data-theme');
   resetTurnstileLoaderForTests();
@@ -82,7 +105,7 @@ describe('loadTurnstile', () => {
     const script = onlyScript();
     expect(script.src).toBe(TURNSTILE_SCRIPT_URL);
     expect(script.async).toBe(true);
-    window.turnstile = api;
+    win.turnstile = api;
     script.dispatchEvent(new Event('load'));
     await expect(first).resolves.toBe(api);
     await expect(second).resolves.toBe(api);
@@ -92,7 +115,7 @@ describe('loadTurnstile', () => {
 
   test('uses an API already on the page without inserting anything', async () => {
     const { api } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     await expect(loadTurnstile()).resolves.toBe(api);
     expect(scripts()).toHaveLength(0);
   });
@@ -105,7 +128,7 @@ describe('loadTurnstile', () => {
 
     const { api } = fakeTurnstile();
     const again = loadTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     onlyScript().dispatchEvent(new Event('load'));
     await expect(again).resolves.toBe(api);
   });
@@ -117,13 +140,68 @@ describe('loadTurnstile', () => {
     expect(scripts()).toHaveLength(0);
   });
 
-  test('a load that never finishes fails after the timeout', async () => {
+  test('a load that never finishes fails after the timeout, and the retry waits on the same script', async () => {
     vi.useFakeTimers();
     const load = loadTurnstile();
     const outcome = expect(load).rejects.toThrow('took too long');
     vi.advanceTimersByTime(TURNSTILE_LOAD_TIMEOUT_MS);
     await outcome;
-    expect(scripts()).toHaveLength(0);
+    // An async script still runs when it arrives late, so it stays.
+    const slow = onlyScript();
+
+    const { api } = fakeTurnstile();
+    const again = loadTurnstile();
+    expect(onlyScript()).toBe(slow);
+    win.turnstile = api;
+    slow.dispatchEvent(new Event('load'));
+    await expect(again).resolves.toBe(api);
+  });
+
+  test('a slow script that fails after its timeout is removed, so the retry loads a fresh one', async () => {
+    vi.useFakeTimers();
+    const load = loadTurnstile();
+    const outcome = expect(load).rejects.toThrow('took too long');
+    vi.advanceTimersByTime(TURNSTILE_LOAD_TIMEOUT_MS);
+    await outcome;
+    const slow = onlyScript();
+    slow.dispatchEvent(new Event('error'));
+    expect(slow.isConnected).toBe(false);
+
+    void loadTurnstile().catch(() => {});
+    expect(onlyScript()).not.toBe(slow);
+  });
+
+  test("a consumer's script that timed out is not waited on again: the loader inserts its own", async () => {
+    vi.useFakeTimers();
+    const own = document.createElement('script');
+    own.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    document.head.appendChild(own);
+    const load = loadTurnstile();
+    const outcome = expect(load).rejects.toThrow('took too long');
+    vi.advanceTimersByTime(TURNSTILE_LOAD_TIMEOUT_MS);
+    await outcome;
+
+    const { api } = fakeTurnstile();
+    const again = loadTurnstile();
+    const inserted = scripts().filter((script) => script !== own);
+    expect(inserted).toHaveLength(1);
+    expect(inserted[0]?.src).toBe(TURNSTILE_SCRIPT_URL);
+    expect(own.isConnected).toBe(true);
+    win.turnstile = api;
+    inserted[0]?.dispatchEvent(new Event('load'));
+    await expect(again).resolves.toBe(api);
+  });
+
+  test("a Trusted Types policy that refuses the script URL is reported as script-blocked, with nothing left behind", async () => {
+    vi.useFakeTimers();
+    const restore = refuseScriptUrls();
+    try {
+      await expect(loadTurnstile()).rejects.toMatchObject({ code: HUMAN_CHECK_SCRIPT_BLOCKED });
+      expect(document.querySelectorAll('script[data-crewlet-human-check]')).toHaveLength(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      restore();
+    }
   });
 
   test("waits on a consumer's own script and never removes it", async () => {
@@ -139,6 +217,10 @@ describe('loadTurnstile', () => {
 });
 
 describe('HumanCheck', () => {
+  test('names the origins a Content-Security-Policy must allow, without naming the provider in its props', () => {
+    expect(HUMAN_CHECK_CSP_ORIGINS).toEqual(['https://challenges.cloudflare.com']);
+  });
+
   test('renders nothing that loads on the server', () => {
     const html = renderToString(<HumanCheck siteKey="key" onToken={() => {}} />);
     expect(html).toContain('crewlet-human-check');
@@ -148,7 +230,7 @@ describe('HumanCheck', () => {
 
   test('renders the widget explicitly with the site key, action, theme and size', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     render(<HumanCheck siteKey="site-key" action="login" size="compact" onToken={() => {}} />);
     await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
     const { container, options } = last();
@@ -168,7 +250,7 @@ describe('HumanCheck', () => {
     const { api } = fakeTurnstile();
     render(<HumanCheck siteKey="site-key" onToken={() => {}} />);
     const script = onlyScript();
-    window.turnstile = api;
+    win.turnstile = api;
     act(() => {
       script.dispatchEvent(new Event('load'));
     });
@@ -177,7 +259,7 @@ describe('HumanCheck', () => {
 
   test('hands over each token and says when it expires', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const onToken = vi.fn();
     const onExpire = vi.fn();
     render(<HumanCheck siteKey="key" onToken={onToken} onExpire={onExpire} />);
@@ -198,7 +280,7 @@ describe('HumanCheck', () => {
 
   test('reset() starts a fresh check and drops the token it held', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const handle = createRef<HumanCheckHandle>();
     const onExpire = vi.fn();
     render(<HumanCheck ref={handle} siteKey="key" onToken={() => {}} onExpire={onExpire} />);
@@ -212,7 +294,7 @@ describe('HumanCheck', () => {
 
   test('a provider error is announced with a retry, which resets the widget', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const onError = vi.fn();
     render(<HumanCheck siteKey="key" onToken={() => {}} onError={onError} />);
     await waitFor(() => expect(api.render).toHaveBeenCalled());
@@ -245,7 +327,7 @@ describe('HumanCheck', () => {
     const { api } = fakeTurnstile();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     const script = onlyScript();
-    window.turnstile = api;
+    win.turnstile = api;
     act(() => {
       script.dispatchEvent(new Event('load'));
     });
@@ -259,7 +341,7 @@ describe('HumanCheck', () => {
     api.render.mockImplementationOnce(() => {
       throw new Error('Invalid input for parameter "sitekey"');
     });
-    window.turnstile = api;
+    win.turnstile = api;
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const onError = vi.fn();
     render(<HumanCheck siteKey="not-a-key" onToken={() => {}} onError={onError} />);
@@ -280,7 +362,7 @@ describe('HumanCheck', () => {
     const script = onlyScript();
     act(() => handle.current?.reset());
     expect(onlyScript()).toBe(script);
-    window.turnstile = api;
+    win.turnstile = api;
     act(() => {
       script.dispatchEvent(new Event('load'));
     });
@@ -289,9 +371,52 @@ describe('HumanCheck', () => {
     expect(api.render).toHaveBeenCalledTimes(1);
   });
 
+  test('a StrictMode double mount inserts one script and draws one widget', async () => {
+    const { api, widgets } = fakeTurnstile();
+    render(
+      <StrictMode>
+        <HumanCheck siteKey="key" onToken={() => {}} />
+      </StrictMode>,
+    );
+    const script = onlyScript();
+    win.turnstile = api;
+    act(() => {
+      script.dispatchEvent(new Event('load'));
+    });
+    await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(api.render).toHaveBeenCalledTimes(1);
+    expect(widgets.size).toBe(1);
+    expect(scripts()).toHaveLength(1);
+  });
+
+  test('a new site key removes the old widget and draws one with the new key', async () => {
+    const { api, widgets, last } = fakeTurnstile();
+    win.turnstile = api;
+    const { rerender } = render(<HumanCheck siteKey="old-key" onToken={() => {}} />);
+    await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
+    rerender(<HumanCheck siteKey="new-key" onToken={() => {}} />);
+    await waitFor(() => expect(api.render).toHaveBeenCalledTimes(2));
+    expect(api.remove).toHaveBeenCalledWith('widget-1');
+    expect(widgets.size).toBe(1);
+    expect(last().options.sitekey).toBe('new-key');
+  });
+
+  test("a script the page's policy refuses is reported as script-blocked", async () => {
+    const restore = refuseScriptUrls();
+    try {
+      const onError = vi.fn();
+      render(<HumanCheck siteKey="key" onToken={() => {}} onError={onError} />);
+      await waitFor(() => expect(onError).toHaveBeenCalledWith(HUMAN_CHECK_SCRIPT_BLOCKED));
+      expect(screen.getByRole('status').textContent).toContain('could not load');
+    } finally {
+      restore();
+    }
+  });
+
   test('unmounting removes the widget', async () => {
     const { api } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const { unmount } = render(<HumanCheck siteKey="key" onToken={() => {}} />);
     await waitFor(() => expect(api.render).toHaveBeenCalled());
     unmount();
@@ -303,7 +428,7 @@ describe('HumanCheck', () => {
     const { unmount } = render(<HumanCheck siteKey="key" onToken={() => {}} />);
     const script = onlyScript();
     unmount();
-    window.turnstile = api;
+    win.turnstile = api;
     script.dispatchEvent(new Event('load'));
     await act(async () => {});
     expect(api.render).not.toHaveBeenCalled();
@@ -311,7 +436,7 @@ describe('HumanCheck', () => {
 
   test("follows the kit's theme, and repaints when it changes", async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     document.documentElement.setAttribute('data-theme', 'light');
     const onExpire = vi.fn();
     render(<HumanCheck siteKey="key" onToken={() => {}} onExpire={onExpire} />);
@@ -328,7 +453,7 @@ describe('HumanCheck', () => {
 
   test('an explicit theme wins over the kit', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     document.documentElement.setAttribute('data-theme', 'dark');
     render(<HumanCheck siteKey="key" theme="light" onToken={() => {}} />);
     await waitFor(() => expect(api.render).toHaveBeenCalled());
@@ -337,7 +462,7 @@ describe('HumanCheck', () => {
 
   test('new callbacks are used without rendering the widget again', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const first = vi.fn();
     const second = vi.fn();
     const { rerender } = render(<HumanCheck siteKey="key" onToken={first} />);
@@ -351,7 +476,7 @@ describe('HumanCheck', () => {
 
   test('a new action renders a new widget, so its token names the right form', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const { rerender } = render(<HumanCheck siteKey="key" action="login" onToken={() => {}} />);
     await waitFor(() => expect(api.render).toHaveBeenCalledTimes(1));
     rerender(<HumanCheck siteKey="key" action="signup" onToken={() => {}} />);
@@ -362,7 +487,7 @@ describe('HumanCheck', () => {
 
   test('carries no axe violation, failure included', async () => {
     const { api, last } = fakeTurnstile();
-    window.turnstile = api;
+    win.turnstile = api;
     const { container } = render(<HumanCheck siteKey="key" onToken={() => {}} />);
     await waitFor(() => expect(api.render).toHaveBeenCalled());
     act(() => {
