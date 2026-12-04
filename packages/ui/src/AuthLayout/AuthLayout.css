@@ -52,3 +52,11 @@
 .crewlet-auth-layout__body > button {
   align-self: flex-start;
 }
+
+/* The way to the neighbouring screen, centred under the card in the secondary ink. */
+.crewlet-auth-layout__footer {
+  align-self: center;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}

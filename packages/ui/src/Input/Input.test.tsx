@@ -717,6 +717,52 @@ test('every field rings on one geometry, and a boxed one rings on its own bounda
   );
 });
 
+test('a password field with reveal shows and hides its value from one toggle button', () => {
+  render(<Input aria-label="Password" type="password" autoComplete="current-password" defaultValue="hunter22" reveal />);
+  const field = screen.getByLabelText('Password');
+  const toggle = screen.getByRole('button', { name: 'Show password' });
+  expect(field.getAttribute('type')).toBe('password');
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  expect(field.closest('.crewlet-input')?.contains(toggle)).toBe(true);
+
+  fireEvent.click(toggle);
+  expect(field.getAttribute('type')).toBe('text');
+  expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  // The sign-in form's own autocomplete survives, so a saved login is still offered.
+  expect(field.getAttribute('autocomplete')).toBe('current-password');
+
+  fireEvent.click(toggle);
+  expect(field.getAttribute('type')).toBe('password');
+});
+
+test('a shown password is hidden again when its form is submitted', () => {
+  render(
+    <form onSubmit={(event) => event.preventDefault()}>
+      <Input aria-label="New password" type="password" autoComplete="new-password" reveal />
+      <button type="submit">Save</button>
+    </form>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(screen.getByLabelText('New password').getAttribute('type')).toBe('text');
+  fireEvent.submit(screen.getByRole('button', { name: 'Save' }).closest('form')!);
+  expect(screen.getByLabelText('New password').getAttribute('type')).toBe('password');
+});
+
+test('reveal draws nothing on a field that is not a password', () => {
+  render(<Input aria-label="Email" type="email" reveal />);
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.getByLabelText('Email').getAttribute('type')).toBe('email');
+});
+
+test('a stored secret keeps refusing saved logins while it is shown', () => {
+  render(<Input aria-label="Token" type="password" reveal revealLabel="Show token" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Show token' }));
+  const token = screen.getByLabelText('Token');
+  expect(token.getAttribute('type')).toBe('text');
+  expect(token.getAttribute('autocomplete')).toBe('new-password');
+  expect(token.hasAttribute('data-1p-ignore')).toBe(true);
+});
+
 test('the clear control sits inside the field, which is why the ring names the control', () => {
   /*
    * The markup the rule above is written against, asserted rather than

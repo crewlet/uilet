@@ -17,6 +17,11 @@ export interface AuthLayoutProps {
   homeHref?: string | undefined;
   /** The form, or the message and its one action. */
   children?: ReactNode;
+  /**
+   * A line under the card, such as "New here? Create an account": the way to
+   * the screen beside this one, outside the form it is not part of.
+   */
+  footer?: ReactNode;
   className?: string | undefined;
 }
 
@@ -45,6 +50,7 @@ export function AuthLayout({
   mark,
   homeHref,
   children,
+  footer,
   className,
 }: AuthLayoutProps) {
   const heading = useId();
@@ -68,6 +74,9 @@ export function AuthLayout({
             <div className="crewlet-auth-layout__body">{children}</div>
           )}
         </Card>
+        {footer === undefined || footer === null || footer === false ? null : (
+          <div className="crewlet-auth-layout__footer">{footer}</div>
+        )}
       </div>
     </main>
   );

@@ -303,7 +303,8 @@
  * trailing slots above, because it is the one control that belongs inside a
  * text box (see Input's own `onClear`).
  */
-.crewlet-input__clear {
+.crewlet-input__clear,
+.crewlet-input__reveal {
   display: inline-flex;
   align-items: center;
   flex: none;
