@@ -116,3 +116,18 @@ test('a card grid keeps the tracks a short row does not fill, and honours a gap 
   expect(modifier).toBeGreaterThan(-1);
   expect(container).toBeLessThan(modifier);
 });
+
+test('a stack can be held to a reading measure, by a class, and is not by default', () => {
+  const { container } = render(
+    <>
+      <Stack measure="prose">fields</Stack>
+      <Stack>rows</Stack>
+    </>,
+  );
+  const [held, free] = [...container.querySelectorAll('.crewlet-stack')] as [Element, Element];
+  expect(held.classList.contains('crewlet-stack--measure-prose')).toBe(true);
+  expect(held.getAttribute('style')).toBeNull();
+  expect([...free.classList].some((name) => name.includes('measure'))).toBe(false);
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Layout.css'), 'utf8');
+  expect(css).toMatch(/\.crewlet-stack--measure-prose\s*\{\s*max-width:\s*var\(--size-measure\);/);
+});

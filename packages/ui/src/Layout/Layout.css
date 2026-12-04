@@ -187,3 +187,16 @@
   min-width: 0;
 }
 
+
+/* A stack held to a reading measure from its start edge (`measure`). */
+.crewlet-stack--measure-narrow {
+  max-width: var(--size-measure-narrow);
+}
+
+.crewlet-stack--measure-prose {
+  max-width: var(--size-measure);
+}
+
+.crewlet-stack--measure-wide {
+  max-width: var(--size-measure-wide);
+}

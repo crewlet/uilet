@@ -9,5 +9,7 @@ export type {
   LayoutJustify,
   SpacerProps,
   SpacingStep,
+  StackMeasure,
+  StackOwnProps,
   StackProps,
 } from './Layout.js';

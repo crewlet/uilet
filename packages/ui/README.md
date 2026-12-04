@@ -360,6 +360,8 @@ Everything here is additive; nothing that exists changes unless a new prop is pa
 
 **`FilterBand` is new**: the band over a list that holds its search field and filters, on a quiet ground between two hairlines, with a `trailing` slot for a count or a view switch. It is a search landmark named by `label`, and every control keeps its own tab stop. `bleed` reaches it to the page's edges inside an `AppShell`.
 
+**`Stack` takes `measure`** (`narrow`, `prose`, `wide`): it holds the stack to that reading measure from its start edge, for a form's fields on a wide page. Type: `StackOwnProps`, `StackMeasure`.
+
 **`DataGrid` takes `density="roomy"`**: every row a step taller (48px at density 1), for a page's list of a few records each read by name. The head and the type stay.
 
 ## Changes in 0.204.0
