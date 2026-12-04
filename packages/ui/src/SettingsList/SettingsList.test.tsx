@@ -10,6 +10,8 @@ import axe from 'axe-core';
 import { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { channels, installThemed } from '../../../../apps/ui-tests/src/cascade.js';
+import { Modal } from '../Modal/index.js';
+import { Select } from '../Select/index.js';
 import { HeadingLevelProvider } from '../utils/index.js';
 import { SettingsList } from './index.js';
 
@@ -54,14 +56,15 @@ test('the action opens the editor inline, as a region named by the setting, and 
       </SettingsList.Row>
     </SettingsList>,
   );
-  const action = screen.getByRole('button', { name: 'Edit' });
+  const action = screen.getByRole('button', { name: 'Edit Display name' });
   expect(action.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('textbox')).toBeNull();
 
   fireEvent.click(action);
   expect(onExpandedChange).toHaveBeenLastCalledWith(true);
   expect(action.getAttribute('aria-expanded')).toBe('true');
-  expect(action.textContent).toBe('Close');
+  // One word in both states: aria-expanded is what says which.
+  expect(action.textContent).toBe('Edit');
   const editor = screen.getByRole('region', { name: 'Display name' });
   expect(action.getAttribute('aria-controls')).toBe(editor.id);
   expect(within(editor).getByRole('textbox', { name: 'New name' })).toBeDefined();
@@ -73,17 +76,19 @@ test('the action opens the editor inline, as a region named by the setting, and 
   expect(screen.queryByRole('textbox')).toBeNull();
 });
 
-test('the action is described by its setting, so two Edit buttons are told apart', () => {
+test('the action is named by its word and its setting, so two Edit buttons are told apart', () => {
   render(
     <SettingsList>
       <SettingsList.Row label="Display name">
-        <span />
+        <input aria-label="New name" />
+      </SettingsList.Row>
+      <SettingsList.Row label="Email" labels={{ open: 'Change' }}>
+        <input aria-label="New email" />
       </SettingsList.Row>
     </SettingsList>,
   );
-  const action = screen.getByRole('button', { name: 'Edit' });
-  const described = document.getElementById(action.getAttribute('aria-describedby')!);
-  expect(described?.textContent).toBe('Display name');
+  expect(screen.getByRole('button', { name: 'Edit Display name' })).toBeDefined();
+  expect(screen.getByRole('button', { name: 'Change Email' })).toBeDefined();
 });
 
 test('Escape in the editor closes it and returns focus to the action', () => {
@@ -98,7 +103,7 @@ test('Escape in the editor closes it and returns focus to the action', () => {
   field.focus();
   fireEvent.keyDown(field, { key: 'Escape' });
   expect(screen.queryByRole('textbox')).toBeNull();
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit Display name' }));
 });
 
 test('Escape a control inside already answered leaves the editor open', () => {
@@ -127,7 +132,7 @@ test('an editor drawn as a function is handed close, which returns focus to the 
   );
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit Display name' }));
 });
 
 test('a caller can keep the state', () => {
@@ -135,16 +140,16 @@ test('a caller can keep the state', () => {
     const [open, setOpen] = useState(false);
     return (
       <SettingsList>
-        <SettingsList.Row label="Domains" expanded={open} onExpandedChange={setOpen} labels={{ open: 'Add', close: 'Done' }}>
+        <SettingsList.Row label="Domains" expanded={open} onExpandedChange={setOpen} labels={{ open: 'Add' }}>
           <input aria-label="Domain" />
         </SettingsList.Row>
       </SettingsList>
     );
   }
   render(<Kept />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Domains' }));
   expect(screen.getByRole('textbox', { name: 'Domain' })).toBeDefined();
-  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Domains' }));
   expect(screen.queryByRole('textbox')).toBeNull();
 });
 
@@ -162,6 +167,77 @@ test('a held action stays reachable, says why, and opens nothing', () => {
   fireEvent.click(action);
   expect(action.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('textbox')).toBeNull();
+});
+
+test('a row can be held with no editor at all, and then says nothing about expanding', () => {
+  render(
+    <SettingsList>
+      <SettingsList.Row label="Single sign-on" disabledReason="Part of the Max plan." labels={{ open: 'Set up' }} />
+    </SettingsList>,
+  );
+  const action = screen.getByRole('button', { name: /Set up/ });
+  expect(action.getAttribute('aria-disabled')).toBe('true');
+  expect(action.hasAttribute('aria-expanded')).toBe(false);
+  expect(action.hasAttribute('aria-controls')).toBe(false);
+  expect(screen.queryByRole('region')).toBeNull();
+});
+
+test('Escape meant for a list opened inside the editor closes the list and leaves the editor and its draft', () => {
+  function Editor() {
+    const [role, setRole] = useState('member');
+    return (
+      <SettingsList>
+        <SettingsList.Row label="Default role" defaultExpanded>
+          <input aria-label="Note" defaultValue="a draft" />
+          <Select
+            aria-label="Role"
+            value={role}
+            onChange={(value) => setRole(String(value))}
+            options={[
+              { value: 'member', label: 'Member' },
+              { value: 'admin', label: 'Admin' },
+            ]}
+          />
+        </SettingsList.Row>
+      </SettingsList>
+    );
+  }
+  render(<Editor />);
+  const trigger = screen.getByRole('combobox');
+  fireEvent.click(trigger);
+  expect(screen.getByRole('listbox')).toBeDefined();
+
+  fireEvent.keyDown(document.activeElement ?? trigger, { key: 'Escape' });
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(screen.getByRole('region', { name: 'Default role' })).toBeDefined();
+  expect((screen.getByRole('textbox', { name: 'Note' }) as HTMLInputElement).value).toBe('a draft');
+
+  // With the list gone, the next Escape is the editor's.
+  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), { key: 'Escape' });
+  expect(screen.queryByRole('region')).toBeNull();
+});
+
+test('inside a dialog, Escape in the editor closes the editor and not the dialog', () => {
+  const onClose = vi.fn();
+  render(
+    <Modal open onClose={onClose} title="Settings">
+      <SettingsList>
+        <SettingsList.Row label="Display name" defaultExpanded>
+          <input aria-label="New name" />
+        </SettingsList.Row>
+      </SettingsList>
+    </Modal>,
+  );
+  const field = screen.getByRole('textbox', { name: 'New name' });
+  field.focus();
+  fireEvent.keyDown(field, { key: 'Escape' });
+  expect(screen.queryByRole('textbox', { name: 'New name' })).toBeNull();
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', { name: 'Settings' })).toBeDefined();
+
+  // The editor is closed, so the next Escape is the dialog's.
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Edit Display name' }), { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 test('the rows stand on the page with a hairline under each, and no card', () => {
@@ -200,9 +276,7 @@ test('a list with an open editor, a status and a held action carries no accessib
           </label>
         </SettingsList.Row>
         <SettingsList.Row label="Two-factor authentication" status={<span>On</span>} action={<a href="/two-factor">Manage</a>} />
-        <SettingsList.Row label="Single sign-on" disabledReason="Part of the Max plan.">
-          <span />
-        </SettingsList.Row>
+        <SettingsList.Row label="Single sign-on" disabledReason="Part of the Max plan." />
       </SettingsList>
     </main>,
   );

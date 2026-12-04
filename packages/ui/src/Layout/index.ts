@@ -10,6 +10,5 @@ export type {
   SpacerProps,
   SpacingStep,
   StackMeasure,
-  StackOwnProps,
   StackProps,
 } from './Layout.js';

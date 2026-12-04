@@ -154,6 +154,27 @@ function owns(entry: Entry, target: EventTarget | null): boolean {
 }
 
 /** The topmost surface a key or a press at `target` belongs to. */
+/**
+ * The surfaces that take Escape without being on the stack (`useEscapeWithin`),
+ * by their root. Kept apart from the shared stack, which another copy of this
+ * module may have made first.
+ */
+const withinRoots = new Set<() => HTMLElement | null>();
+
+/**
+ * Whether Escape at `target` belongs to an off-stack surface that stands
+ * INSIDE `entry`'s panel: an editor open in a dialog closes before the dialog.
+ */
+function heldWithin(entry: Entry, target: EventTarget | null): boolean {
+  const panel = entry.panel();
+  if (!panel || !(target instanceof Node)) return false;
+  for (const root of withinRoots) {
+    const surface = root();
+    if (surface && surface.contains(target) && panel.contains(surface)) return true;
+  }
+  return false;
+}
+
 function topOwning(target: EventTarget | null): Entry | undefined {
   let found: Entry | undefined;
   for (const entry of shared.entries) {
@@ -239,6 +260,8 @@ function onKeyDown(event: KeyboardEvent): void {
     if (event.defaultPrevented) return;
     const entry = topOwning(event.target);
     if (!entry) return;
+    // An off-stack surface inside this one answers first, from its own listener.
+    if (heldWithin(entry, event.target)) return;
     // Handled whether or not it closes: a modal that refuses to close right
     // now still owns the key, and nothing beneath it may take it instead.
     event.preventDefault();
@@ -617,9 +640,11 @@ export function useBodyScrollLock(active: boolean): void {
  * Escape for a surface that is NOT on the stack: a side panel beside the
  * content, the shell's aside. Heard at the document after everything inside,
  * so a control that answers Escape itself prevents the default first; only a
- * press from inside `root` counts, and none while any layer is open, because
- * the stack's topmost entry owns Escape then, whichever listener the document
- * happens to call first.
+ * press from inside `root` counts, and none while a layer is open over it,
+ * because the stack's topmost entry owns Escape then, whichever listener the
+ * document happens to call first. A layer the surface stands INSIDE (an
+ * editor open in a dialog) is under it, not over it: the surface answers
+ * first, and the stack leaves that press to it.
  */
 export function useEscapeWithin(
   root: RefObject<HTMLElement | null>,
@@ -632,16 +657,23 @@ export function useEscapeWithin(
     const surface = root.current;
     if (!active || !surface) return undefined;
     const doc = surface.ownerDocument;
+    const current = () => root.current;
+    withinRoots.add(current);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return;
       if (!(event.target instanceof Node) || !surface.contains(event.target)) return;
-      // A REGION MODAL beside this surface does not own its Escape; any other layer does.
-      if (shared.entries.some((entry) => owns(entry, event.target)) || !handler.current) return;
+      // A REGION MODAL beside this surface does not own its Escape, nor does a
+      // layer this surface stands inside; any other layer does.
+      const over = (entry: Entry) => owns(entry, event.target) && !entry.panel()?.contains(surface);
+      if (shared.entries.some(over) || !handler.current) return;
       event.preventDefault();
       handler.current();
     };
     doc.addEventListener('keydown', onKeyDown);
-    return () => doc.removeEventListener('keydown', onKeyDown);
+    return () => {
+      withinRoots.delete(current);
+      doc.removeEventListener('keydown', onKeyDown);
+    };
   }, [active, root]);
 }
 

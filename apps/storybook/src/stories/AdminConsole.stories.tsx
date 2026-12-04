@@ -14,6 +14,8 @@ import {
   AppShell,
   Avatar,
   BrandLockup,
+  CompactNav,
+  CompactNavItem,
   Button,
   DataGrid,
   FilterBand,
@@ -30,6 +32,9 @@ import {
   TableStatusCell,
   Tabs,
   Tag,
+  Text,
+  useAppShell,
+  type AppShellRailShape,
   type DataGridColumn,
 } from '@crewlethq/ui';
 
@@ -63,6 +68,8 @@ function Rail({ place, onPlace }: { place: Place; onPlace: (place: Place) => voi
       onPlace(to);
     },
   });
+  // Folded, the same places are drawn as marks.
+  const compact = useAppShell().rail === 'compact';
   return (
     <AppShell.Rail
       header={<BrandLockup name="Northwind" mark={<Avatar name="Northwind" size="sm" decorative />} />}
@@ -82,6 +89,14 @@ function Rail({ place, onPlace }: { place: Place; onPlace: (place: Place) => voi
         />
       }
     >
+      {compact ? (
+        <CompactNav label="Organization">
+          <CompactNavItem label="Companies" icon={<BuildingComplexGlyph size="sm" />} {...go('companies')} />
+          <CompactNavItem label="Billing" icon={<CoinsGlyph size="sm" />} {...go('billing')} />
+          <CompactNavItem label="Security" icon={<ShieldGlyph size="sm" />} {...go('security')} />
+          <CompactNavItem label="Account" icon={<UserGlyph size="sm" />} {...go('profile')} />
+        </CompactNav>
+      ) : (
       <SidebarNav label="Organization" emphasis="weight">
         <NavItem
           label="Organization"
@@ -97,6 +112,7 @@ function Rail({ place, onPlace }: { place: Place; onPlace: (place: Place) => voi
         <NavItem label="Security" icon={<ShieldGlyph size="sm" />} {...go('security')} />
         <NavItem label="Your account" icon={<UserGlyph size="sm" />} {...go('profile')} />
       </SidebarNav>
+      )}
     </AppShell.Rail>
   );
 }
@@ -187,7 +203,7 @@ function CompaniesPage() {
             />
           }
         />
-        <FilterBand bleed label="Search companies" trailing={`${rows.length} of ${COMPANIES.length}`}>
+        <FilterBand bleed label="Search companies" count={`${rows.length} of ${COMPANIES.length}`}>
           <Input
             type="search"
             aria-label="Search companies"
@@ -288,22 +304,28 @@ function SecurityPage() {
           description="Sign in through your identity provider."
           disabledReason="Single sign-on is part of the Max plan."
           labels={{ open: 'Set up' }}
-        >
-          <span />
-        </SettingsList.Row>
+        />
       </SettingsList>
     </>
   );
 }
 
-function Console({ start }: { start: Place }) {
+function Console({ start, foldable = false }: { start: Place; foldable?: boolean }) {
   const [place, setPlace] = useState<Place>(start);
+  const [rail, setRail] = useState<AppShellRailShape>('full');
   return (
     <AppShell
       variant="admin"
       sidebar={<Rail place={place} onPlace={setPlace} />}
-      topbar={<AppShell.Topbar narrowOnly title="Northwind" />}
+      // The page's own title is the h1, so the narrow bar names the organization in plain words.
+      topbar={
+        <AppShell.Topbar narrowOnly>
+          <Text>Northwind</Text>
+        </AppShell.Topbar>
+      }
       navigationKey={place}
+      rail={foldable ? rail : undefined}
+      onRailChange={foldable ? setRail : undefined}
     >
       {place === 'companies' || place === 'members' || place === 'billing' ? <CompaniesPage /> : <SecurityPage />}
     </AppShell>
@@ -315,6 +337,13 @@ export const ListPage: Story = { render: () => <Console start="companies" /> };
 
 /** A settings page: rows between hairlines, each with one action, and an editor that opens in its row. */
 export const SettingsPage: Story = { render: () => <Console start="security" /> };
+
+/**
+ * With `onRailChange` the admin rail folds like any other: the fold control
+ * stands in the head's corner on the dark palette, and lifts while the rail is
+ * pointed at.
+ */
+export const Foldable: Story = { render: () => <Console start="companies" foldable /> };
 
 /** Under the shell breakpoint the rail is a drawer, and the bar that carries its toggle is drawn. */
 export const Narrow: Story = {

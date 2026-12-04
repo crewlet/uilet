@@ -823,7 +823,7 @@
 
 .crewlet-sidebar-nav--weight .crewlet-nav-item__children,
 .crewlet-sidebar-nav--weight .crewlet-nav-item__children:has(.crewlet-nav-item__row[aria-current='page']) {
-  gap: 0;
+  --crewlet-nav-children-gap: 0px;
   border-left-color: transparent;
 }
 

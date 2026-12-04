@@ -62,9 +62,7 @@ function Rows() {
         description="Sign in through your identity provider."
         disabledReason="Single sign-on is part of the Max plan."
         labels={{ open: 'Set up' }}
-      >
-        <span />
-      </SettingsList.Row>
+      />
     </SettingsList>
   );
 }

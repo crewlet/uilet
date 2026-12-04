@@ -20,7 +20,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { breakpoint } from '@crewlethq/tokens';
+import { BRAND_SCOPE_CLASS, BRAND_SCOPE_LAYER_CLASS, breakpoint } from '@crewlethq/tokens';
 import { ChevronUpGlyph, ChevronsLeftGlyph, ChevronsRightGlyph, MenuGlyph } from '@crewlethq/icons/glyphs';
 import { IconButton } from '../IconButton/index.js';
 import { Kbd, ariaKeyshortcuts, isApplePlatform } from '../Kbd/index.js';
@@ -31,7 +31,6 @@ import { cx } from '../utils/cx.js';
 import { returnFocus } from '../utils/focusModality.js';
 import type { Tone } from '../utils/tone.js';
 import { useMediaMatch } from '../MediaMatch/index.js';
-import { BrandScope } from '../BrandScope/index.js';
 import { AccountRow } from './AccountRow.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 import { ResizeHandle } from './ResizeHandle.js';
@@ -109,9 +108,6 @@ export function useAppShell(): AppShellContextValue {
 
 /** The shell's two builds: the frame with its floating sheet, and the organization console. */
 export type AppShellVariant = 'workspace' | 'admin';
-
-/** The admin rail sets no brand: its scope only pins the dark palette. */
-const NO_BRAND = {};
 
 export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
@@ -548,9 +544,11 @@ export function AppShell({
              */}
             {admin ? (
               // Everything the rail draws stands on the dark palette, the fold control included.
-              <BrandScope colors={NO_BRAND} mode="dark" className="crewlet-app-shell__rail-ground">
-                {railContent}
-              </BrandScope>
+              // The tokens' mode-pinned scope, by its own two classes: an outer
+              // element that pins the mode and the layer its palette lands on.
+              <div className={cx(BRAND_SCOPE_CLASS, 'crewlet-app-shell__rail-scope')} data-mode="dark">
+                <div className={cx(BRAND_SCOPE_LAYER_CLASS, 'crewlet-app-shell__rail-ground')}>{railContent}</div>
+              </div>
             ) : (
               railContent
             )}

@@ -6,7 +6,13 @@ export interface FilterBandProps extends Omit<HTMLAttributes<HTMLDivElement>, 'a
   label: string;
   /** The field, and any filters beside it. */
   children?: ReactNode;
-  /** What stands at the band's end: a count of what matched, a view switch. */
+  /**
+   * How many the list holds or how many matched ("3 of 124"), at the band's
+   * end. It is a polite status, so a reader who cannot see the list change
+   * hears the new count as they type.
+   */
+  count?: ReactNode;
+  /** A control at the band's end, after the count: a view switch. */
   trailing?: ReactNode;
   /**
    * Reaches the band past the page's inline inset to both of its edges, as a
@@ -22,8 +28,14 @@ export interface FilterBandProps extends Omit<HTMLAttributes<HTMLDivElement>, 'a
  * A SEARCH LANDMARK, named by what it searches, so a reader can jump to the
  * field from anywhere on the page. Every control keeps its own tab stop: a
  * field takes the arrows for its caret, so this is not a `Toolbar`.
+ *
+ * BESIDE `DataViewToolbar`. That is the driven row of a `DataView` (search,
+ * the filters a reader adds, the sort, its own chips row), with its state in
+ * the view. This is only the ground: a page that keeps its own query puts a
+ * field in it over a `DataGrid` or a list, and a page that wants a
+ * `DataViewToolbar` on the band's ground puts the toolbar in it as its child.
  */
-export function FilterBand({ label, trailing, bleed = false, className, children, ...rest }: FilterBandProps) {
+export function FilterBand({ label, count, trailing, bleed = false, className, children, ...rest }: FilterBandProps) {
   return (
     <div
       {...rest}
@@ -32,7 +44,17 @@ export function FilterBand({ label, trailing, bleed = false, className, children
       className={cx('crewlet-filter-band', bleed && 'crewlet-filter-band--bleed', className)}
     >
       <div className="crewlet-filter-band__controls">{children}</div>
-      {trailing ? <div className="crewlet-filter-band__trailing">{trailing}</div> : null}
+      {count !== undefined || trailing ? (
+        <div className="crewlet-filter-band__trailing">
+          {/* Always in the tree while a count is given, so a change of its words is announced. */}
+          {count !== undefined ? (
+            <span role="status" className="crewlet-filter-band__count">
+              {count}
+            </span>
+          ) : null}
+          {trailing}
+        </div>
+      ) : null}
     </div>
   );
 }

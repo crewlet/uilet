@@ -1725,7 +1725,9 @@ describe('the organization console', () => {
     expect(scope.getAttribute('data-mode')).toBe('dark');
     // The whole rail is inside it, and it still holds the page's navigation landmark.
     expect(scope.contains(screen.getByRole('navigation', { name: 'Organization' }))).toBe(true);
-    expect(scope.querySelector('.crewlet-app-shell__rail-ground')).not.toBeNull();
+    // The tokens' scope by its own two classes: the layer is the scope's child and the rail's ground.
+    const ground = scope.querySelector(':scope > .crewlet-brand-scope__layer')!;
+    expect(ground.classList.contains('crewlet-app-shell__rail-ground')).toBe(true);
     // The page is outside the scope, so it keeps the reader's own mode.
     expect(scope.contains(screen.getByRole('main'))).toBe(false);
     unmount();
@@ -1755,12 +1757,68 @@ describe('the organization console', () => {
     }
   });
 
-  test('the rail is on the dark frame whatever the page is in', () => {
-    const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), 'dark', 'AppShell/AppShell.css');
+  test('the rail is on the dark frame on a light page and on a dark one', () => {
+    // The ground reads the frame token, which the scope pinned round it re-declares at its dark value.
+    const sheet = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'AppShell.css'), 'utf8');
+    const ground = /\n\.crewlet-app-shell__rail-ground \{([^}]*)\}/.exec(sheet)?.[1] ?? '';
+    expect(ground).toMatch(/background:\s*var\(--color-surface-frame\)/);
+    expect(ground).toMatch(/color-scheme:\s*dark/);
+
+    const scopeSheet = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), '../../../tokens/dist/css/brand-scope.css'),
+      'utf8',
+    );
+    // The pinned scope restates the dark palette's own values, which the layer's tokens fall back to.
+    const pinned = /\n\.crewlet-brand-scope\[data-mode="dark"\] \{([^}]*)\}/.exec(scopeSheet)?.[1] ?? '';
+    const declared = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(pinned)?.[1]?.trim();
+    expect(declared('--crewlet-theme-color-surface-frame')).toBe(themes.dark.color.surface.frame);
+    expect(declared('--crewlet-theme-color-text-primary')).toBe(themes.dark.color.text.primary);
+    expect(scopeSheet).toMatch(/--color-surface-frame:\s*var\(--crewlet-brand-ground, var\(--crewlet-theme-color-surface-frame\)\)/);
+    expect(themes.light.color.surface.frame).not.toBe(themes.dark.color.surface.frame);
+
+    // And on either page the ground paints whatever that token resolves to.
+    for (const theme of ['light', 'dark'] as const) {
+      const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), theme, 'AppShell/AppShell.css');
+      try {
+        const { container, unmount } = render(console_('admin'));
+        const drawn = container.querySelector('.crewlet-app-shell__rail-ground')!;
+        expect(channels(getComputedStyle(drawn).backgroundColor), theme).toEqual(parseHex(themes[theme].color.surface.frame));
+        expect(getComputedStyle(container.querySelector('.crewlet-app-shell__rail-scope')!).display, theme).toBe('contents');
+        unmount();
+      } finally {
+        uninstall();
+      }
+    }
+  });
+
+  test('a foldable admin rail keeps its fold control inside the scope, centred on the head', () => {
+    const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), 'light', 'AppShell/AppShell.css');
     try {
-      const { container } = render(console_('admin'));
-      const ground = container.querySelector('.crewlet-app-shell__rail-ground')!;
-      expect(channels(getComputedStyle(ground).backgroundColor)).toEqual(parseHex(themes.dark.color.surface.frame));
+      const { container } = render(
+        <AppShell
+          variant="admin"
+          onRailChange={() => {}}
+          sidebar={
+            <AppShell.Rail header={<span>Northwind</span>}>
+              <SidebarNav label="Organization">
+                <NavItem label="Companies" href="/companies" current />
+              </SidebarNav>
+            </AppShell.Rail>
+          }
+        >
+          <p>Screen</p>
+        </AppShell>,
+      );
+      const fold = container.querySelector('.crewlet-app-shell__fold')!;
+      expect(fold.closest('.crewlet-brand-scope')?.getAttribute('data-mode')).toBe('dark');
+      // No inset stands over the admin head, so the control centres on the bar's height alone.
+      const bar = parseInt(size.shell.topbar, 10);
+      const target = parseInt(size.targetMin, 10);
+      expect(px(fold, 'top')).toBe((bar - target) / 2);
+      expect(px(container.querySelector('.crewlet-app-shell__rail-head')!, 'padding-top')).toBe(0);
+      // The control lifts while the rail is pointed at, wherever in the rail it stands.
+      const sheet = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'AppShell.css'), 'utf8');
+      expect(sheet).toMatch(/\.crewlet-app-shell__rail:hover \.crewlet-app-shell__fold > \.crewlet-icon-btn:not\(:hover\)/);
     } finally {
       uninstall();
     }

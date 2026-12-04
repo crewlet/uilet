@@ -838,7 +838,7 @@
   color: var(--color-text-tertiary);
 }
 
-.crewlet-app-shell__rail:hover > .crewlet-app-shell__fold > .crewlet-icon-btn:not(:hover) {
+.crewlet-app-shell__rail:hover .crewlet-app-shell__fold > .crewlet-icon-btn:not(:hover) {
   color: var(--color-text-secondary);
 }
 
@@ -1302,13 +1302,21 @@ button.crewlet-account-row__who:focus-visible {
   border-radius: 0;
 }
 
-/* The rail's ground: the pinned dark frame, filling the rail under its content. */
+/* The scope draws no box: it pins the mode, and its layer is the rail's ground. */
+.crewlet-app-shell__rail-scope {
+  display: contents;
+}
+
+/* The rail's ground: the pinned dark frame, filling the rail under its content,
+   with the dark palette's ink and native controls. */
 .crewlet-app-shell__rail-ground {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   background: var(--color-surface-frame);
+  color: var(--color-text-primary);
+  color-scheme: dark;
 }
 
 /* The dark frame is the page's own ground in dark, so a hairline says where the rail ends. */
@@ -1316,10 +1324,15 @@ button.crewlet-account-row__who:focus-visible {
   border-right: 1px solid var(--color-border-default);
 }
 
-/* No inset stands over the head here: it takes the bar's height and the nav's own gutter. */
+/* No inset stands over the head here: it is the bar's height, and the fold
+   control centres on that height with it. */
 .crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__rail-head {
   min-height: var(--crewlet-app-shell-topbar);
-  padding: var(--spacing-3) var(--size-nav-gutter) var(--spacing-2);
+  padding-top: 0;
+}
+
+.crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__fold {
+  top: calc((var(--crewlet-app-shell-topbar) - var(--size-target-min)) / 2);
 }
 
 /*

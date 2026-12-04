@@ -20,7 +20,7 @@ type Story = StoryObj<typeof FilterBand>;
 function Band() {
   const [query, setQuery] = useState('');
   return (
-    <FilterBand label="Search members" trailing={query ? '3 of 124' : '124 members'}>
+    <FilterBand label="Search members" count={query ? '3 of 124' : '124 members'}>
       <Input
         type="search"
         aria-label="Search members"
@@ -33,7 +33,7 @@ function Band() {
   );
 }
 
-/** A field alone takes a field's width, and the count stands at the band's end. */
+/** A field alone takes a field's width. The count at the band's end is a polite status, so it is heard as it changes. */
 export const Basic: Story = { render: () => <Band /> };
 
 /** A filter beside the field. Each control keeps its own tab stop. */

@@ -193,7 +193,7 @@
   max-width: var(--size-measure-narrow);
 }
 
-.crewlet-stack--measure-prose {
+.crewlet-stack--measure-normal {
   max-width: var(--size-measure);
 }
 

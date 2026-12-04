@@ -15,13 +15,33 @@ afterEach(cleanup);
 
 test('it is a search landmark named by its label, holding the field and what stands at its end', () => {
   render(
-    <FilterBand label="Search members" trailing="3 of 124">
+    <FilterBand label="Search members" count="3 of 124" trailing={<button type="button">Grid</button>}>
       <Input type="search" aria-label="Search members" />
     </FilterBand>,
   );
   const band = screen.getByRole('search', { name: 'Search members' });
   expect(within(band).getByRole('searchbox', { name: 'Search members' })).toBeDefined();
-  expect(within(band).getByText('3 of 124')).toBeDefined();
+  expect(within(band).getByRole('button', { name: 'Grid' })).toBeDefined();
+});
+
+test('the count is a polite status that stays in the tree, so a change of its words is announced', () => {
+  const { rerender } = render(<FilterBand label="Search members" count="124 members" />);
+  const status = screen.getByRole('status');
+  expect(status.textContent).toBe('124 members');
+  rerender(<FilterBand label="Search members" count="3 of 124" />);
+  // The same element, with new words: what a live region needs to speak.
+  expect(screen.getByRole('status')).toBe(status);
+  expect(status.textContent).toBe('3 of 124');
+});
+
+test('a control at the band\'s end is not inside the status', () => {
+  render(<FilterBand label="Search members" count="124" trailing={<button type="button">Grid</button>} />);
+  expect(screen.getByRole('status').contains(screen.getByRole('button', { name: 'Grid' }))).toBe(false);
+});
+
+test('a band with no count draws no status', () => {
+  render(<FilterBand label="Search members" />);
+  expect(screen.queryByRole('status')).toBeNull();
 });
 
 test('every control keeps its own tab stop: it is not a toolbar', () => {
@@ -75,7 +95,7 @@ test('a band with a field and a count carries no accessibility violation', async
   const { container } = render(
     <main>
       <h1>Members</h1>
-      <FilterBand label="Search members" trailing="124 members">
+      <FilterBand label="Search members" count="124 members">
         <Input type="search" aria-label="Search members" />
       </FilterBand>
     </main>,

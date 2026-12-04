@@ -118,3 +118,21 @@ export const AsAList: Story = {
     </Stack>
   ),
 };
+
+/**
+ * A STACK HELD TO A READING MEASURE (`measure`): a form's fields on a wide
+ * page start at the page's edge and stop at the measure, instead of running
+ * the page's width. `narrow`, `normal` and `wide` are the measures `Text` and
+ * `Prose` name.
+ */
+export const OnAMeasure: Story = {
+  render: () => (
+    <Stack gap={3}>
+      {(['narrow', 'normal', 'wide'] as const).map((measure) => (
+        <Stack key={measure} measure={measure} style={{ border: '1px dashed var(--color-border-default)' }}>
+          <span>{measure}</span>
+        </Stack>
+      ))}
+    </Stack>
+  ),
+};

@@ -1,13 +1,6 @@
-import {
-  createElement,
-  useId,
-  useRef,
-  useState,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { createElement, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { Button } from '../Button/index.js';
+import { useEscapeWithin } from '../Layer/index.js';
 import { cx } from '../utils/cx.js';
 import { returnFocus } from '../utils/focusModality.js';
 import { headingTag, useHeadingLevel, type HeadingLevel } from '../utils/headingLevel.js';
@@ -39,13 +32,15 @@ export function SettingsList({ className, children, ...rest }: SettingsListProps
 
 /** Every string a row draws itself. */
 export interface SettingsListRowLabels {
-  /** The action that opens the row's editor. */
+  /**
+   * The action that opens and closes the row's editor. One word in both
+   * states: `aria-expanded` says which it is, and a name that changed with it
+   * would say it twice.
+   */
   open: string;
-  /** The same action while the editor is open. */
-  close: string;
 }
 
-export const SETTINGS_LIST_ROW_LABELS: SettingsListRowLabels = { open: 'Edit', close: 'Close' };
+export const SETTINGS_LIST_ROW_LABELS: SettingsListRowLabels = { open: 'Edit' };
 
 /** What an editor drawn as a function is handed. */
 export interface SettingsListRowRender {
@@ -66,8 +61,8 @@ export interface SettingsListRowProps extends Omit<HTMLAttributes<HTMLDivElement
   value?: ReactNode;
   /**
    * The row's editor, revealed inline under the row by its action. As a
-   * function it is handed `close`. With an editor the row draws its own
-   * action; without one, pass `action`.
+   * function it is handed `close`. With an editor, or while held
+   * (`disabledReason`), the row draws its own action; otherwise pass `action`.
    */
   children?: ((row: SettingsListRowRender) => ReactNode) | ReactNode;
   /** The row's action when it opens nothing inline: a link drawn as a button ("Manage"). */
@@ -78,9 +73,12 @@ export interface SettingsListRowProps extends Omit<HTMLAttributes<HTMLDivElement
   defaultExpanded?: boolean | undefined;
   /** Every open and close of the editor. */
   onExpandedChange?: ((expanded: boolean) => void) | undefined;
-  /** Why the editor cannot be opened now: said on the action, which stays reachable. */
+  /**
+   * Why the setting cannot be changed now: the row draws its action held,
+   * with the reason, and it stays reachable. It needs no editor to hold.
+   */
   disabledReason?: string | undefined;
-  /** The action's words: "Edit" and "Close" by default; `open` is often "Add", "Expand" or "Manage". */
+  /** The action's word: "Edit" by default; often "Add", "Expand" or "Set up". */
   labels?: Partial<SettingsListRowLabels> | undefined;
 }
 
@@ -88,10 +86,14 @@ export interface SettingsListRowProps extends Omit<HTMLAttributes<HTMLDivElement
  * One setting: its name, a sentence, how it stands, and one action at the
  * row's end.
  *
- * THE ACTION IS A DISCLOSURE. It says `aria-expanded` and names the editor it
- * controls, the editor is a region named by the setting, and it opens under
- * its own row, so the reader never loses the setting they are changing.
- * Escape inside the editor closes it and returns focus to the action.
+ * THE ACTION IS A DISCLOSURE. It says `aria-expanded`, names the editor it
+ * controls and is named by its word and the setting ("Edit Display name"),
+ * the editor is a region named by the setting, and it opens under its own
+ * row, so the reader never loses the setting they are changing.
+ *
+ * ESCAPE INSIDE THE EDITOR closes it and returns focus to the action, unless
+ * a control inside answered the key or a layer is open: a select's list or a
+ * menu opened from the editor closes first, and the draft stays.
  */
 export function SettingsListRow({
   label,
@@ -114,9 +116,10 @@ export function SettingsListRow({
   const level = useHeadingLevel();
   const [own, setOwn] = useState(defaultExpanded);
   const toggle = useRef<HTMLButtonElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
   const expandable = children !== undefined && children !== null && children !== false;
-  const open = expandable && (expanded ?? own);
   const held = disabledReason !== undefined;
+  const open = expandable && !held && (expanded ?? own);
 
   const set = (next: boolean) => {
     if (expanded === undefined) setOwn(next);
@@ -127,13 +130,8 @@ export function SettingsListRow({
     returnFocus(toggle.current);
   };
 
-  // Escape closes the editor unless a control inside it answered the key first.
-  const keys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  };
+  // Heard at the document after everything inside, and not while a layer owns the key.
+  useEscapeWithin(editor, close, open);
 
   const heading = createElement(
     headingTag(headingLevel ?? level),
@@ -157,40 +155,39 @@ export function SettingsListRow({
           {description ? <p className="crewlet-settings-list__description">{description}</p> : null}
           {value ? <div className="crewlet-settings-list__value">{value}</div> : null}
         </div>
-        {expandable || action ? (
+        {expandable || held || action ? (
           <div className="crewlet-settings-list__action">
             {action}
-            {expandable ? (
+            {expandable || held ? (
               <Button
                 ref={toggle}
+                id={`${id}-action`}
                 type="button"
                 variant="secondary"
                 size="small"
-                aria-expanded={open}
-                aria-controls={`${id}-editor`}
-                aria-describedby={`${id}-label`}
+                aria-expanded={expandable ? open : undefined}
+                aria-controls={expandable ? `${id}-editor` : undefined}
+                aria-labelledby={`${id}-action ${id}-label`}
                 disabledReason={disabledReason}
                 tooltip={held}
                 onClick={() => {
                   if (!held) set(!open);
                 }}
               >
-                {open ? labels.close : labels.open}
+                {labels.open}
               </Button>
             ) : null}
           </div>
         ) : null}
       </div>
       {expandable ? (
-        // The editor's own key: Escape closes it, as it closes any disclosure.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
+          ref={editor}
           id={`${id}-editor`}
           role="region"
           aria-labelledby={`${id}-label`}
           className="crewlet-settings-list__editor"
           hidden={!open}
-          onKeyDown={keys}
         >
           {open ? (typeof children === 'function' ? children({ close }) : children) : null}
         </div>
