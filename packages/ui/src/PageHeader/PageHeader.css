@@ -104,3 +104,37 @@
   flex-wrap: wrap;
   min-height: var(--crewlet-page-header-title-line);
 }
+
+/*
+ * A PAGE THAT NAMES ITSELF (`size="lg"`). With no bar over the page, the title
+ * is the largest thing on it: the display step in bold on the tight leading,
+ * over a sentence at the step above the body. The actions centre on that line.
+ */
+.crewlet-page-header--lg {
+  --crewlet-page-header-title-line: calc(var(--font-size-display) * var(--font-line-height-tight));
+}
+
+.crewlet-page-header--lg .crewlet-page-header__lead {
+  gap: var(--spacing-2);
+}
+
+.crewlet-page-header--lg .crewlet-page-header__title {
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-tight);
+}
+
+.crewlet-page-header--lg .crewlet-page-header__description {
+  font-size: var(--font-size-sm);
+}
+
+/* The sub-pages take a line of their own under the title, whatever the row above holds. */
+.crewlet-page-header__tabs {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin-top: var(--spacing-1);
+}
+
+.crewlet-page-header--lg .crewlet-page-header__tabs {
+  margin-top: var(--spacing-3);
+}

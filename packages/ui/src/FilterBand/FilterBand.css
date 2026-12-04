@@ -1,0 +1,52 @@
+/*
+ * FilterBand: a quiet ground between two hairlines, with the field at its
+ * start and what counts or switches the list at its end.
+ */
+
+.crewlet-filter-band {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  min-width: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-block: 1px solid var(--color-border-default);
+  background: var(--color-surface-subtle);
+}
+
+/*
+ * Across the page: the band takes back the page's inline inset and pads by
+ * it, so the field still starts on the page's own line.
+ */
+.crewlet-filter-band--bleed {
+  --crewlet-filter-band-inset: var(--crewlet-app-shell-page-inset, var(--crewlet-app-shell-inset, 0px));
+
+  margin-inline: calc(var(--crewlet-filter-band-inset) * -1);
+  padding-inline: var(--crewlet-filter-band-inset);
+}
+
+.crewlet-filter-band__controls {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+/* A field alone in the band takes a field's width, not the page's. */
+.crewlet-filter-band__controls > .crewlet-input:only-child {
+  flex: 1 1 auto;
+  max-width: var(--size-measure-narrow);
+}
+
+.crewlet-filter-band__trailing {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--spacing-2);
+  margin-inline-start: auto;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}

@@ -51,11 +51,22 @@ export interface StackProps extends HTMLAttributes<HTMLElement> {
   wrap?: boolean | undefined;
   /** The element to draw. A div by default; a `ul`, a `header`, a `form`. */
   as?: ElementType | undefined;
+  /**
+   * Holds the stack to a reading measure from its start edge: a form's
+   * fields on a wide page, which would otherwise run the page's width.
+   */
+  measure?: StackMeasure | undefined;
   children?: ReactNode;
 }
 
-/** An Inline takes the same props; only the axis and the default align differ. */
-export type InlineProps = StackProps;
+/**
+ * A reading measure a Stack can be held to, in the words `Text` and `Prose`
+ * use: `--size-measure-narrow`, `--size-measure` or `--size-measure-wide`.
+ */
+export type StackMeasure = 'narrow' | 'normal' | 'wide';
+
+/** An Inline takes a Stack's props but the measure; the axis and the default align differ. */
+export type InlineProps = Omit<StackProps, 'measure'>;
 
 /**
  * The gap as a CLASS on the scale, never an inline length.
@@ -94,9 +105,12 @@ function flexClasses(
  * one row pushes the whole column wider than its parent and the page grows a
  * horizontal scrollbar nobody asked for.
  */
-export function Stack({ gap, align, justify, wrap, as: Tag = 'div', className, children, ...rest }: StackProps) {
+export function Stack({ gap, align, justify, wrap, measure, as: Tag = 'div', className, children, ...rest }: StackProps) {
   return (
-    <Tag {...rest} className={flexClasses('crewlet-stack', { gap, align, justify, wrap }, className)}>
+    <Tag
+      {...rest}
+      className={flexClasses('crewlet-stack', { gap, align, justify, wrap }, cx(measure && `crewlet-stack--measure-${measure}`, className))}
+    >
       {children}
     </Tag>
   );

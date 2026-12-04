@@ -1698,3 +1698,170 @@ test("the fill screen's gauge reserves its gutter as the screen's scroller does"
   expect(rule('.crewlet-app-shell__main')).toMatch(/scrollbar-gutter:\s*stable/);
   expect(rule('.crewlet-app-shell__gauge-ruler')).toMatch(/scrollbar-gutter:\s*stable/);
 });
+
+describe('the organization console', () => {
+  const console_ = (variant?: 'admin') => (
+    <AppShell
+      variant={variant}
+      sidebar={
+        <AppShell.Rail header={<span>Northwind</span>}>
+          <SidebarNav label="Organization" emphasis="weight">
+            <NavItem label="Companies" href="/companies" current />
+          </SidebarNav>
+        </AppShell.Rail>
+      }
+      topbar={<AppShell.Topbar narrowOnly title="Northwind" />}
+    >
+      <p>Screen</p>
+    </AppShell>
+  );
+
+  test('the admin rail stands in a scope pinned to the dark palette, and the default rail in none', () => {
+    const { container, unmount } = render(console_('admin'));
+    const shell = container.querySelector('.crewlet-app-shell')!;
+    expect(shell.getAttribute('data-variant')).toBe('admin');
+    const rail = container.querySelector('.crewlet-app-shell__rail')!;
+    const scope = rail.querySelector('.crewlet-brand-scope')!;
+    expect(scope.getAttribute('data-mode')).toBe('dark');
+    // The whole rail is inside it, and it still holds the page's navigation landmark.
+    expect(scope.contains(screen.getByRole('navigation', { name: 'Organization' }))).toBe(true);
+    // The tokens' scope by its own two classes: the layer is the scope's child and the rail's ground.
+    const ground = scope.querySelector(':scope > .crewlet-brand-scope__layer')!;
+    expect(ground.classList.contains('crewlet-app-shell__rail-ground')).toBe(true);
+    // The page is outside the scope, so it keeps the reader's own mode.
+    expect(scope.contains(screen.getByRole('main'))).toBe(false);
+    unmount();
+
+    const plain = render(console_());
+    expect(plain.container.querySelector('.crewlet-app-shell')!.hasAttribute('data-variant')).toBe(false);
+    expect(plain.container.querySelector('.crewlet-brand-scope')).toBeNull();
+  });
+
+  test('the page is flush to the window: no inset, corner or hairline round the sheet', () => {
+    const step = parseInt(breakpoint.shell, 10);
+    for (const theme of ['light', 'dark'] as const) {
+      const uninstall = installAtWidth(step, theme, 'AppShell/AppShell.css');
+      try {
+        const { container, unmount } = render(console_('admin'));
+        const sheet = container.querySelector('.crewlet-app-shell__sheet')!;
+        expect(px(sheet, 'margin-right'), theme).toBe(0);
+        expect(px(sheet, 'margin-top'), theme).toBe(0);
+        expect(px(sheet, 'border-top-width'), theme).toBe(0);
+        expect(px(sheet, 'border-top-left-radius'), theme).toBe(0);
+        // The page starts at the generous inset a settings list is read at.
+        expect(px(container.querySelector('.crewlet-app-shell__content')!, 'padding-left'), theme).toBe(40);
+        unmount();
+      } finally {
+        uninstall();
+      }
+    }
+  });
+
+  test('the rail is on the dark frame on a light page and on a dark one', () => {
+    // The ground reads the frame token, which the scope pinned round it re-declares at its dark value.
+    const sheet = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'AppShell.css'), 'utf8');
+    const ground = /\n\.crewlet-app-shell__rail-ground \{([^}]*)\}/.exec(sheet)?.[1] ?? '';
+    expect(ground).toMatch(/background:\s*var\(--color-surface-frame\)/);
+    expect(ground).toMatch(/color-scheme:\s*dark/);
+
+    const scopeSheet = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), '../../../tokens/dist/css/brand-scope.css'),
+      'utf8',
+    );
+    // The pinned scope restates the dark palette's own values, which the layer's tokens fall back to.
+    const pinned = /\n\.crewlet-brand-scope\[data-mode="dark"\] \{([^}]*)\}/.exec(scopeSheet)?.[1] ?? '';
+    const declared = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(pinned)?.[1]?.trim();
+    expect(declared('--crewlet-theme-color-surface-frame')).toBe(themes.dark.color.surface.frame);
+    expect(declared('--crewlet-theme-color-text-primary')).toBe(themes.dark.color.text.primary);
+    expect(scopeSheet).toMatch(/--color-surface-frame:\s*var\(--crewlet-brand-ground, var\(--crewlet-theme-color-surface-frame\)\)/);
+    expect(themes.light.color.surface.frame).not.toBe(themes.dark.color.surface.frame);
+
+    // And on either page the ground paints whatever that token resolves to.
+    for (const theme of ['light', 'dark'] as const) {
+      const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), theme, 'AppShell/AppShell.css');
+      try {
+        const { container, unmount } = render(console_('admin'));
+        const drawn = container.querySelector('.crewlet-app-shell__rail-ground')!;
+        expect(channels(getComputedStyle(drawn).backgroundColor), theme).toEqual(parseHex(themes[theme].color.surface.frame));
+        expect(getComputedStyle(container.querySelector('.crewlet-app-shell__rail-scope')!).display, theme).toBe('contents');
+        unmount();
+      } finally {
+        uninstall();
+      }
+    }
+  });
+
+  test('a foldable admin rail keeps its fold control inside the scope, centred on the head', () => {
+    const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), 'light', 'AppShell/AppShell.css');
+    try {
+      const { container } = render(
+        <AppShell
+          variant="admin"
+          onRailChange={() => {}}
+          sidebar={
+            <AppShell.Rail header={<span>Northwind</span>}>
+              <SidebarNav label="Organization">
+                <NavItem label="Companies" href="/companies" current />
+              </SidebarNav>
+            </AppShell.Rail>
+          }
+        >
+          <p>Screen</p>
+        </AppShell>,
+      );
+      const fold = container.querySelector('.crewlet-app-shell__fold')!;
+      expect(fold.closest('.crewlet-brand-scope')?.getAttribute('data-mode')).toBe('dark');
+      // No inset stands over the admin head, so the control centres on the bar's height alone.
+      const bar = parseInt(size.shell.topbar, 10);
+      const target = parseInt(size.targetMin, 10);
+      expect(px(fold, 'top')).toBe((bar - target) / 2);
+      expect(px(container.querySelector('.crewlet-app-shell__rail-head')!, 'padding-top')).toBe(0);
+      // The control lifts while the rail is pointed at, wherever in the rail it stands.
+      const sheet = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'AppShell.css'), 'utf8');
+      expect(sheet).toMatch(/\.crewlet-app-shell__rail:hover \.crewlet-app-shell__fold > \.crewlet-icon-btn:not\(:hover\)/);
+    } finally {
+      uninstall();
+    }
+  });
+
+  test('a narrow-only bar is drawn under the shell breakpoint and not at it', () => {
+    const step = parseInt(breakpoint.shell, 10);
+    for (const [width, drawn] of [
+      [step - 1, true],
+      [step, false],
+    ] as const) {
+      const uninstall = installAtWidth(width, 'light', 'AppShell/AppShell.css');
+      try {
+        const { container, unmount } = render(console_('admin'));
+        const bar = container.querySelector('.crewlet-app-shell__topbar')!;
+        expect(bar.classList.contains('crewlet-app-shell__topbar--narrow-only')).toBe(true);
+        expect(getComputedStyle(bar).display === 'none', `at ${width}`).toBe(!drawn);
+        unmount();
+      } finally {
+        uninstall();
+      }
+    }
+  });
+
+  test('a bar that is not narrow-only is drawn at every width', () => {
+    const uninstall = installAtWidth(parseInt(breakpoint.shell, 10), 'light', 'AppShell/AppShell.css');
+    try {
+      const { container } = render(
+        <AppShell topbar={<AppShell.Topbar title="Home" />}>
+          <p>Screen</p>
+        </AppShell>,
+      );
+      expect(getComputedStyle(container.querySelector('.crewlet-app-shell__topbar')!).display).toBe('flex');
+    } finally {
+      uninstall();
+    }
+  });
+
+  test('the admin shell carries no accessibility violation', async () => {
+    const { container } = render(console_('admin'));
+    const results = await axe.run(container, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    });
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+});

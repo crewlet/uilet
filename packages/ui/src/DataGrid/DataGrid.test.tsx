@@ -24,7 +24,7 @@ import {
 } from './index.js';
 import { GRID_REFIT_MARGIN_PX, needsLess, shortColumns, squeezed, widerOf } from './DataGrid.js';
 import { tableTrack } from '../utils/tableTrack.js';
-import { installSheets } from '../../../../apps/ui-tests/src/cascade.js';
+import { installSheets, px } from '../../../../apps/ui-tests/src/cascade.js';
 
 afterEach(cleanup);
 
@@ -1061,4 +1061,30 @@ describe('a flexible column of short values', () => {
     expect(tableTrack({ floor: '8rem' })).toBe('minmax(8rem, 1fr)');
     expect(tableTrack({ short: true, shrink: true })).toBe('fit-content(20%)');
   });
+});
+
+test('a roomy grid says so, draws every row a step taller, and the default says nothing', () => {
+  const uninstall = installSheets('DataGrid/DataGrid.css');
+  try {
+    const grid = (density?: 'roomy') => (
+      <DataGrid
+        aria-label="Companies"
+        density={density}
+        rows={[{ id: 'a', name: 'Northwind Labs' }]}
+        columns={[{ key: 'name', header: 'Name', cell: (row: { name: string }) => row.name }]}
+        rowKey={(row: { id: string }) => row.id}
+      />
+    );
+    const roomy = render(grid('roomy'));
+    expect(roomy.container.querySelector('.crewlet-data-grid')!.getAttribute('data-density')).toBe('roomy');
+    const tall = px(roomy.container.querySelector('.crewlet-data-grid__body .crewlet-data-grid__row')!, 'min-height');
+    roomy.unmount();
+    const plain = render(grid());
+    expect(plain.container.querySelector('.crewlet-data-grid')!.hasAttribute('data-density')).toBe(false);
+    const usual = px(plain.container.querySelector('.crewlet-data-grid__body .crewlet-data-grid__row')!, 'min-height');
+    expect(tall).toBe(48);
+    expect(usual).toBe(36);
+  } finally {
+    uninstall();
+  }
 });

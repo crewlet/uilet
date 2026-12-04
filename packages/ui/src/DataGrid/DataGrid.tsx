@@ -443,9 +443,10 @@ export interface DataGridProps<T> {
   summaryRows?: readonly DataGridSummaryRow[] | undefined;
   /**
    * `compact` draws the head and every row a step shorter, for a grid in a
-   * drawer or a side panel read beside something else.
+   * drawer or a side panel read beside something else. `roomy` draws every
+   * row a step taller, for a page's list of a few records each read by name.
    */
-  density?: 'default' | 'compact' | undefined;
+  density?: 'default' | 'compact' | 'roomy' | undefined;
   /**
    * The rows are on their way: with none yet, the body draws `loadingRows`
    * placeholders (never the empty state); with rows, they stay. Busy either way.
@@ -1484,7 +1485,7 @@ export function DataGrid<T>({
       data-phone-rows={phoneRows === 'compact' ? 'compact' : undefined}
       data-stacked={stacked || undefined}
       data-flush={flush || undefined}
-      data-density={density === 'compact' ? 'compact' : undefined}
+      data-density={density === 'default' ? undefined : density}
       style={gridStyle}
       onPointerDown={onPointerDown}
     >

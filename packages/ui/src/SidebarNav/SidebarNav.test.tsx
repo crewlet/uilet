@@ -1264,3 +1264,62 @@ describe('the dense list', () => {
     expect((await axe.run(view.container, options)).violations.map((v) => v.id)).toEqual([]);
   });
 });
+
+describe('an organization console\'s sections (emphasis="weight")', () => {
+  const sections = (emphasis?: 'weight') => (
+    <SidebarNav label="Organization" emphasis={emphasis}>
+      <NavItem label="Organization" href="/companies" defaultExpanded>
+        <NavItem label="Companies" href="/companies" current />
+        <NavItem label="Members" href="/members" />
+      </NavItem>
+      <NavItem label="Billing" href="/billing" />
+    </SidebarNav>
+  );
+
+  test('the current row is told by weight and ink over a quiet band, with no lift or hairline', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const uninstall = installThemed(theme, 'SidebarNav/SidebarNav.css');
+      try {
+        const { unmount } = render(sections('weight'));
+        const current = getComputedStyle(screen.getByRole('link', { name: 'Companies' }));
+        const other = getComputedStyle(screen.getByRole('link', { name: 'Billing' }));
+        expect(current.fontWeight, theme).toBe('600');
+        expect(other.fontWeight, theme).toBe('400');
+        expect(channels(current.color), theme).toEqual(channels(themes[theme].color.text.primary));
+        expect(channels(other.color), theme).toEqual(channels(themes[theme].color.text.tertiary));
+        expect(channels(current.outlineColor), theme).toEqual({ r: 0, g: 0, b: 0 });
+        expect(current.outlineColor, theme).toMatch(/transparent|, 0\)$/);
+        unmount();
+      } finally {
+        uninstall();
+      }
+    }
+  });
+
+  test('the current row still says aria-current, and the default emphasis is unchanged', () => {
+    const uninstall = installThemed('dark', 'SidebarNav/SidebarNav.css');
+    try {
+      const { container, unmount } = render(sections('weight'));
+      expect(container.querySelector('.crewlet-sidebar-nav--weight')).not.toBeNull();
+      expect(screen.getByRole('link', { name: 'Companies' }).getAttribute('aria-current')).toBe('page');
+      unmount();
+      const plain = render(sections());
+      expect(plain.container.querySelector('.crewlet-sidebar-nav--weight')).toBeNull();
+      // The raised row keeps the medium weight every row has.
+      expect(getComputedStyle(screen.getByRole('link', { name: 'Companies' })).fontWeight).toBe('500');
+    } finally {
+      uninstall();
+    }
+  });
+
+  test('the rows are a list row tall, and nested pages a rail row', () => {
+    const uninstall = installSheets('SidebarNav/SidebarNav.css');
+    try {
+      render(sections('weight'));
+      expect(px(screen.getByRole('link', { name: 'Billing' }), 'min-height')).toBe(36);
+      expect(px(screen.getByRole('link', { name: 'Members' }), 'min-height')).toBe(30);
+    } finally {
+      uninstall();
+    }
+  });
+});

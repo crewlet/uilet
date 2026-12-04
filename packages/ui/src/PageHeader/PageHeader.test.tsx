@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import { installSheets } from '../../../../apps/ui-tests/src/cascade.js';
+import { installSheets, px } from '../../../../apps/ui-tests/src/cascade.js';
 import { ObjectHeader } from '../ObjectHeader/index.js';
 import { HeadingLevelProvider } from '../utils/index.js';
 import { PageHeader } from './index.js';
@@ -109,4 +109,60 @@ test("a header's sentence takes the wide measure, in PageHeader and ObjectHeader
   } finally {
     uninstall();
   }
+});
+
+test('a large head draws the title at the display step in bold, and the default keeps the dense one', () => {
+  const uninstall = installSheets('PageHeader/PageHeader.css');
+  try {
+    const { container } = render(
+      <>
+        <PageHeader title="Coding runs" description="Every run." />
+        <PageHeader size="lg" title="Members" description="Everyone with a role." />
+      </>,
+    );
+    const [dense, large] = [...container.querySelectorAll('.crewlet-page-header__title')] as [Element, Element];
+    const [denseSentence, largeSentence] = [...container.querySelectorAll('.crewlet-page-header__description')] as [Element, Element];
+    expect(px(dense, 'font-size')).toBe(20);
+    expect(getComputedStyle(dense).fontWeight).toBe('600');
+    expect(px(large, 'font-size')).toBe(28);
+    expect(getComputedStyle(large).fontWeight).toBe('700');
+    expect(px(denseSentence, 'font-size')).toBe(13);
+    expect(px(largeSentence, 'font-size')).toBe(14);
+  } finally {
+    uninstall();
+  }
+});
+
+test('tabs take a line of their own after the actions, outside the heading', () => {
+  const uninstall = installSheets('PageHeader/PageHeader.css');
+  try {
+    const { container } = render(
+      <PageHeader
+        title="Members"
+        actions={<button>Invite people</button>}
+        tabs={
+          <div role="tablist" aria-label="Members">
+            <button role="tab" aria-selected="true">
+              Active
+            </button>
+          </div>
+        }
+      />,
+    );
+    const header = container.querySelector('.crewlet-page-header')!;
+    const tabs = container.querySelector('.crewlet-page-header__tabs')!;
+    expect(header.lastElementChild).toBe(tabs);
+    expect(tabs.contains(screen.getByRole('tablist', { name: 'Members' }))).toBe(true);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Members');
+    // The whole row, so it wraps under the title and the actions at every width.
+    expect(getComputedStyle(tabs).flexBasis).toBe('100%');
+    expect(getComputedStyle(tabs).flexShrink).toBe('0');
+  } finally {
+    uninstall();
+  }
+});
+
+test('a head with no tabs draws no row for them', () => {
+  const { container } = render(<PageHeader title="Members" />);
+  expect(container.querySelector('.crewlet-page-header__tabs')).toBeNull();
 });

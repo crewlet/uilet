@@ -838,7 +838,7 @@
   color: var(--color-text-tertiary);
 }
 
-.crewlet-app-shell__rail:hover > .crewlet-app-shell__fold > .crewlet-icon-btn:not(:hover) {
+.crewlet-app-shell__rail:hover .crewlet-app-shell__fold > .crewlet-icon-btn:not(:hover) {
   color: var(--color-text-secondary);
 }
 
@@ -1284,5 +1284,82 @@ button.crewlet-account-row__who:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .crewlet-account-row__who {
     transition: none;
+  }
+}
+
+/*
+ * THE ORGANIZATION CONSOLE (`variant="admin"`): a full-height rail on the dark
+ * palette in both modes, beside a page that is the window's own surface. No
+ * frame shows round the page, so the sheet has no inset, corner or hairline.
+ */
+.crewlet-app-shell[data-variant='admin'] {
+  background: var(--color-surface-background);
+}
+
+.crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__sheet {
+  margin: 0;
+  border-width: 0;
+  border-radius: 0;
+}
+
+/* The scope draws no box: it pins the mode, and its layer is the rail's ground. */
+.crewlet-app-shell__rail-scope {
+  display: contents;
+}
+
+/* The rail's ground: the pinned dark frame, filling the rail under its content,
+   with the dark palette's ink and native controls. */
+.crewlet-app-shell__rail-ground {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--color-surface-frame);
+  color: var(--color-text-primary);
+  color-scheme: dark;
+}
+
+/* The dark frame is the page's own ground in dark, so a hairline says where the rail ends. */
+.crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__rail {
+  border-right: 1px solid var(--color-border-default);
+}
+
+/* No inset stands over the head here: it is the bar's height, and the fold
+   control centres on that height with it. */
+.crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__rail-head {
+  min-height: var(--crewlet-app-shell-topbar);
+  padding-top: 0;
+}
+
+.crewlet-app-shell[data-variant='admin'] .crewlet-app-shell__fold {
+  top: calc((var(--crewlet-app-shell-topbar) - var(--size-target-min)) / 2);
+}
+
+/*
+ * The page reads from its start edge, at twice the shell's inset: the room a
+ * settings list is read at. `--crewlet-app-shell-page-inset` names it, for a
+ * band that reaches to the page's edges. A fill screen keeps the shell's own.
+ */
+.crewlet-app-shell[data-variant='admin']:not(.crewlet-app-shell--fill) .crewlet-app-shell__content {
+  --crewlet-app-shell-page-inset: calc(var(--crewlet-app-shell-inset) * 2);
+  margin: 0;
+  padding-left: var(--crewlet-app-shell-page-inset);
+  padding-right: var(--crewlet-app-shell-page-inset);
+  padding-top: var(--spacing-8);
+}
+
+/* A bar that only carries the drawer's toggle is drawn while the rail is a drawer, below. */
+.crewlet-app-shell__topbar--narrow-only {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .crewlet-app-shell[data-variant='admin']:not(.crewlet-app-shell--fill) .crewlet-app-shell__content {
+    --crewlet-app-shell-page-inset: var(--crewlet-app-shell-inset);
+    padding-top: var(--spacing-5);
+  }
+
+  .crewlet-app-shell__topbar--narrow-only {
+    display: flex;
   }
 }

@@ -37,6 +37,7 @@ export type {
   AppShellRegionValue,
   AppShellToggleProps,
   AppShellTopbarProps,
+  AppShellVariant,
   RailRowCount,
   StaticRailRowProps,
   StaticRailStatusProps,
