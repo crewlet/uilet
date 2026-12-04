@@ -122,7 +122,7 @@ describe('component source', () => {
     const offenders = files
       .filter(({ path }) => !path.endsWith('.css') && !/\.test\.tsx?$/.test(path))
       .filter(({ path }) => !path.endsWith('HumanCheck/turnstile.ts'))
-      .filter(({ text }) => /createElement\(\s*['"]script['"]|<script[\s>]|challenges\.cloudflare\.com/.test(text))
+      .filter(({ text }) => /createElement\(\s*['"]script['"]|<script[\s>]|challenges\.cloudflare\.com/i.test(text))
       .map(({ path }) => path);
     expect(offenders).toEqual([]);
   });
