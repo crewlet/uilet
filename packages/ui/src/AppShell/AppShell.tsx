@@ -31,6 +31,7 @@ import { cx } from '../utils/cx.js';
 import { returnFocus } from '../utils/focusModality.js';
 import type { Tone } from '../utils/tone.js';
 import { useMediaMatch } from '../MediaMatch/index.js';
+import { BrandScope } from '../BrandScope/index.js';
 import { AccountRow } from './AccountRow.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 import { ResizeHandle } from './ResizeHandle.js';
@@ -106,7 +107,20 @@ export function useAppShell(): AppShellContextValue {
   return shell;
 }
 
+/** The shell's two builds: the frame with its floating sheet, and the organization console. */
+export type AppShellVariant = 'workspace' | 'admin';
+
+/** The admin rail sets no brand: its scope only pins the dark palette. */
+const NO_BRAND = {};
+
 export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /**
+   * `admin` is an organization console: the rail is a full-height column on
+   * the dark palette in both modes, and the page is the base surface, flush
+   * to the window, with no floating sheet. `workspace` (the default) keeps
+   * the frame and its sheet.
+   */
+  variant?: AppShellVariant | undefined;
   /**
    * The rail. Normally an `<AppShell.Rail>`; the slot keeps its 0.2.0 name
    * because renaming it would break every consumer for nothing.
@@ -234,6 +248,7 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
 }
 
 export function AppShell({
+  variant = 'workspace',
   sidebar,
   topbar,
   banner,
@@ -265,6 +280,7 @@ export function AppShell({
   children,
   ...rest
 }: AppShellProps) {
+  const admin = variant === 'admin';
   const hasAside = aside !== undefined && aside !== null && aside !== false;
   const hasPeek = peek !== undefined && peek !== null && peek !== false;
   const generatedId = useId();
@@ -446,6 +462,17 @@ export function AppShell({
     </div>
   );
 
+  const railContent = (
+    <>
+      {foldable ? (
+        <RailFold rail={railTarget} onRailChange={onRailChange} keys={railFoldKeys} labels={railFoldLabels} railId={railId} />
+      ) : null}
+      <RailShapeContext.Provider value={railShape}>
+        <RailLeavingContext.Provider value={railLeaving}>{sidebar}</RailLeavingContext.Provider>
+      </RailShapeContext.Provider>
+    </>
+  );
+
   return (
     <AppShellContext.Provider value={shell}>
       <div
@@ -463,6 +490,7 @@ export function AppShell({
         )}
         // The shapes are attributes with one value each, so the stylesheet
         // switches on the host's decision rather than on a media query.
+        data-variant={admin ? 'admin' : undefined}
         data-aside={hasAside ? asideShape : undefined}
         data-peek={hasPeek ? peekShape : undefined}
         data-rail={hasRail ? railShape : undefined}
@@ -516,12 +544,14 @@ export function AppShell({
              * rail swapped between shapes never remounts it and loses focus.
              * It follows the chosen shape, not the one drawn.
              */}
-            {foldable ? (
-              <RailFold rail={railTarget} onRailChange={onRailChange} keys={railFoldKeys} labels={railFoldLabels} railId={railId} />
-            ) : null}
-            <RailShapeContext.Provider value={railShape}>
-              <RailLeavingContext.Provider value={railLeaving}>{sidebar}</RailLeavingContext.Provider>
-            </RailShapeContext.Provider>
+            {admin ? (
+              // Everything the rail draws stands on the dark palette, the fold control included.
+              <BrandScope colors={NO_BRAND} mode="dark" className="crewlet-app-shell__rail-ground">
+                {railContent}
+              </BrandScope>
+            ) : (
+              railContent
+            )}
           </aside>
         ) : null}
         <div ref={sheet} className="crewlet-app-shell__sheet">
@@ -1254,13 +1284,21 @@ export interface AppShellTopbarProps extends Omit<HTMLAttributes<HTMLElement>, '
   titleId?: string | undefined;
   /** What can be done from the chrome: search, an account menu. */
   actions?: ReactNode;
+  /**
+   * Draws the bar only while the rail is a drawer, for a shell whose wide
+   * layout has no bar: it then carries the drawer's toggle and little else.
+   */
+  narrowOnly?: boolean | undefined;
   children?: ReactNode;
 }
 
 /** The page's banner: the drawer toggle, the screen's name, and the actions. */
-export function AppShellTopbar({ title, titleId, actions, className, children, ...rest }: AppShellTopbarProps) {
+export function AppShellTopbar({ title, titleId, actions, narrowOnly = false, className, children, ...rest }: AppShellTopbarProps) {
   return (
-    <header {...rest} className={cx('crewlet-app-shell__topbar', className)}>
+    <header
+      {...rest}
+      className={cx('crewlet-app-shell__topbar', narrowOnly && 'crewlet-app-shell__topbar--narrow-only', className)}
+    >
       <AppShellToggle />
       {title === undefined ? null : (
         <h1 className="crewlet-app-shell__title" id={titleId}>

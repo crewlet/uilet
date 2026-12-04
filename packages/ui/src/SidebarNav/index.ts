@@ -12,5 +12,6 @@ export type {
   NavGroupProps,
   NavItemProps,
   NavLinkProps,
+  SidebarNavEmphasis,
   SidebarNavProps,
 } from './SidebarNav.js';

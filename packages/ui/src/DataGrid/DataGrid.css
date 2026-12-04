@@ -640,6 +640,15 @@ button.crewlet-data-grid__row-link {
   padding-block: 0;
 }
 
+/*
+ * A ROOMY GRID (`density="roomy"`) is a step taller in every row, for a
+ * page's list of a few records, each found by its name and its face. The
+ * head and the type stay.
+ */
+.crewlet-data-grid[data-density='roomy'] .crewlet-data-grid__row {
+  min-height: var(--size-row-lg);
+}
+
 
 .crewlet-data-grid__truncate {
   min-width: 0;

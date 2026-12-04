@@ -2,6 +2,9 @@ import { createElement, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../utils/cx.js';
 import { headingTag, useHeadingLevel, type HeadingLevel } from '../utils/headingLevel.js';
 
+/** The title's step: the dense screen head, or an organization console's page title. */
+export type PageHeaderSize = 'md' | 'lg';
+
 export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** What this screen is. */
   title: ReactNode;
@@ -19,6 +22,17 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   actions?: ReactNode;
   /** Names the heading, for a region that points at it with aria-labelledby. */
   titleId?: string | undefined;
+  /**
+   * `lg` is the head of a page that has no bar over it to say its name: a
+   * large bold title over a sentence at the reading size. `md` (the default)
+   * is the dense head of a screen under a shell's bar.
+   */
+  size?: PageHeaderSize | undefined;
+  /**
+   * The page's sub-pages, on a line of their own under the title: a `Tabs`
+   * with `variant="underline"`, whose rule then closes the head.
+   */
+  tabs?: ReactNode;
 }
 
 /**
@@ -42,6 +56,8 @@ export function PageHeader({
   badges,
   actions,
   titleId,
+  size = 'md',
+  tabs,
   className,
   children,
   ...rest
@@ -53,7 +69,7 @@ export function PageHeader({
     title,
   );
   return (
-    <header {...rest} className={cx('crewlet-page-header', className)}>
+    <header {...rest} className={cx('crewlet-page-header', size === 'lg' && 'crewlet-page-header--lg', className)}>
       <div className="crewlet-page-header__lead">
         <div className="crewlet-page-header__titles">
           {heading}
@@ -63,6 +79,7 @@ export function PageHeader({
         {children}
       </div>
       {actions ? <div className="crewlet-page-header__actions">{actions}</div> : null}
+      {tabs ? <div className="crewlet-page-header__tabs">{tabs}</div> : null}
     </header>
   );
 }

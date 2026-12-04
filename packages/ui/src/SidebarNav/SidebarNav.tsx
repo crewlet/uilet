@@ -57,6 +57,9 @@ import { LockedLabel } from '../LockedLabel/index.js';
 import type { CountTone } from '../Count/index.js';
 import { useUnseenRows, type UnseenSide } from './unseen.js';
 
+/** How a `SidebarNav` marks the row the reader is on. */
+export type SidebarNavEmphasis = 'raised' | 'weight';
+
 export interface SidebarNavProps {
   /**
    * Names the navigation region. A page with two of them ("Sections" and
@@ -75,6 +78,14 @@ export interface SidebarNavProps {
    * go to the first and the last.
    */
   dense?: boolean | undefined;
+  /**
+   * How the row the reader is on is told from the rest. `raised` (the
+   * default) lifts it with a hairline. `weight` is an organization console's
+   * sections: taller rows in the quiet ink at the regular weight, and the
+   * current row semibold in the primary ink over a quiet band, with the
+   * section it is nested under semibold too and no rule beside nested rows.
+   */
+  emphasis?: SidebarNavEmphasis | undefined;
   /**
    * While an `unread` row (not muted) lies wholly outside the view of the scroller
    * holding the list, a pill floats at that edge ("3 unread below"); pressed, it
@@ -350,6 +361,7 @@ function moveInDense(event: KeyboardEvent<HTMLElement>): void {
 export function SidebarNav({
   label,
   dense = false,
+  emphasis = 'raised',
   unreadPills = false,
   unreadPillLabel = pillLabel,
   className,
@@ -364,7 +376,12 @@ export function SidebarNav({
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <nav
       ref={nav}
-      className={cx('crewlet-sidebar-nav', dense && 'crewlet-sidebar-nav--dense', className)}
+      className={cx(
+        'crewlet-sidebar-nav',
+        dense && 'crewlet-sidebar-nav--dense',
+        emphasis === 'weight' && 'crewlet-sidebar-nav--weight',
+        className,
+      )}
       aria-label={label}
       onKeyDown={dense ? moveInDense : undefined}
     >

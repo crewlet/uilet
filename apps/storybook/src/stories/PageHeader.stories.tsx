@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, Count, PageHeader, StatusDot } from '@crewlethq/ui';
+import { Button, Count, PageHeader, StatusDot, Tabs } from '@crewlethq/ui';
 
 /*
  * The head of a screen, in the operator's register: the 20px title over the
@@ -55,5 +55,32 @@ export const ALongTitle: Story = {
     description:
       'Who asked whom, how many messages each exchange carried, and when the last one was answered.',
     actions: <Button size="small">Refresh</Button>,
+  },
+};
+
+/**
+ * A page that names itself (`size="lg"`): a large bold title over a sentence,
+ * its primary action on the title's line, and its sub-pages as underline tabs
+ * on a line of their own, whose rule closes the head.
+ */
+export const LargeWithTabs: Story = {
+  args: {
+    size: 'lg',
+    title: 'Members',
+    description: 'Everyone with a role in this organization.',
+    actions: <Button variant="primary">Invite people</Button>,
+    tabs: (
+      <Tabs
+        variant="underline"
+        ariaLabel="Members"
+        value="active"
+        onValueChange={() => {}}
+        items={[
+          { value: 'active', label: 'Active' },
+          { value: 'invited', label: 'Invited' },
+          { value: 'deactivated', label: 'Deactivated' },
+        ]}
+      />
+    ),
   },
 };

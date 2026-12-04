@@ -783,3 +783,51 @@
 .crewlet-sidebar-nav__unseen--below > .crewlet-sidebar-nav__unseen-pill {
   bottom: var(--spacing-2);
 }
+
+/*
+ * AN ORGANIZATION CONSOLE'S SECTIONS (`emphasis="weight"`). The rows are a
+ * list's height and rest in the quiet ink at the regular weight, so the one
+ * the reader is on is found by its weight and a quiet band, with no hue and no
+ * lift. Nested pages hang under their section with no rule beside them.
+ */
+.crewlet-sidebar-nav--weight .crewlet-nav-item__row {
+  min-height: var(--size-row-md);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.crewlet-sidebar-nav--weight .crewlet-nav-item__row:hover {
+  color: var(--color-text-primary);
+}
+
+.crewlet-sidebar-nav--weight .crewlet-nav-item__row[aria-current='page'] {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The raised row's hairline is not drawn here; a focus ring still is. */
+.crewlet-sidebar-nav--weight .crewlet-nav-item__row[aria-current='page']:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+/* The section the reader's page is nested under reads as the open one. */
+.crewlet-sidebar-nav--weight
+  .crewlet-nav-item:has(> .crewlet-nav-item__children .crewlet-nav-item__row[aria-current='page'])
+  > .crewlet-nav-item__head
+  > .crewlet-nav-item__row {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.crewlet-sidebar-nav--weight .crewlet-nav-item__children,
+.crewlet-sidebar-nav--weight .crewlet-nav-item__children:has(.crewlet-nav-item__row[aria-current='page']) {
+  gap: 0;
+  border-left-color: transparent;
+}
+
+.crewlet-sidebar-nav--weight .crewlet-nav-item__children .crewlet-nav-item__row {
+  min-height: var(--size-nav-row);
+  font-size: var(--font-size-compact);
+}
