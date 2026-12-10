@@ -8,7 +8,7 @@ import { themeScope } from '../themeScope';
  * system draws somebody else's colours.
  *
  * Both themes side by side, because most of these are a fixed hue that has to
- * hold on either ground, Mattermost's, Scaleway's and Sentry's take the text
+ * hold on either ground, Scaleway's and Sentry's take the text
  * colour on the dark ground, as each vendor publishes them for one, and
  * GitHub's, Notion's, OpenCode's, Expo's, DigitalOcean's and OpenAI's are the
  * current text colour and invert with the theme. SSH's key is Crewlet's own drawing,

@@ -27,7 +27,7 @@ const list = (
         label: 'Chat',
         items: [
           { key: 'slack', href: '#slack', mark: <VendorMark vendor="slack" size="md" />, label: 'Slack', status: <StatusDot tone="success">Connected</StatusDot>, selected: true },
-          { key: 'mattermost', href: '#mattermost', mark: <VendorMark vendor="mattermost" size="md" />, label: 'Mattermost' },
+          { key: 'microsoft-teams', href: '#microsoft-teams', mark: <VendorMark vendor="microsoft-teams" size="md" />, label: 'Microsoft Teams' },
         ],
       },
       {

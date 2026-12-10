@@ -66,7 +66,7 @@ export const ACatalogue: Story = {
             meta="1 agent · 1 refused"
             action={<Button variant="primary" size="small">Rotate</Button>}
           />
-          {(['atlassian', 'datadog', 'gitlab', 'mattermost'] as const).map((vendor) => (
+          {(['atlassian', 'datadog', 'discord', 'gitlab'] as const).map((vendor) => (
             <CatalogTile
               key={vendor}
               quiet

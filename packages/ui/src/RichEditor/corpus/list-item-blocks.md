@@ -4,7 +4,7 @@
 
    ```yaml
    mcp_servers:
-     - name: mattermost
+     - name: linear
        command: npx
    ```
 

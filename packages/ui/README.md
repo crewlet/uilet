@@ -1208,7 +1208,7 @@ What to change:
 
 ### Icons
 
-**`@crewlethq/icons` adds the Cloudflare, Linear, PostgreSQL, Sentry and Stripe marks** to `VendorMark` (`cloudflare`, `linear`, `postgresql`, `sentry`, `stripe`), each Simple Icons' drawing from simple-icons 16.35.0 (CC0 1.0) in its brand's hex. Sentry's violet falls under 2:1 on the dark ground, so the dark themes draw it in the text colour, as Sentry publishes its glyph for a dark ground and as Mattermost's already is. The trademark notes name the new owners.
+**`@crewlethq/icons` adds the Cloudflare, Linear, PostgreSQL, Sentry and Stripe marks** to `VendorMark` (`cloudflare`, `linear`, `postgresql`, `sentry`, `stripe`), each Simple Icons' drawing from simple-icons 16.35.0 (CC0 1.0) in its brand's hex. Sentry's violet falls under 2:1 on the dark ground, so the dark themes draw it in the text colour, as Sentry publishes its glyph for a dark ground. The trademark notes name the new owners.
 
 ## Changes in 0.84.2
 

@@ -10,7 +10,7 @@ const GROUPS: DirectoryGroup[] = [
     items: [
       { key: 'crewlet-chat', href: '#chat', mark: <ProductMark product="chat" size="md" soon />, label: 'Crewlet Chat', status: <Tag size="sm" variant="brand" appearance="outline">Soon</Tag> },
       { key: 'slack', href: '#slack', mark: <VendorMark vendor="slack" size="md" />, label: 'Slack', status: <StatusDot tone="success">Connected</StatusDot>, selected: true },
-      { key: 'mattermost', href: '#mattermost', mark: <VendorMark vendor="mattermost" size="md" />, label: 'Mattermost' },
+      { key: 'microsoft-teams', href: '#microsoft-teams', mark: <VendorMark vendor="microsoft-teams" size="md" />, label: 'Microsoft Teams' },
     ],
   },
   {

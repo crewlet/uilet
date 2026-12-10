@@ -104,11 +104,11 @@ export const InASentence: Story = {
         </InlineRef>{' '}
         and{' '}
         <InlineRef
-          href="https://chat.example.com/acme/channels/design-review"
-          kind="Mattermost"
-          mark={<VendorMark vendor="mattermost" />}
+          href="https://discord.com/channels/1300000000000000001/1300000000000000002"
+          kind="Discord"
+          mark={<VendorMark vendor="discord" />}
         >
-          ~design-review
+          #design-review
         </InlineRef>
         . The spec is{' '}
         <InlineRef

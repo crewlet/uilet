@@ -74,7 +74,7 @@ import { VendorMark } from '@crewlethq/icons';
 
 | Prop | Type | Default | Purpose |
 | ---- | ---- | ------- | ------- |
-| `vendor` | `Vendor`: `'app-store-connect' \| 'apple' \| 'apple-ads' \| 'atlassian' \| 'aws' \| 'claude' \| 'clickup' \| 'cloudflare' \| 'copilot' \| 'crewlet' \| 'cursor' \| 'datadog' \| 'digitalocean' \| 'discord' \| 'expo' \| 'figma' \| 'gemini-cli' \| 'github' \| 'github-sign-in' \| 'gitlab' \| 'google' \| 'google-admob' \| 'google-ads' \| 'google-adsense' \| 'google-analytics' \| 'google-cloud' \| 'google-play' \| 'google-search-console' \| 'google-sign-in' \| 'grok' \| 'hermes' \| 'kimi' \| 'linear' \| 'mattermost' \| 'meta' \| 'meta-ads' \| 'microsoft-teams' \| 'notion' \| 'openai' \| 'opencode' \| 'pi' \| 'postgresql' \| 'qwen' \| 'scaleway' \| 'sentry' \| 'slack' \| 'ssh' \| 'stripe' \| 'telegram'` | required | Which mark. |
+| `vendor` | `Vendor`: `'app-store-connect' \| 'apple' \| 'apple-ads' \| 'atlassian' \| 'aws' \| 'claude' \| 'clickup' \| 'cloudflare' \| 'copilot' \| 'crewlet' \| 'cursor' \| 'datadog' \| 'digitalocean' \| 'discord' \| 'expo' \| 'figma' \| 'gemini-cli' \| 'github' \| 'github-sign-in' \| 'gitlab' \| 'google' \| 'google-admob' \| 'google-ads' \| 'google-adsense' \| 'google-analytics' \| 'google-cloud' \| 'google-play' \| 'google-search-console' \| 'google-sign-in' \| 'grok' \| 'hermes' \| 'kimi' \| 'linear' \| 'meta' \| 'meta-ads' \| 'microsoft-teams' \| 'notion' \| 'openai' \| 'opencode' \| 'pi' \| 'postgresql' \| 'qwen' \| 'scaleway' \| 'sentry' \| 'slack' \| 'ssh' \| 'stripe' \| 'telegram'` | required | Which mark. |
 | `size` | as `Glyph` | `'1em'` | How big it draws. |
 | `title` | string | none | Names the mark. Without one it is `aria-hidden`. |
 | `muted` | boolean | `false` | Drains the colour, for an application that is available but not connected. |
@@ -83,7 +83,7 @@ import { VendorMark } from '@crewlethq/icons';
 
 GitHub's (and so Copilot's), Notion's, OpenCode's, Expo's, DigitalOcean's, Cursor's, OpenAI's and Apple's (and so Apple Ads') marks are monochrome by design and take the current text colour, so they read on either theme. That is each vendor's own instruction rather than an exemption: each publishes one mark, black on a light ground and white on a dark one, so a fixed hex would be wrong in one theme whichever was picked.
 
-Mattermost's blue mark, Qwen's blue one, Scaleway's purple one and Sentry's violet one are each drawn for a light ground, and each vendor publishes the same drawing in white or in the text colour for a dark one, which is what the dark themes draw: on the dark ground Mattermost's blue falls under 3:1, Qwen's under 2.5:1, and Scaleway's purple and Sentry's violet under 2:1, and each mark all but disappears.
+Qwen's blue mark, Scaleway's purple one and Sentry's violet one are each drawn for a light ground, and each vendor publishes the same drawing in white or in the text colour for a dark one, which is what the dark themes draw: on the dark ground Qwen's blue falls under 2.5:1, and Scaleway's purple and Sentry's violet under 2:1, and each mark all but disappears.
 
 **Grok, Hermes, Kimi and App Store Connect publish a second drawing for a dark ground** (`svg/vendor/dark/`). The mark mounts both, and `VendorMark.css` shows the one for the document's theme.
 
@@ -156,7 +156,7 @@ Google publishes the gradient G only as a PNG clipped to the G, so `google-sign-
 
 A mark keeps its own viewBox, so one that is not square (Figma's is 2:3) is drawn to fit the square `size` and centred in it, at the aspect ratio the vendor draws. Every drawing fills its viewBox edge to edge, so the marks in a catalogue stand at one weight: GitLab's is cropped to its logo (its press-kit file framed the logo in twice its own width, and drew at half the size of every mark beside it), Crewlet's is the brand mark framed in the square its own extent fits rather than in the wide file's artwork margins, so it draws the slot's full width, and SSH's key is framed the same way.
 
-The marks and the terms on which they may be used are in [`TRADEMARKS.md`](./TRADEMARKS.md), which ships in the package. The Mattermost, Datadog, Notion, Discord, ClickUp, Telegram, Microsoft Teams, Cloudflare, Google Cloud, Linear, PostgreSQL, Scaleway, Sentry and Stripe drawings are Simple Icons' renderings, whose path data is CC0 1.0. The Cloudflare, Google Cloud, Linear, PostgreSQL, Scaleway, Sentry and Stripe drawings are taken from simple-icons 16.35.0, each path unchanged and in the hex that release records for its brand (Scaleway's purple, #4F0599, sourced there to Scaleway's own design system, Ultraviolet).
+The marks and the terms on which they may be used are in [`TRADEMARKS.md`](./TRADEMARKS.md), which ships in the package. The Datadog, Notion, Discord, ClickUp, Telegram, Microsoft Teams, Cloudflare, Google Cloud, Linear, PostgreSQL, Scaleway, Sentry and Stripe drawings are Simple Icons' renderings, whose path data is CC0 1.0. The Cloudflare, Google Cloud, Linear, PostgreSQL, Scaleway, Sentry and Stripe drawings are taken from simple-icons 16.35.0, each path unchanged and in the hex that release records for its brand (Scaleway's purple, #4F0599, sourced there to Scaleway's own design system, Ultraviolet).
 
 `VENDORS` lists every vendor the package draws, the AWS tile and the SSH key among them.
 
