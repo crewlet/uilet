@@ -1,0 +1,214 @@
+/*
+ * The ask dock: a bar at the foot of the page and the panel it opens upward.
+ *
+ * THE PANEL FLOATS ABOVE THE BAR, out of flow, so the dock's own height is
+ * the bar's alone. A shell that reserves the dock's measured height under the
+ * page (AppShell's `foot`) then keeps one reserve whether the panel is open or
+ * not, and opening it never moves the page.
+ *
+ * Rows, headings and the empty line are the listbox register's (Listbox.css);
+ * this owns the bar, the panel's surface, the row's parts and the chips.
+ */
+
+.crewlet-ask-dock {
+  position: relative;
+  box-sizing: border-box;
+  width: min(var(--crewlet-ask-dock-width, 44rem), 100%);
+  margin-inline: auto;
+  font-family: var(--font-family-sans);
+}
+
+/*
+ * The bar: chrome over the page, so the glass surface with a blur behind it.
+ * Its height is the large control step plus its padding, so it grows with
+ * the comfortable control scale.
+ */
+.crewlet-ask-dock__bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: calc(var(--size-control-lg) + var(--spacing-2) * 2);
+  padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) var(--spacing-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(var(--blur-md));
+  box-shadow: var(--shadow-lg);
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+/* The field draws no ring of its own (the command look), so the bar draws it, once, over its boundary. */
+.crewlet-ask-dock__bar:has(.crewlet-input__control:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-inset-offset);
+}
+
+.crewlet-ask-dock.is-open .crewlet-ask-dock__bar {
+  border-color: var(--color-border-selected);
+}
+
+.crewlet-ask-dock__glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-brand-accent-ink);
+}
+
+.crewlet-ask-dock.is-disabled .crewlet-ask-dock__glyph {
+  color: var(--color-text-tertiary);
+}
+
+.crewlet-ask-dock__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.crewlet-ask-dock.is-disabled .crewlet-input__control {
+  cursor: not-allowed;
+}
+
+.crewlet-ask-dock__close {
+  flex: none;
+}
+
+/*
+ * The panel: an opaque card above the bar, as every popover is, scrolling
+ * within the room above the dock rather than running off the top.
+ */
+.crewlet-ask-dock__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--spacing-2));
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  max-height: min(28rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--spacing-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-subtle);
+  box-shadow: var(--shadow-xl);
+  transform-origin: bottom center;
+  animation: crewlet-ask-dock-in var(--motion-duration-base) var(--motion-easing-emphasized);
+}
+
+@keyframes crewlet-ask-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-2));
+  }
+}
+
+.crewlet-ask-dock__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.crewlet-ask-dock__section {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A row: the tile, the title over its line, and the kind at the end. */
+.crewlet-ask-dock__row {
+  gap: var(--spacing-3);
+}
+
+.crewlet-ask-dock__tile {
+  display: inline-flex;
+  flex: none;
+}
+
+.crewlet-ask-dock__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.crewlet-ask-dock__title,
+.crewlet-ask-dock__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crewlet-ask-dock__title {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.crewlet-ask-dock__line,
+.crewlet-ask-dock__kind {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.crewlet-ask-dock__kind {
+  flex: none;
+  white-space: nowrap;
+}
+
+.crewlet-ask-dock__row[aria-disabled='true'] .crewlet-ask-dock__title {
+  color: var(--color-text-tertiary);
+}
+
+/* The chips: what the reader could say, a pill each, reached by the same arrows as the rows. */
+.crewlet-ask-dock__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.crewlet-ask-dock__chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-sm);
+  padding: 0 var(--spacing-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-compact);
+  cursor: pointer;
+}
+
+.crewlet-ask-dock__chip[aria-selected='true'],
+.crewlet-ask-dock__chip:hover {
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+}
+
+.crewlet-ask-dock__empty {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .crewlet-ask-dock__chip[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-ask-dock__bar {
+    transition: none;
+  }
+
+  .crewlet-ask-dock__panel {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .crewlet-ask-dock__bar {
+    background: var(--color-surface-subtle);
+    backdrop-filter: none;
+  }
+}
