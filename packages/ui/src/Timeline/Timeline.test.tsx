@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, render, screen } from '@testing-library/react';
+import axe from 'axe-core';
 import { afterEach, expect, test } from 'vitest';
 import { installCss, installSheets, pseudoElement, px, themeColour } from '../../../../apps/ui-tests/src/cascade.js';
 import { NODE_HUES, type NodeHue } from '../utils/nodeHue.js';
@@ -233,4 +234,41 @@ test('no presentation prop reaches the DOM', () => {
   const list = container.querySelector('ol')!;
   for (const name of ['hue', 'density']) expect(list.getAttribute(name)).toBeNull();
   expect(list.className).toContain('crewlet-timeline--hue-rose');
+});
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of a numbered ledger, so the dot marker cannot move a default.
+  const { container } = render(
+    <Timeline itemLabel="Round" density="compact">
+      <Timeline.Item>Read the brief</Timeline.Item>
+      <Timeline.Item state="danger">Failed to write</Timeline.Item>
+      <Timeline.Item state="active" label={false}>
+        Writing
+      </Timeline.Item>
+    </Timeline>,
+  );
+  expect(container.innerHTML).toMatchSnapshot();
+});
+
+test('a feed draws a dot per entry and reads no number', async () => {
+  const { container } = render(
+    <main>
+      <Timeline marker="dot" aria-label="Recent">
+        <Timeline.Item>Signed in from a new browser</Timeline.Item>
+        <Timeline.Item state="danger">A payment failed</Timeline.Item>
+        <Timeline.Item label="Latest">Token made</Timeline.Item>
+      </Timeline>
+    </main>,
+  );
+  const list = container.querySelector('ol')!;
+  expect(list.classList.contains('crewlet-timeline--dots')).toBe(true);
+  const nodes = [...container.querySelectorAll('.crewlet-timeline__node')];
+  expect(nodes.map((node) => node.textContent)).toEqual(['', '', '']);
+  const items = screen.getAllByRole('listitem');
+  expect(items[0]!.textContent).toBe('Signed in from a new browser');
+  // A label the caller gives is still read.
+  expect(items[2]!.textContent).toBe('LatestToken made');
+  expect(sheet).toMatch(/\.crewlet-timeline--dots \{\s*--crewlet-timeline-node-size: 8px;/);
+  const result = await axe.run(container);
+  expect(result.violations).toEqual([]);
 });

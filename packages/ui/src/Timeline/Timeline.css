@@ -138,6 +138,29 @@
 }
 
 /*
+ * DOTS: a feed rather than a ledger. A small filled node per entry on the
+ * first line's middle, the rail still bracketing each entry's own content.
+ */
+.crewlet-timeline--dots {
+  --crewlet-timeline-node-size: 8px;
+  --crewlet-timeline-node-offset: 7px;
+}
+
+.crewlet-timeline--dots .crewlet-timeline__node {
+  border-color: var(--color-border-strong);
+  background: var(--color-border-strong);
+}
+
+.crewlet-timeline--dots .crewlet-timeline__item--danger .crewlet-timeline__node {
+  border-color: var(--color-feedback-danger);
+  background: var(--color-feedback-danger);
+}
+
+.crewlet-timeline--dots .crewlet-timeline__item--active .crewlet-timeline__node {
+  background: var(--color-brand-accent);
+}
+
+/*
  * A HUE: whose steps these are, in the colour their avatar wears. Each hue
  * pairs its fill with its own ink, which the palette gate measures as a pair.
  */

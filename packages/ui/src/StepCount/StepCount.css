@@ -1,0 +1,58 @@
+/*
+ * Where a run stands, inline in a row: a pip per step, then the count in
+ * words, then the outcome when there is one. Set in the caption's size so it
+ * sits under or beside a row's name.
+ */
+.crewlet-step-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--font-line-height-snug);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.crewlet-step-count__pips {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.crewlet-step-count__pip {
+  width: 10px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.crewlet-step-count__pip--done {
+  background: var(--color-text-secondary);
+}
+
+.crewlet-step-count__pip--current {
+  background: var(--color-brand-accent);
+}
+
+.crewlet-step-count__outcome {
+  font-weight: var(--font-weight-medium);
+}
+
+/* STOPPED: the step it stopped at, and the word, in the danger tone. */
+.crewlet-step-count--failed .crewlet-step-count__pip--current {
+  background: var(--color-feedback-danger);
+}
+
+.crewlet-step-count--failed .crewlet-step-count__outcome {
+  color: var(--color-feedback-danger-ink);
+}
+
+/* FINISHED: every pip and the word in the success tone. */
+.crewlet-step-count--done .crewlet-step-count__pip--done {
+  background: var(--color-feedback-success);
+}
+
+.crewlet-step-count--done .crewlet-step-count__outcome {
+  color: var(--color-feedback-success-ink);
+}

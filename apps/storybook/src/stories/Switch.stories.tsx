@@ -107,3 +107,19 @@ export const Small: Story = {
     );
   },
 };
+
+/**
+ * Locked: a setting fixed where it stands, such as a security mail that cannot
+ * be turned off. A lock after the label, titled with the reason, and the
+ * reason read after the name.
+ */
+export const Locked: Story = {
+  render: () => (
+    <BothThemes>
+      <div style={column}>
+        <Switch label="Sign-in from a new device" checked locked disabledReason="Always on, to keep your account safe" />
+        <Switch label="Weekly summary" defaultChecked />
+      </div>
+    </BothThemes>
+  ),
+};

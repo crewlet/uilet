@@ -26,6 +26,16 @@ export type TimelineDensity =
   /** A handful of short sentences, the steps a dialog lists before somebody confirms them. */
   | 'compact';
 
+/**
+ * What each node draws. `number` is a numbered ledger, the default; `dot` is
+ * a plain feed (an account's recent events), a small dot per entry and no
+ * number, because a feed's entries are not steps a reader counts.
+ */
+export type TimelineMarker = 'number' | 'dot';
+
+/** Which marker the items draw, handed down from the list. */
+const TimelineMarkerContext = createContext<TimelineMarker>('number');
+
 /** The word before an item's number, read but not drawn: "Round 3". */
 const TimelineContext = createContext<string>('Item');
 
@@ -58,6 +68,12 @@ export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
   hue?: NodeHue | undefined;
   /** `compact` tightens each step for a dialog or a card. */
   density?: TimelineDensity | undefined;
+  /**
+   * `dot` draws a dot per entry and no number, for a feed. An entry's own
+   * words say what it is, so no hidden number is read before it either,
+   * unless an item's `label` gives one.
+   */
+  marker?: TimelineMarker | undefined;
 }
 
 /**
@@ -74,31 +90,35 @@ export function Timeline({
   alternating = false,
   hue,
   density = 'comfortable',
+  marker = 'number',
   className,
   children,
   ...rest
 }: TimelineProps) {
   const items = Children.toArray(children).filter(isValidElement);
   return (
-    <TimelineContext.Provider value={itemLabel}>
-      <ol
-        {...rest}
-        className={cx(
-          'crewlet-timeline',
-          alternating && 'crewlet-timeline--alternating',
-          hue !== undefined && 'crewlet-timeline--hued',
-          hue !== undefined && `crewlet-timeline--hue-${hue}`,
-          density === 'compact' && 'crewlet-timeline--compact',
-          className,
-        )}
-      >
-        {items.map((child, index) => (
-          <TimelinePositionContext.Provider key={child.key ?? index} value={index + 1}>
-            {child}
-          </TimelinePositionContext.Provider>
-        ))}
-      </ol>
-    </TimelineContext.Provider>
+    <TimelineMarkerContext.Provider value={marker}>
+      <TimelineContext.Provider value={itemLabel}>
+        <ol
+          {...rest}
+          className={cx(
+            'crewlet-timeline',
+            alternating && 'crewlet-timeline--alternating',
+            hue !== undefined && 'crewlet-timeline--hued',
+            hue !== undefined && `crewlet-timeline--hue-${hue}`,
+            density === 'compact' && 'crewlet-timeline--compact',
+            marker === 'dot' && 'crewlet-timeline--dots',
+            className,
+          )}
+        >
+          {items.map((child, index) => (
+            <TimelinePositionContext.Provider key={child.key ?? index} value={index + 1}>
+              {child}
+            </TimelinePositionContext.Provider>
+          ))}
+        </ol>
+      </TimelineContext.Provider>
+    </TimelineMarkerContext.Provider>
   );
 }
 
@@ -135,6 +155,7 @@ export function TimelineItem({
 }: TimelineItemProps) {
   const itemLabel = useContext(TimelineContext);
   const position = useContext(TimelinePositionContext);
+  const dots = useContext(TimelineMarkerContext) === 'dot';
   if (position === null) {
     throw new Error('Timeline.Item must be rendered inside a Timeline.');
   }
@@ -144,7 +165,7 @@ export function TimelineItem({
    * drawn on each append, which is exactly the thing a reader is told not to
    * expect from a list that only grows at the end.
    */
-  const spoken = label === false ? null : (label ?? `${itemLabel} ${position}`);
+  const spoken = label === false ? null : (label ?? (dots ? null : `${itemLabel} ${position}`));
 
   return (
     <li
@@ -154,7 +175,7 @@ export function TimelineItem({
     >
       <span className="crewlet-timeline__rail">
         <span className="crewlet-timeline__node" aria-hidden>
-          {marker ?? position}
+          {marker ?? (dots ? null : position)}
         </span>
       </span>
       <div className="crewlet-timeline__body">

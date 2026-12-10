@@ -45,7 +45,14 @@ export type TextVariant =
  * mark and never a word. Anything a reader has to make out is tertiary or
  * above, and the package's own stylesheet check refuses the alternative.
  */
-export type TextTone = 'primary' | 'secondary' | 'tertiary';
+export type TextTone = 'primary' | 'secondary' | 'tertiary' | TextStatusTone;
+
+/**
+ * A status's own ink, for a run that reports one: "Failed", "Expires in 3
+ * days", "Paid". The tone's `-ink` step, measured for text. The words must
+ * still say the status, since a hue is never its only carrier.
+ */
+export type TextStatusTone = 'success' | 'warning' | 'danger';
 
 /** Which measure a block of text is bounded to. */
 export type TextMeasure = 'normal' | 'narrow';
@@ -81,6 +88,8 @@ export interface TextProps extends HTMLAttributes<HTMLElement> {
   titleWhenCut?: boolean | undefined;
   /** Bounds the line length, for anything a reader reads rather than scans. */
   measure?: TextMeasure | undefined;
+  /** The machine-readable moment, with `as="time"`: an ISO 8601 date or time. */
+  dateTime?: string | undefined;
 }
 
 /**

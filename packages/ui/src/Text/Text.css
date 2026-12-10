@@ -117,6 +117,18 @@
   color: var(--color-text-tertiary);
 }
 
+.crewlet-text--tone-success {
+  color: var(--color-feedback-success-ink);
+}
+
+.crewlet-text--tone-warning {
+  color: var(--color-feedback-warning-ink);
+}
+
+.crewlet-text--tone-danger {
+  color: var(--color-feedback-danger-ink);
+}
+
 .crewlet-text--mono {
   font-family: var(--font-family-mono);
   /*
