@@ -770,6 +770,13 @@
   pointer-events: auto;
 }
 
+/* With a footer too, the foot docks on the footer's top edge, not the sheet's foot. */
+.crewlet-app-shell__foot-anchor {
+  position: relative;
+  flex: none;
+  height: 0;
+}
+
 .crewlet-app-shell--foot .crewlet-app-shell__main {
   scroll-padding-bottom: var(--crewlet-app-shell-foot-reserve, 0px);
 }
@@ -1618,6 +1625,22 @@ button.crewlet-account-row__who:focus-visible {
     grid-column: 1 / -1;
     justify-content: flex-start;
     padding-bottom: var(--spacing-2);
+  }
+
+  /*
+   * A bar with a title or children of its own (`:not` the bar's slots): the
+   * first row takes them in document order between the place and the chips.
+   * The extra tracks stay empty and gapless, so the gap is each item's margin.
+   */
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar:has(> :not(.crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start, .crewlet-app-shell__nav, .crewlet-app-shell__actions, .crewlet-app-shell__account)) {
+    grid-template-columns: minmax(0, 1fr) repeat(6, auto);
+    column-gap: 0;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar:has(> :not(.crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start, .crewlet-app-shell__nav, .crewlet-app-shell__actions, .crewlet-app-shell__account))
+    > :not(.crewlet-app-shell__nav, :first-child) {
+    grid-column: auto;
+    margin-inline-start: var(--spacing-2);
   }
 
   .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__brand .crewlet-brand__mark + .crewlet-brand__name {

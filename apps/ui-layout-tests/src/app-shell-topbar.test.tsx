@@ -35,12 +35,26 @@ const mark = (
   </svg>
 );
 
-function Shell({ foot = false, rows = 4 }: { foot?: boolean; rows?: number }) {
+function Shell({
+  foot = false,
+  rows = 4,
+  footer,
+  title,
+  extra,
+}: {
+  foot?: boolean;
+  rows?: number;
+  footer?: React.ReactNode;
+  title?: string;
+  extra?: React.ReactNode;
+}) {
   return (
     <AppShell
       variant="topbar"
+      footer={footer}
       topbar={
         <AppShell.Topbar
+          title={title}
           brand={<BrandLockup name="Crewlet" mark={mark} href="#/" />}
           place="Alder Works and its long name"
           nav={<Skyline label="Your places" items={places} currentId="alder" />}
@@ -53,7 +67,9 @@ function Shell({ foot = false, rows = 4 }: { foot?: boolean; rows?: number }) {
             </>
           }
           account={<AppShell.AccountButton avatar={<Avatar name="Robin Vale" size="md" />} label="Your account" count={1} href="#/you" />}
-        />
+        >
+          {extra}
+        </AppShell.Topbar>
       }
       foot={
         foot ? (
@@ -158,6 +174,60 @@ for (const [width, height] of [
     const rows = host!.querySelectorAll('.row');
     const last = rows[rows.length - 1]!;
     expect(box(last).bottom).toBeLessThanOrEqual(box(foot).top);
+  });
+}
+
+test('on a phone a title and children stay on the first row, in order and apart, and the navigation keeps the second', async () => {
+  await mount(
+    390,
+    844,
+    <Shell
+      title="Home"
+      extra={
+        <>
+          <button className="extra-one">A</button>
+          <button className="extra-two">B</button>
+        </>
+      }
+    />,
+  );
+  const bar = part('topbar');
+  const first = box(bar).top + 52;
+  const row = [
+    part('topbar-start'),
+    part('title'),
+    host!.querySelector('.extra-one')!,
+    host!.querySelector('.extra-two')!,
+    part('actions'),
+    part('account'),
+  ];
+  for (const element of row) {
+    expect(box(element).top).toBeGreaterThanOrEqual(box(bar).top);
+    expect(box(element).bottom).toBeLessThanOrEqual(first);
+  }
+  for (let i = 1; i < row.length; i++) expect(box(row[i - 1]!).right).toBeLessThanOrEqual(box(row[i]!).left);
+  const nav = part('nav');
+  expect(box(nav).top).toBeGreaterThanOrEqual(first);
+  expect(Math.round(box(nav).width)).toBe(Math.round(bar.clientWidth - parseFloat(getComputedStyle(bar).paddingLeft) - parseFloat(getComputedStyle(bar).paddingRight)));
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const) {
+  test(`at ${width}px a docked foot stands above the footer strip and the page's last line above both`, async () => {
+    await mount(width, height, <Shell foot rows={20} footer={<div className="strip" style={{ height: '32px' }} />} />);
+    const main = part('main');
+    const foot = part('foot');
+    const strip = host!.querySelector('.strip')!;
+    expect(Math.round(box(strip).bottom)).toBe(height);
+    expect(Math.round(box(foot).bottom)).toBe(Math.round(box(strip).top));
+    expect(Math.round(box(foot).left)).toBe(Math.round(box(main).left));
+    main.scrollTop = main.scrollHeight;
+    await settle();
+    const rows = host!.querySelectorAll('.row');
+    expect(box(rows[rows.length - 1]!).bottom).toBeLessThanOrEqual(box(foot).top);
   });
 }
 

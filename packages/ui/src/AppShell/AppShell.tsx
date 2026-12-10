@@ -128,7 +128,10 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * bar's slots (`AppShell.Topbar`'s `brand`, `place`, `nav`, `actions` and
    * `account`). Under the shell step a `StatChip` in the bar draws its dot and
    * count alone; under the phone step the bar keeps the brand, the place, the
-   * chips and the account on its first row and moves `nav` to a second.
+   * chips and the account on its first row and moves `nav` to a second. A
+   * `title` and `children` stay on the first row, between the place and the
+   * chips. Tab still follows the document: on the two-row bar it reaches the
+   * second row's `nav` before the first row's chips and account.
    */
   variant?: AppShellVariant | undefined;
   /**
@@ -144,7 +147,11 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * while the screen scrolls under it.
    */
   banner?: ReactNode;
-  /** A strip under the screen, on the sheet and outside `main`. */
+  /**
+   * A strip under the screen, on the sheet and outside `main`. With a `foot`
+   * too, the foot docks above it. Give both for the shell's lifetime: adding
+   * or removing the footer beside a foot remounts the foot.
+   */
   footer?: ReactNode;
   /**
    * Docked at the foot of the page, over the scroller and outside `main`: an
@@ -313,6 +320,7 @@ export function AppShell({
   const admin = variant === 'admin';
   const topbarShell = variant === 'topbar';
   const hasFoot = foot !== undefined && foot !== null && foot !== false;
+  const hasFooter = footer !== undefined && footer !== null && footer !== false;
   const hasAside = aside !== undefined && aside !== null && aside !== false;
   const hasPeek = peek !== undefined && peek !== null && peek !== false;
   const generatedId = useId();
@@ -522,6 +530,17 @@ export function AppShell({
     </div>
   );
 
+  const footRegion = (
+    <div
+      ref={footBox}
+      className="crewlet-app-shell__foot"
+      role={footLabel === undefined ? undefined : 'region'}
+      aria-label={footLabel}
+    >
+      {foot}
+    </div>
+  );
+
   const railContent = (
     <>
       {foldable ? (
@@ -653,14 +672,12 @@ export function AppShell({
             {hasPeek ? <PeekContext.Provider value={{ shape: peekShape }}>{peek}</PeekContext.Provider> : null}
           </div>
           {hasFoot ? (
-            <div
-              ref={footBox}
-              className="crewlet-app-shell__foot"
-              role={footLabel === undefined ? undefined : 'region'}
-              aria-label={footLabel}
-            >
-              {foot}
-            </div>
+            hasFooter ? (
+              // A zero-height anchor on the footer's top edge, so the foot docks above the footer strip.
+              <div className="crewlet-app-shell__foot-anchor">{footRegion}</div>
+            ) : (
+              footRegion
+            )
           ) : null}
           {footer}
         </div>
