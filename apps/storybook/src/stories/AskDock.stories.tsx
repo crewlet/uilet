@@ -230,6 +230,26 @@ export const Disabled: Story = {
   ),
 };
 
+/** The rows a hold stops: every Plan row, which would change something. */
+function heldSections(value: string): AskDockSection[] {
+  return sectionsFor(value).map((section) => ({
+    ...section,
+    items: section.items.map((item) => (item.kind === 'Plan' ? { ...item, held: true } : item)),
+  }));
+}
+
+/**
+ * Changes held: the field still asks and the panel still lists every row, but
+ * the rows marked `held` cannot be taken, under the hold's reason.
+ */
+export const ChangesHeld: Story = {
+  render: () => (
+    <Stage>
+      <Dock startOpen sections={heldSections('')} held={{ reason: 'Changes are paused for now. You can still look around and ask.' }} />
+    </Stage>
+  ),
+};
+
 function Rows(): ReactNode {
   return Array.from({ length: 24 }, (_, index) => (
     <Card key={index}>

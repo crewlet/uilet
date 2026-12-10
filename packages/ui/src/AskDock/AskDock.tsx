@@ -32,6 +32,11 @@ export interface AskDockItem {
   tile?: ReactNode;
   /** Shown and skipped by the arrows; Enter and a press refuse it. */
   disabled?: boolean | undefined;
+  /**
+   * A change the dock holds while `held` is set on it: drawn and skipped like
+   * a disabled row, under the hold's reason. Without `held` it is an ordinary row.
+   */
+  held?: boolean | undefined;
 }
 
 /** A labelled group of rows. A section with no rows is not drawn. */
@@ -83,6 +88,13 @@ export interface AskDockProps {
   disabled?: boolean | undefined;
   /** Why the dock is not taking requests: drawn in the field and read after its name. */
   disabledReason?: string | undefined;
+  /**
+   * CHANGES HELD: the dock still asks and answers, but the rows marked `held`
+   * cannot be taken. Unlike `disabled`, the field stays editable and the panel
+   * opens and lists every row; the reason is a line over the rows and is read
+   * after the field's name. Off by default.
+   */
+  held?: { reason: string } | undefined;
   /**
    * Page shortcuts that focus the field and open the panel, such as `['/']`
    * or `[{ key: 'k', mod: true }]`. The first is drawn as a keycap while the
@@ -144,6 +156,7 @@ export function AskDock({
   placeholder,
   disabled = false,
   disabledReason,
+  held,
   shortcut,
   icon,
   resultsLabel = 'Results',
@@ -168,22 +181,24 @@ export function AskDock({
   );
   const rowCount = hasProposal ? 0 : entries.length - suggestions.length;
   const showEmpty = !hasProposal && rowCount === 0 && emptyLabel !== undefined && emptyLabel !== null;
+  const showHeld = held !== undefined && !hasProposal;
   // Open with nothing to draw is drawn closed: an empty box says nothing.
-  const shown = open && !disabled && (hasProposal || entries.length > 0 || showEmpty);
+  const shown = open && !disabled && (hasProposal || entries.length > 0 || showEmpty || showHeld);
+  const isOff = (item: AskDockItem) => item.disabled === true || (held !== undefined && item.held === true);
 
   const close = () => onOpenChange(false);
   const take = (at: number) => {
     const entry = entries[at];
     if (!entry) return;
     if (entry.kind === 'item') {
-      if (!entry.item.disabled) onChoose(entry.item.id);
+      if (!isOff(entry.item)) onChoose(entry.item.id);
     } else onSuggestion?.(entry.suggestion.id);
   };
 
   const listbox = useListbox({ id, open: shown, count: entries.length, onCommit: take, onClose: close });
   const isDisabled = (at: number) => {
     const entry = entries[at];
-    return entry?.kind === 'item' && entry.item.disabled === true;
+    return entry?.kind === 'item' && isOff(entry.item);
   };
   const optionKeys = useOptionKeys({ listbox, count: entries.length, disabled: isDisabled, ends: false });
 
@@ -278,6 +293,7 @@ export function AskDock({
 
   const active = listbox.active;
   const reasonId = `${id}-reason`;
+  const heldId = `${id}-held`;
   const proposalId = `${id}-proposal`;
   const panelId = `${id}-panel`;
   const showHint = firstShortcut !== undefined && !shown && value === '' && !disabled;
@@ -324,7 +340,7 @@ export function AskDock({
           role="combobox"
           aria-label={label}
           aria-disabled={disabled || undefined}
-          aria-describedby={disabled && disabledReason ? reasonId : undefined}
+          aria-describedby={disabled && disabledReason ? reasonId : held !== undefined && !disabled ? heldId : undefined}
           aria-expanded={shown}
           aria-controls={!shown ? undefined : hasProposal ? proposalId : entries.length > 0 ? listbox.listId : panelId}
           // A proposal holds controls, not options: the popup it names is a dialog-like region.
@@ -343,6 +359,8 @@ export function AskDock({
         {disabled && disabledReason ? (
           <VisuallyHidden id={reasonId}>{disabledReason}</VisuallyHidden>
         ) : null}
+        {/* Read with the field whether or not the panel is open; the panel draws it. */}
+        {held !== undefined && !disabled ? <VisuallyHidden id={heldId}>{held.reason}</VisuallyHidden> : null}
         {shown ? (
           <IconButton
             className="crewlet-ask-dock__close"
@@ -376,6 +394,12 @@ export function AskDock({
             </div>
           ) : (
             <>
+              {/* Outside the listbox: a sentence is not an option. The field reads it, so it is hidden here. */}
+              {showHeld ? (
+                <p className="crewlet-ask-dock__held" aria-hidden="true">
+                  {held.reason}
+                </p>
+              ) : null}
               {/* Outside the listbox, before the chips: a sentence is not an option. */}
               {showEmpty ? <p className="crewlet-listbox__empty crewlet-ask-dock__empty">{emptyLabel}</p> : null}
               {entries.length > 0 ? (
@@ -390,7 +414,12 @@ export function AskDock({
                         const at = index;
                         return (
                           // Reached by the arrows and the pointer, never by Tab: focus stays in the field.
-                          <div key={item.id} className="crewlet-listbox__option crewlet-ask-dock__row" {...optionProps(at, Boolean(item.disabled))}>
+                          <div
+                            key={item.id}
+                            className="crewlet-listbox__option crewlet-ask-dock__row"
+                            {...optionProps(at, isOff(item))}
+                            aria-describedby={held !== undefined && item.held === true ? heldId : undefined}
+                          >
                             {item.tile !== undefined ? (
                               <span className="crewlet-ask-dock__tile" aria-hidden="true">
                                 {item.tile}

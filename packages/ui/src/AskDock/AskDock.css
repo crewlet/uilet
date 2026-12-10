@@ -189,6 +189,15 @@
   margin: 0;
 }
 
+/* Changes held: the reason over the rows, a line in the panel rather than an option. */
+.crewlet-ask-dock__held {
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-compact);
+}
+
 @media (forced-colors: active) {
   .crewlet-ask-dock__chip[aria-selected='true'] {
     outline: 2px solid Highlight;
