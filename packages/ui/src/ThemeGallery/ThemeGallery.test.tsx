@@ -65,6 +65,7 @@ test('the chosen card is the one stop, and the arrows choose as they move across
   // From the last card of one group to the first of the next.
   fireEvent.keyDown(card(/^Violet,/), { key: 'ArrowDown' });
   fireEvent.keyDown(card(/^Origin,/), { key: 'ArrowDown' });
+  fireEvent.keyDown(card(/^Amethyst,/), { key: 'ArrowDown' });
   expect(applied()).toBe('abyss');
   // End, then round the end back to the start.
   fireEvent.keyDown(card(/^Abyss,/), { key: 'End' });

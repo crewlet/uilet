@@ -1,0 +1,395 @@
+{
+  "$comment": [
+    "The design the Amethyst theme is fitted from: a violet night ground and a soft violet day ground, one surface for the shell, violet for what a person does, and amber for work running now.",
+    "dark and light record each value under the custom property the design declares, with the custom property that ships it. The design's inset is the ground it draws a field on, so it ships as the field's ground. Its hover edge is drawn on a control or an option under the pointer, the kit's strong hover step. The line, soft and selected steps the kit derives from their fills are not recorded. Nothing is emitted from this file; scripts/fit-palette.mjs reads it, and every shipped value is this value or the least move from it that the palette suite forced, named in its own comment."
+  ],
+  "dark": {
+    "--color-surface-frame": {
+      "value": "#100e1a",
+      "token": "--color-surface-frame"
+    },
+    "--color-surface-background": {
+      "value": "#100e1a",
+      "token": "--color-surface-background"
+    },
+    "--color-surface-subtle": {
+      "value": "#151223",
+      "token": "--color-surface-subtle"
+    },
+    "--color-surface-elevated": {
+      "value": "#171427",
+      "token": "--color-surface-elevated"
+    },
+    "--color-surface-overlay": {
+      "value": "#1d1a2e",
+      "token": "--color-surface-overlay"
+    },
+    "--color-surface-inset": {
+      "value": "#0c0a15",
+      "token": "--color-surface-field"
+    },
+    "--color-surface-hover": {
+      "value": "rgba(206, 198, 255, 0.06)",
+      "token": "--color-surface-hover"
+    },
+    "--color-surface-pressed": {
+      "value": "rgba(206, 198, 255, 0.1)",
+      "token": "--color-surface-pressed"
+    },
+    "--color-surface-disabled": {
+      "value": "#201c33",
+      "token": "--color-surface-disabled"
+    },
+    "--color-surface-scrim": {
+      "value": "rgba(7, 5, 14, 0.66)",
+      "token": "--color-surface-scrim"
+    },
+    "--color-surface-glass": {
+      "value": "rgba(20, 17, 33, 0.84)",
+      "token": "--color-surface-glass"
+    },
+    "--color-text-primary": {
+      "value": "#f1eff8",
+      "token": "--color-text-primary"
+    },
+    "--color-text-secondary": {
+      "value": "#b9b4cd",
+      "token": "--color-text-secondary"
+    },
+    "--color-text-tertiary": {
+      "value": "#9a95b2",
+      "token": "--color-text-tertiary"
+    },
+    "--color-text-muted": {
+      "value": "#9a95b2",
+      "token": "--color-text-muted"
+    },
+    "--color-text-disabled": {
+      "value": "#827d9a",
+      "token": "--color-text-disabled"
+    },
+    "--color-text-on-accent": {
+      "value": "#120e24",
+      "token": "--color-text-on-accent"
+    },
+    "--color-text-inverse": {
+      "value": "#100e1a",
+      "token": "--color-text-inverse"
+    },
+    "--color-border-subtle": {
+      "value": "#1f1d2c",
+      "token": "--color-border-subtle"
+    },
+    "--color-border-default": {
+      "value": "#2b283a",
+      "token": "--color-border-default"
+    },
+    "--color-border-strong": {
+      "value": "#3e3a51",
+      "token": "--color-border-strong"
+    },
+    "--color-border-field": {
+      "value": "#7f7a98",
+      "token": "--color-border-field"
+    },
+    "--color-border-control": {
+      "value": "#7f7a98",
+      "token": "--color-border-control"
+    },
+    "--color-border-hover": {
+      "value": "#a29db8",
+      "token": "--color-border-strong-hover"
+    },
+    "--color-brand-accent": {
+      "value": "#a08bff",
+      "token": "--color-brand-accent"
+    },
+    "--color-brand-accent-hover": {
+      "value": "#b7a7ff",
+      "token": "--color-brand-accent-hover"
+    },
+    "--color-brand-accent-active": {
+      "value": "#8f78f5",
+      "token": "--color-brand-accent-active"
+    },
+    "--color-brand-accent-ink": {
+      "value": "#b7a7ff",
+      "token": "--color-brand-accent-ink"
+    },
+    "--color-brand-accent-ink-soft": {
+      "value": "rgba(183, 167, 255, 0.55)",
+      "token": "--color-brand-accent-ink-soft"
+    },
+    "--color-brand-accent-line": {
+      "value": "#a08bff",
+      "token": "--color-brand-accent-line"
+    },
+    "--color-brand-accent-soft": {
+      "value": "rgba(160, 139, 255, 0.14)",
+      "token": "--color-brand-accent-soft"
+    },
+    "--color-focus": {
+      "value": "#a08bff",
+      "token": "--color-focus"
+    },
+    "--color-feedback-success": {
+      "value": "#1c7f55",
+      "token": "--color-feedback-success"
+    },
+    "--color-feedback-success-ink": {
+      "value": "#6fd8a8",
+      "token": "--color-feedback-success-ink"
+    },
+    "--color-feedback-warning": {
+      "value": "#a85a0a",
+      "token": "--color-feedback-warning"
+    },
+    "--color-feedback-warning-ink": {
+      "value": "#f5b25e",
+      "token": "--color-feedback-warning-ink"
+    },
+    "--color-feedback-danger": {
+      "value": "#c8402c",
+      "token": "--color-feedback-danger"
+    },
+    "--color-feedback-danger-ink": {
+      "value": "#ff8a7a",
+      "token": "--color-feedback-danger-ink"
+    },
+    "--color-feedback-info": {
+      "value": "#2f72ba",
+      "token": "--color-feedback-info"
+    },
+    "--color-feedback-info-ink": {
+      "value": "#8fb4ff",
+      "token": "--color-feedback-info-ink"
+    },
+    "--color-feedback-neutral": {
+      "value": "#6f6d7e",
+      "token": "--color-feedback-neutral"
+    },
+    "--color-feedback-live-ink": {
+      "value": "#ffd27a",
+      "token": "--color-feedback-live-ink"
+    },
+    "--color-feedback-live-line": {
+      "value": "#ffd27a",
+      "token": "--color-feedback-live-line"
+    },
+    "--color-feedback-live-soft": {
+      "value": "rgba(255, 210, 122, 0.13)",
+      "token": "--color-feedback-live-soft"
+    },
+    "--color-feedback-live-glow": {
+      "value": "rgba(255, 210, 122, 0.36)",
+      "token": "--color-feedback-live-glow"
+    },
+    "--color-meter-track": {
+      "value": "#2b283a",
+      "token": "--color-meter-track"
+    },
+    "--color-skeleton": {
+      "value": "#1d1a2e",
+      "token": "--color-skeleton"
+    },
+    "--color-skeleton-sheen": {
+      "value": "#262238",
+      "token": "--color-skeleton-sheen"
+    }
+  },
+  "light": {
+    "--color-surface-frame": {
+      "value": "#f6f5fb",
+      "token": "--color-surface-frame"
+    },
+    "--color-surface-background": {
+      "value": "#f6f5fb",
+      "token": "--color-surface-background"
+    },
+    "--color-surface-subtle": {
+      "value": "#efedf7",
+      "token": "--color-surface-subtle"
+    },
+    "--color-surface-elevated": {
+      "value": "#ffffff",
+      "token": "--color-surface-elevated"
+    },
+    "--color-surface-overlay": {
+      "value": "#ffffff",
+      "token": "--color-surface-overlay"
+    },
+    "--color-surface-inset": {
+      "value": "#ffffff",
+      "token": "--color-surface-field"
+    },
+    "--color-surface-hover": {
+      "value": "rgba(38, 28, 92, 0.05)",
+      "token": "--color-surface-hover"
+    },
+    "--color-surface-pressed": {
+      "value": "rgba(38, 28, 92, 0.09)",
+      "token": "--color-surface-pressed"
+    },
+    "--color-surface-disabled": {
+      "value": "#e9e7f2",
+      "token": "--color-surface-disabled"
+    },
+    "--color-surface-scrim": {
+      "value": "rgba(23, 20, 31, 0.4)",
+      "token": "--color-surface-scrim"
+    },
+    "--color-surface-glass": {
+      "value": "rgba(255, 255, 255, 0.86)",
+      "token": "--color-surface-glass"
+    },
+    "--color-text-primary": {
+      "value": "#17141f",
+      "token": "--color-text-primary"
+    },
+    "--color-text-secondary": {
+      "value": "#4a4560",
+      "token": "--color-text-secondary"
+    },
+    "--color-text-tertiary": {
+      "value": "#5f5a77",
+      "token": "--color-text-tertiary"
+    },
+    "--color-text-muted": {
+      "value": "#5f5a77",
+      "token": "--color-text-muted"
+    },
+    "--color-text-disabled": {
+      "value": "#6e6987",
+      "token": "--color-text-disabled"
+    },
+    "--color-text-on-accent": {
+      "value": "#ffffff",
+      "token": "--color-text-on-accent"
+    },
+    "--color-text-inverse": {
+      "value": "#f6f5fb",
+      "token": "--color-text-inverse"
+    },
+    "--color-border-subtle": {
+      "value": "#e5e4ee",
+      "token": "--color-border-subtle"
+    },
+    "--color-border-default": {
+      "value": "#dbd9e6",
+      "token": "--color-border-default"
+    },
+    "--color-border-strong": {
+      "value": "#c8c5d8",
+      "token": "--color-border-strong"
+    },
+    "--color-border-field": {
+      "value": "#7b7690",
+      "token": "--color-border-field"
+    },
+    "--color-border-control": {
+      "value": "#7b7690",
+      "token": "--color-border-control"
+    },
+    "--color-border-hover": {
+      "value": "#5f5a75",
+      "token": "--color-border-strong-hover"
+    },
+    "--color-brand-accent": {
+      "value": "#5b3fe0",
+      "token": "--color-brand-accent"
+    },
+    "--color-brand-accent-hover": {
+      "value": "#4a2fcc",
+      "token": "--color-brand-accent-hover"
+    },
+    "--color-brand-accent-active": {
+      "value": "#3f26b5",
+      "token": "--color-brand-accent-active"
+    },
+    "--color-brand-accent-ink": {
+      "value": "#5b3fe0",
+      "token": "--color-brand-accent-ink"
+    },
+    "--color-brand-accent-ink-soft": {
+      "value": "rgba(91, 63, 224, 0.5)",
+      "token": "--color-brand-accent-ink-soft"
+    },
+    "--color-brand-accent-line": {
+      "value": "#5b3fe0",
+      "token": "--color-brand-accent-line"
+    },
+    "--color-brand-accent-soft": {
+      "value": "rgba(91, 63, 224, 0.09)",
+      "token": "--color-brand-accent-soft"
+    },
+    "--color-focus": {
+      "value": "#5b3fe0",
+      "token": "--color-focus"
+    },
+    "--color-feedback-success": {
+      "value": "#1c7f55",
+      "token": "--color-feedback-success"
+    },
+    "--color-feedback-success-ink": {
+      "value": "#126343",
+      "token": "--color-feedback-success-ink"
+    },
+    "--color-feedback-warning": {
+      "value": "#a85a0a",
+      "token": "--color-feedback-warning"
+    },
+    "--color-feedback-warning-ink": {
+      "value": "#854700",
+      "token": "--color-feedback-warning-ink"
+    },
+    "--color-feedback-danger": {
+      "value": "#c8402c",
+      "token": "--color-feedback-danger"
+    },
+    "--color-feedback-danger-ink": {
+      "value": "#b63524",
+      "token": "--color-feedback-danger-ink"
+    },
+    "--color-feedback-info": {
+      "value": "#2f72ba",
+      "token": "--color-feedback-info"
+    },
+    "--color-feedback-info-ink": {
+      "value": "#1b5796",
+      "token": "--color-feedback-info-ink"
+    },
+    "--color-feedback-neutral": {
+      "value": "#6f6d7e",
+      "token": "--color-feedback-neutral"
+    },
+    "--color-feedback-live-ink": {
+      "value": "#8a5600",
+      "token": "--color-feedback-live-ink"
+    },
+    "--color-feedback-live-line": {
+      "value": "#b8740a",
+      "token": "--color-feedback-live-line"
+    },
+    "--color-feedback-live-soft": {
+      "value": "rgba(184, 116, 10, 0.11)",
+      "token": "--color-feedback-live-soft"
+    },
+    "--color-feedback-live-glow": {
+      "value": "rgba(184, 116, 10, 0.36)",
+      "token": "--color-feedback-live-glow"
+    },
+    "--color-meter-track": {
+      "value": "#e3e0f0",
+      "token": "--color-meter-track"
+    },
+    "--color-skeleton": {
+      "value": "#eceaf4",
+      "token": "--color-skeleton"
+    },
+    "--color-skeleton-sheen": {
+      "value": "#f6f5fb",
+      "token": "--color-skeleton-sheen"
+    }
+  },
+  "literals": []
+}
