@@ -1411,6 +1411,9 @@ async function build() {
   // stylesheets/ where it can be read and reviewed as CSS, and is copied into
   // the published dist/css/ beside the generated files.
   await copyFile(resolve(stylesheetsDir, 'base.css'), resolve(cssDir, 'base.css'));
+  // The theme boot script is a hand-written classic script, published as it is.
+  await mkdir(resolve(root, 'dist/boot'), { recursive: true });
+  await copyFile(resolve(root, 'boot/theme.js'), resolve(root, 'dist/boot/theme.js'));
   // The brand mapping, on the document root as its source writes it (the
   // artifact kit's layer), and moved onto a scope of its own for an
   // application that brands one region (@crewlethq/ui's BrandScope). A scope
@@ -1606,7 +1609,7 @@ async function startWatching() {
     { cwd: root, stdio: 'inherit' },
   );
 
-  const watchers = [tokensDir, fontsDir, stylesheetsDir].map((dir) => watch(dir, { recursive: true }, schedule));
+  const watchers = [tokensDir, fontsDir, stylesheetsDir, resolve(root, 'boot')].map((dir) => watch(dir, { recursive: true }, schedule));
 
   const stop = (exitCode) => {
     clearTimeout(timer);

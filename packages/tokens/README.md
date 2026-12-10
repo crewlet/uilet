@@ -89,6 +89,14 @@ nearestContrastShade('#00baba', '#f6f7fb', WCAG_CONTRAST.aaLarge); // '#00a0a0',
 
 Show the ratio of the value it returns, measured with `contrast`, rather than the floor it was asked for.
 
+## Added: the theme boot script
+
+A tiny classic script that puts the reader's stored theme on `<html>` before the first paint, so a reader who chose a palette other than the system's never sees a frame of the other one. It is an external file, so a strict Content-Security-Policy that allows the page's own scripts runs it without a hash or a nonce.
+
+| What changed | What to change | Details |
+| --- | --- | --- |
+| `@crewlethq/tokens/boot/theme` (`dist/boot/theme.js`) is new. | Nothing, unless the application keeps a theme choice in storage: serve the file and load it in the head. | [Before the first paint](#before-the-first-paint) |
+
 ## Added: the mail values
 
 Every palette's values for HTML mail, in light and dark, as plain opaque `#rrggbb`: the grounds, the text steps, the filled button and its label, the link, the rule, a chart's track and the mark. A mail client strips custom properties and cannot read the page's theme, so a mail renderer reads these instead of copying a hex.
@@ -382,6 +390,18 @@ Import it **after** `@crewlethq/tokens/css`. The two files share the `:root` sel
 `color-scheme` is set by each of the three blocks, so form controls, scrollbars and the canvas behind the page follow the palette that won.
 
 An application that overrides a themed token for one palette mirrors the same three selectors: its dark value on `:root`, its light value under both the media block and the attribute block. An override written only under `:root[data-theme="light"]` misses a reader whose system is light and who has chosen nothing.
+
+### Before the first paint
+
+A choice kept in storage (as `useThemePreference` in `@crewlethq/ui` keeps it, under the application's `storageKey`) can only be read in the browser, and a module bundle runs too late to stop the first frame from painting the system's palette. `@crewlethq/tokens/boot/theme` reads it first. Serve the file as one of the application's own static assets (copy it from `node_modules/@crewlethq/tokens/dist/boot/theme.js` at build time), and load it as a classic, blocking script in the head, before the stylesheets, naming the same storage key:
+
+```html
+<script src="/theme-boot.js" data-storage-key="my-app-theme"></script>
+```
+
+- A stored `light` or `dark` is written as `data-theme`; a stored `system` removes the attribute. Nothing stored, a value that names no theme, or storage the browser refuses (a private window, blocked site data, a sandboxed frame) leaves the document as it was served.
+- It makes no request, sets nothing but `data-theme`, and throws if the script element has no `data-storage-key`, so a missing key shows in the console rather than silently doing nothing.
+- It does not use `async`, `defer` or `type="module"`: each of those runs it after the document is parsed, which is the frame it exists to prevent.
 
 ### Named themes
 

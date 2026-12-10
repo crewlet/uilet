@@ -93,7 +93,7 @@ describe('the tarball', () => {
     // design record and the scripts (the build, and the palette fit) are
     // not published at all.
     assert.deepEqual(readdirSync(join(installed, 'test')).sort(), ['color.mjs', 'palette.d.mts', 'palette.mjs', 'palette.test.mjs']);
-    for (const absent of ['tokens', 'scripts', 'stylesheets', 'src', 'node_modules']) {
+    for (const absent of ['tokens', 'scripts', 'stylesheets', 'boot', 'src', 'node_modules']) {
       assert.equal(existsSync(join(installed, absent)), false, `the tarball ships ${absent}/`);
     }
   });
@@ -175,6 +175,7 @@ process.stdout.write(JSON.stringify({
   }),
   all: require.resolve('@crewlethq/tokens/css/themes/all'),
   controlScale: require.resolve('@crewlethq/tokens/css/control-scale'),
+  boot: require.resolve('@crewlethq/tokens/boot/theme'),
 }));
 `,
     );
@@ -192,6 +193,11 @@ process.stdout.write(JSON.stringify({
     assert.equal(report.controlScale, join(installed, 'dist', 'css', 'control-scale.css'));
     const sheet = readFileSync(report.controlScale, 'utf8');
     assert.match(sheet, /:root\[data-control-scale="comfortable"\],\n\.crewlet-control-scale-comfortable \{/);
+  });
+
+  test('the theme boot script resolves inside the installed copy, as the build published it', () => {
+    assert.equal(report.boot, join(installed, 'dist', 'boot', 'theme.js'));
+    assert.equal(readFileSync(report.boot, 'utf8'), readFileSync(join(packageDir, 'boot', 'theme.js'), 'utf8'));
   });
 
   test('every named theme resolves by its id from the registry, and clears every rule under its own profile', () => {

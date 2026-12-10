@@ -24,6 +24,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./boot/theme": "./dist/boot/theme.js",
     "./css": "./dist/css/tokens.css",
     "./css/base": "./dist/css/base.css",
     "./css/brand": "./dist/css/brand.css",
@@ -59,7 +60,7 @@
   "scripts": {
     "build": "node scripts/build.mjs && tsc -p tsconfig.json",
     "dev": "node scripts/build.mjs --watch",
-    "lint": "eslint scripts test",
+    "lint": "eslint boot scripts test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"test/*.test.mjs\"",
     "clean": "rm -rf dist src/index.ts src/themes.ts src/palettes.ts src/mail.ts"
