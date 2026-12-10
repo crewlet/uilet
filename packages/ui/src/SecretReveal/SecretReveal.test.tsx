@@ -40,6 +40,19 @@ test('the value is drawn whole and copied whole, and Done puts the block away', 
   expect(done).toHaveBeenCalledTimes(1);
 });
 
+test('a clipboard the browser refuses is said on the control and out loud', async () => {
+  vi.stubGlobal('navigator', {
+    ...globalThis.navigator,
+    clipboard: { writeText: () => Promise.reject(new Error('refused')) },
+  });
+  render(<SecretReveal value={SECRET} title="New token" />);
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+  });
+  expect(screen.getByRole('button', { name: 'Copy failed' })).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toBe('the browser refused the clipboard');
+});
+
 test('focus lands on Copy as the block appears, unless the host moves it', () => {
   render(<SecretReveal value={SECRET} title="New token" />);
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Copy' }));
