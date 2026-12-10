@@ -209,6 +209,41 @@ describe('the reading', () => {
     expect(plain.querySelector('[tabindex]')).toBeNull();
   });
 
+  test('a press on the focused track, or a cancelled press, leaves the next Tab-in revealing the list', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <button type="button">Before</button>
+        <ActivityTrack
+          buckets={[0, 450, 900, 300]}
+          bucketSeconds={QUARTER}
+          start={START}
+          label="Work over the last hour"
+          timeZone="UTC"
+          marks={[{ at: '2026-09-21T00:30:00.000Z', label: 'Cap set' }]}
+        />
+      </>,
+    );
+    const popover = () => container.querySelector('.crewlet-activity-track__popover');
+    const group = screen.getByRole('group');
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(group);
+    expect(popover()).not.toBeNull();
+    // Already focused: no focus event follows the press.
+    fireEvent.pointerDown(group);
+    await user.tab({ shift: true });
+    expect(popover()).toBeNull();
+    await user.tab();
+    expect(popover()).not.toBeNull();
+    await user.tab({ shift: true });
+    // A press the browser cancels (a scroll) never focuses.
+    fireEvent.pointerDown(group);
+    fireEvent.pointerCancel(group);
+    await user.tab();
+    expect(popover()).not.toBeNull();
+  });
+
   test('two marks with the same time and label are both drawn', () => {
     const same = { at: '2026-09-21T00:30:00.000Z', label: 'Cap set' };
     const { container } = track({ marks: [same, same] });
