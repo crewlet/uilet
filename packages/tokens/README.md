@@ -561,9 +561,13 @@ The comfortable scale (`tokens/control-scale/comfortable.json`):
 | `--size-control-lg` | 44px | 44px, kept | The large control: a sign-in form's buttons and fields, and a control on a touch screen |
 | `--font-size-body` | 13px (`--font-size-compact`) | 14px (`--font-size-sm`) | The document's body (`@crewlethq/tokens/css/base`) and running interface text |
 | `--font-size-control` | 13px (`--font-size-compact`) | 14px (`--font-size-sm`) | A button's label and a field's value at the medium step |
-| `--font-size-label` | 11px (`--font-size-2xs`) | 14px (`--font-size-sm`) | A field's label |
+| `--font-size-label` | 11px (`--font-size-2xs`) | 14px (`--font-size-sm`) | A field's label, and nothing else |
 
 The values are at density 1. A component that takes its height from a control step, and its words from a role, follows the scale; one that names a type step directly (`--font-size-compact`) keeps it. `--font-line-height-control` and the body's leading are not moved. A provider's branded sign-in button keeps the height its provider's guidelines fix (`--size-provider-button-height`).
+
+`--font-size-label` is a field's label only. Section labels, eyebrows, the uppercase label register (`Text`), table column heads and keycaps read `--font-size-2xs` directly and never the role: at 14px in capitals they would be too large.
+
+The root attribute moves the body through `@crewlethq/tokens/css/base`. The class moves only what reads a role, so a region with `crewlet-control-scale-comfortable` sets `font-size: var(--font-size-body)` on itself if the text it inherits should follow.
 
 ## The document baseline
 
@@ -581,7 +585,7 @@ The body is **13px on a 1.45 leading**, the approved design's dense base: a boar
 
 | Token | px | What it is for |
 | --- | --- | --- |
-| `--font-size-2xs` | 11 | Micro labels, table column heads, a keycap |
+| `--font-size-2xs` | 11 | Section labels, eyebrows, the uppercase label register (`Text`), table column heads, a keycap. Each reads the step directly, never `--font-size-label` |
 | `--font-size-xs` | 12 | Dense secondary text, a badge, a group label |
 | `--font-size-compact` | 13 | **The body**, and table cells and captions |
 | `--font-size-sm` | 14 | A step over the body: a section heading, a page's title in the top bar |
@@ -591,7 +595,7 @@ The body is **13px on a 1.45 leading**, the approved design's dense base: a boar
 
 Sizes are authored in px and emitted in rem, so a reader who has set a larger default text size gets one; the typed export (`font.size`) carries the pixels. `compact` and `display` are named for their jobs rather than squeezed onto the ramp, so a component reads the role and the step can move without a rename.
 
-Three ROLES name a step rather than a size of their own, so an opt-in scale can move a role without moving the step: `--font-size-body` (the body and the words around a control, `compact`), `--font-size-control` (a button's label and a field's value at the medium step, `compact`) and `--font-size-label` (a field's label, `2xs`), with `--font-line-height-control` (a field's value, `normal`) beside the body's own `--font-line-height-body`.
+Three ROLES name a step rather than a size of their own, so an opt-in scale can move a role without moving the step: `--font-size-body` (the body and the words around a control, `compact`), `--font-size-control` (a button's label and a field's value at the medium step, `compact`) and `--font-size-label` (a field's label only, `2xs`; every other small label reads `--font-size-2xs` directly), with `--font-line-height-control` (a field's value, `normal`) beside the body's own `--font-line-height-body`.
 
 | Token | Value | What it is for |
 | --- | --- | --- |

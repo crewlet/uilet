@@ -10,7 +10,7 @@
     "size": {
       "body": { "value": "{font.size.sm}", "comment": "Running interface text and the words around a control, at 14px." },
       "control": { "value": "{font.size.sm}", "comment": "A button's label and a field's value at the medium step, at 14px." },
-      "label": { "value": "{font.size.sm}", "comment": "A field's label, at 14px: it names the field in words the size of the field's own." }
+      "label": { "value": "{font.size.sm}", "comment": "A field's label and nothing else, at 14px: it names the field in words the size of the field's own. A section label, an eyebrow, the uppercase label register, a column head and a keycap read font.size.2xs directly and keep it." }
     }
   }
 }
