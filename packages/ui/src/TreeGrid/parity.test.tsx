@@ -212,6 +212,21 @@ describe('the column set, the give-way columns and the foot', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
     expect(onLoadMore).toHaveBeenCalled();
   });
+
+  test('Load more is busy while the next page is on its way, and asks only once', () => {
+    const onLoadMore = vi.fn();
+    const { rerender } = render(<Grid onLoadMore={onLoadMore} loadingMore />);
+    const button = screen.getByRole('button', { name: 'Load more' });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button);
+    expect(onLoadMore).not.toHaveBeenCalled();
+    rerender(<Grid onLoadMore={onLoadMore} />);
+    const settled = screen.getByRole('button', { name: 'Load more' });
+    expect(settled.getAttribute('aria-busy')).toBeNull();
+    fireEvent.click(settled);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("a row's link, its failure and an empty grid", () => {

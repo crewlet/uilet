@@ -421,6 +421,11 @@ export interface TreeGridProps {
   loadedNote?: string | undefined;
   onLoadMore?: (() => void) | undefined;
   /**
+   * The next page is on its way: Load more spins, is busy and takes no
+   * press, and focus stays on it, so a second press cannot ask twice.
+   */
+  loadingMore?: boolean | undefined;
+  /**
    * HOW A ROW IS DRAWN WHERE COLUMNS DO NOT FIT (a phone, or a grid whose
    * give-way columns have all gone): `labelled`, a line per value under the
    * row's name, or `compact`, the name then its values on one line. Left out,
@@ -492,6 +497,7 @@ export function TreeGrid({
   footer,
   loadedNote,
   onLoadMore,
+  loadingMore,
   phoneRows,
   flush = false,
   headless = false,
@@ -1059,6 +1065,7 @@ export function TreeGrid({
             dropped={droppedNames(shownColumns, dropped, text.and)}
             loadedNote={loadedNote}
             onLoadMore={onLoadMore}
+            loadingMore={loadingMore}
             onReset={colsRaw && onColsChange ? () => onColsChange('') : undefined}
             labels={text}
           />
