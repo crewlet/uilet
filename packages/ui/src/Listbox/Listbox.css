@@ -114,7 +114,7 @@
 }
 
 .crewlet-listbox__option[aria-disabled='true'] {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-disabled);
   cursor: not-allowed;
 }
 
