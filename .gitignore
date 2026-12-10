@@ -36,3 +36,4 @@ packages/ui/src/generated
 ds-bundle/
 packages/tokens/src/themes.ts
 packages/tokens/src/palettes.ts
+packages/tokens/src/mail.ts

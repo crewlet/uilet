@@ -9,6 +9,7 @@ Single source of truth for the Crewlet design tokens: color, spacing, size, typo
 - `dist/css/control-scale.css` (the opt-in control scales, on the document root or on a region)
 - `dist/css/brand.css` and `dist/css/brand-scope.css` (the brand mapping, on the document root and on a scope of its own)
 - `dist/index.js` + `dist/index.d.ts` (typed JS object for runtime use)
+- `dist/mail/<id>.json` and `dist/mail.js` (each palette's values for HTML mail, as opaque hex)
 
 ## Use it from a consumer app
 
@@ -87,6 +88,14 @@ nearestContrastShade('#00baba', '#f6f7fb', WCAG_CONTRAST.aaLarge); // '#00a0a0',
 ```
 
 Show the ratio of the value it returns, measured with `contrast`, rather than the floor it was asked for.
+
+## Added: the mail values
+
+Every palette's values for HTML mail, in light and dark, as plain opaque `#rrggbb`: the grounds, the text steps, the filled button and its label, the link, the rule, a chart's track and the mark. A mail client strips custom properties and cannot read the page's theme, so a mail renderer reads these instead of copying a hex.
+
+| What changed | What to change | Details |
+| --- | --- | --- |
+| `@crewlethq/tokens/mail/<id>.json` (one file per palette) and `@crewlethq/tokens/mail` (the same values, typed) are new. | Nothing, unless an application renders mail. | [The mail values](#the-mail-values) |
 
 ## Added: the Amethyst theme
 
@@ -467,6 +476,46 @@ themes.dark.color.data['4']; // '#eab106'
 ```
 
 They are the default theme's palettes; a named theme's colours are in its sheet, and the ones a picker draws are in its registry entry's `swatch`. Prefer the custom property wherever CSS can reach: a value read here is taken at build time, so it does not follow a theme the reader changes. The package's own suite compares every exported value against the declaration in `themes.css`, in both directions, because two spellings of one palette is the arrangement that drifts.
+
+### The mail values
+
+HTML mail cannot rely on a custom property (many clients strip `var()`), cannot read the page's theme, and composites a translucent colour unreliably. So each palette's mail values ship as plain opaque `#rrggbb`, in light and dark, resolved at build time from the same palette sources the stylesheets are built from:
+
+- `@crewlethq/tokens/mail/<id>.json` (`dist/mail/<id>.json`): one file per palette, named by its `data-palette` value (`crewlet` for the default), with a `light` and a `dark` object. For a renderer in any language.
+- `@crewlethq/tokens/mail`: the same values typed, as `mail[id].light` and `mail[id].dark`, with the `MailValues`, `MailMode` and `MailPaletteId` types.
+
+| Key | Slot | Drawn on | What it is for |
+| --- | --- | --- | --- |
+| `ground` | `--color-surface-frame` | | The message's body, behind the card. |
+| `card` | `--color-surface-background` | `ground` | The card the content stands on. |
+| `panel` | `--color-surface-subtle` | `card` | A panel inside the card: the block a sign-in code stands in, a table's head. Edged with `rule`. |
+| `text` | `--color-text-primary` | `card` | The primary text: a heading, a figure, a code. |
+| `text_secondary` | `--color-text-secondary` | `card` | Running text, and a label beside a fact. |
+| `text_tertiary` | `--color-text-tertiary` | `card` | The quietest text that is still a fact: a note, the footer. |
+| `rule` | `--color-border-default` | `card` | A divider, and the card's and a panel's edge. |
+| `accent` | `--color-brand-accent` | `card` | The filled button's ground, and an outline button's edge. |
+| `button_label` | `--color-text-on-accent` | `accent` | The label on the filled button. |
+| `link` | `--color-brand-accent-ink` | `card` | A link, and an outline button's label. |
+| `track` | `--color-meter-track` | `card` | A chart's baseline and a meter's unfilled length. |
+| `mark` | `--color-brand-mark` | `card` | The product mark's colour, the same in every palette. |
+
+A slot that is translucent in a palette is composited over the value in "Drawn on", so each value is the colour a reader sees. The package's suite holds every value to its declaration in the built sheets, so the two cannot drift, and holds the words a message draws to the palette suite's floors: `button_label` at 4.5:1 on `accent`; `link`, `text_secondary` and `text_tertiary` at 4.5:1 and `text` at 7:1 on `card`, `ground` and `panel`, every one at 7:1 in a high-contrast theme.
+
+```ts
+import { mail } from '@crewlethq/tokens/mail';
+
+const { accent, button_label } = mail.amethyst.light;
+const button = `<a href="${url}" style="background:${accent};color:${button_label}">Open</a>`;
+```
+
+```json
+{
+  "light": { "ground": "#ecebf1", "card": "#f6f5fb", "text": "#17141f", "accent": "#5b3fe0", "button_label": "#ffffff" },
+  "dark": { "ground": "#090813", "card": "#100e1a", "text": "#f1eff8", "accent": "#a08bff", "button_label": "#120e24" }
+}
+```
+
+The JSON above is `mail/amethyst.json`, cut to five keys: every file carries all twelve in both modes. Which mode a message is drawn in is the renderer's choice: light values inline, and the dark ones under `@media (prefers-color-scheme: dark)` for a client that honours it.
 
 ## Surfaces
 
