@@ -110,8 +110,8 @@
 }
 
 .crewlet-switch__track:has(.crewlet-switch__control:checked) {
-  background: var(--color-brand-accent);
-  border-color: var(--color-brand-accent);
+  background: var(--color-control-on);
+  border-color: var(--color-control-on);
 }
 
 /*
