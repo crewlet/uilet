@@ -45,7 +45,7 @@
   align-items: center;
   width: 100%;
   min-height: var(--size-control-md);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-field);
   border: 1px solid var(--color-border-field);
   border-radius: var(--radius-md);
   /* The boundary is the only thing that moves here. The ring is an outline,
@@ -177,8 +177,8 @@
   font-family: inherit;
   align-self: stretch;
   color: var(--color-text-primary);
-  font-size: var(--font-size-compact);
-  line-height: var(--font-line-height-normal);
+  font-size: var(--font-size-control);
+  line-height: var(--font-line-height-control);
   padding: 0 var(--spacing-3);
   box-sizing: border-box;
   width: 100%;
@@ -281,7 +281,7 @@
  */
 .crewlet-input__affix {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
   user-select: none;
 }
 
@@ -319,7 +319,7 @@
 .crewlet-input--reference .crewlet-input__control {
   font-family: var(--font-family-mono);
   font-variant-ligatures: none;
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
   color: var(--color-text-secondary);
 }
 
@@ -389,10 +389,10 @@
   width: 100%;
   padding: var(--spacing-2) var(--spacing-3);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-compact);
-  line-height: var(--font-line-height-normal);
+  font-size: var(--font-size-control);
+  line-height: var(--font-line-height-control);
   color: var(--color-text-primary);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-field);
   border: 1px solid var(--color-border-field);
   border-radius: var(--radius-md);
   transition: border-color var(--motion-duration-fast) var(--motion-easing-default);
@@ -449,7 +449,7 @@
   min-height: var(--size-control-md);
   padding-block: max(
     0px,
-    calc((var(--size-control-md) - 2px - var(--font-line-height-normal) * var(--font-size-compact)) / 2)
+    calc((var(--size-control-md) - 2px - var(--font-line-height-control) * var(--font-size-control)) / 2)
   );
 }
 
@@ -481,14 +481,15 @@
  *
  * It is declared here and in exactly two other places that must match it, the
  * fieldset legend and the read-only field's label, because those three ARE
- * the same label in three markup positions.
+ * the same label in three markup positions. All three read the field label's
+ * role (`--font-size-label`, the 11px step unless a control scale moves it).
  */
 /* INLINE CONTENT, not a flex row: as flex items the words and their note
    stood apart, so a label that wrapped left "(OPTIONAL)" beside it as a column
    of its own. The note carries its own space and follows the last word. */
 .crewlet-label {
   display: inline-block;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-letter-spacing-wide);
   text-transform: uppercase;
@@ -527,7 +528,7 @@
 .crewlet-label__text {
   display: block;
   min-width: 0;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-letter-spacing-wide);
   text-transform: uppercase;
@@ -595,7 +596,7 @@
 .crewlet-form-field__legend {
   padding: 0;
   margin-bottom: var(--spacing-1);
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-label);
 }
 
 .crewlet-form-field__helper {
@@ -736,7 +737,7 @@
 /* The same micro-label register a Label draws, because it is the same label:
    the field is read-only, not a different kind of field. */
 .crewlet-readonly-field__label {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--font-letter-spacing-wide);
   text-transform: uppercase;
@@ -751,16 +752,16 @@
  * that input's help.
  */
 .crewlet-readonly-field__value {
-  padding-block: max(0px, calc((var(--size-control-md) - var(--font-size-compact) * var(--font-line-height-normal)) / 2));
-  font-size: var(--font-size-compact);
-  line-height: var(--font-line-height-normal);
+  padding-block: max(0px, calc((var(--size-control-md) - var(--font-size-control) * var(--font-line-height-control)) / 2));
+  font-size: var(--font-size-control);
+  line-height: var(--font-line-height-control);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
 .crewlet-readonly-field__value.is-mono {
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
 }
 
 /*

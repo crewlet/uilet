@@ -971,7 +971,7 @@ test('a one-line auto-resizing box is a single-line field tall, and its hint sit
   expect(box).toContain('min-height: var(--size-control-md)');
   // The block padding is what the step leaves after the border and one line.
   expect(box.replace(/\s+/g, ' ')).toContain(
-    'calc((var(--size-control-md) - 2px - var(--font-line-height-normal) * var(--font-size-compact)) / 2)',
+    'calc((var(--size-control-md) - 2px - var(--font-line-height-control) * var(--font-size-control)) / 2)',
   );
   const hint =
     /\.crewlet-textarea-shell:has\(> \.crewlet-textarea\.is-auto-resize\) > \.crewlet-input__trailing\s*\{([^}]*)\}/.exec(
