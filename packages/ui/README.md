@@ -437,14 +437,15 @@ server template draws the page as
 <main class="crewlet-auth-layout crewlet-auth-layout--backdrop">
   <div class="crewlet-auth-layout__column"><!-- the lockup, the card, the footer --></div>
   <div class="crewlet-auth-layout__backdrop" aria-hidden="true">
-    <!-- dist/AuthLayout/skyline.svg, inlined as it is -->
+    <!-- @crewlethq/ui/AuthLayout/skyline.svg, inlined as it is -->
   </div>
 </main>
 ```
 
 and adds `crewlet-auth-layout__backdrop--lit` to the backdrop's class once the
 reader is in: the lights come on as that page loads, with no script.
-`dist/AuthLayout/skyline.svg` ships in the package (its source is
+The drawing is exported as `@crewlethq/ui/AuthLayout/skyline.svg` (the
+tarball's `dist/AuthLayout/skyline.svg`, built from
 `src/AuthLayout/skyline.svg`), and `AuthLayout`'s tests hold it equal to what
 the component renders, unlit and lit, so a template that inlines a release's
 file draws that release's city. The rules are `AuthLayout`'s own stylesheet.

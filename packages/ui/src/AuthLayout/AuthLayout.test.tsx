@@ -3,7 +3,9 @@
  * by the page's only `h1`, and the skyline backdrop a page can opt into.
  */
 
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -144,6 +146,19 @@ describe('AuthLayout backdrop', () => {
     expect(serverBackdrop(false)).toBe(backdropMarkup(false));
     expect(serverBackdrop(true)).toBe(backdropMarkup(true));
     expect(publishedSvg).not.toMatch(/<script|\son[a-z]+=|\sstyle=|\sid=|<title|<text/i);
+  });
+
+  test('the build publishes the same bytes as dist/AuthLayout/skyline.svg', () => {
+    const out = mkdtempSync(join(tmpdir(), 'crewlet-markup-'));
+    try {
+      execFileSync(process.execPath, [join(here, '../../scripts/copy-markup.mjs'), out], { stdio: 'pipe' });
+      expect(readFileSync(join(out, 'AuthLayout', 'skyline.svg')).equals(readFileSync(join(here, 'skyline.svg')))).toBe(true);
+      // And the package exports it at the path the build writes it to.
+      const manifest = JSON.parse(readFileSync(join(here, '../../package.json'), 'utf8')) as { exports: Record<string, unknown> };
+      expect(manifest.exports['./AuthLayout/skyline.svg']).toBe('./dist/AuthLayout/skyline.svg');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   });
 
   test('the client draws the same city as the server: nothing is random', () => {

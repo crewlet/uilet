@@ -15,7 +15,10 @@ const TOWERS: readonly (readonly [x: number, width: number, height: number])[] =
   [2238, 32, 166], [2284, 48, 48], [2344, 36, 132], [2400, 54, 108], [2476, 50, 120],
 ];
 
-/** The drawing's size: as wide as a large screen, as tall as its tallest tower and a little sky. */
+/**
+ * The drawing's size: as wide as a large screen, as tall as its tallest tower and a little sky.
+ * AuthLayout.css repeats both in the skyline's `aspect-ratio` and `min-height`: change them together.
+ */
 const AUTH_SKYLINE_WIDTH = 2560;
 const AUTH_SKYLINE_HEIGHT = 168;
 

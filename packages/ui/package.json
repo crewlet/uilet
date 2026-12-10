@@ -25,6 +25,7 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./AuthLayout/skyline.svg": "./dist/AuthLayout/skyline.svg",
     "./*": {
       "types": "./dist/*/index.d.ts",
       "import": "./dist/*/index.js"

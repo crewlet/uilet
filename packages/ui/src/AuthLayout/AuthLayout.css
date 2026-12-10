@@ -83,7 +83,9 @@
 }
 
 /* Held at its own height and anchored to the start edge, so a narrow window
-   shows the first towers whole; past the drawing's width it scales up whole. */
+   shows the first towers whole; past the drawing's width it scales up whole.
+   2560 by 168 is the drawing's size, AUTH_SKYLINE_WIDTH and AUTH_SKYLINE_HEIGHT
+   in AuthSkyline.tsx: change them together. */
 .crewlet-auth-layout__skyline {
   position: relative;
   display: block;
@@ -93,7 +95,8 @@
   min-height: 168px;
 }
 
-/* A phone draws the city at two thirds, so more of it fits and less is scrolled to. */
+/* A phone draws the city at two thirds (112 of the drawing's 168), so more of
+   it fits and less is scrolled to. */
 @media (max-width: 480px) {
   .crewlet-auth-layout__backdrop {
     margin-top: var(--spacing-6);
