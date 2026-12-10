@@ -306,6 +306,27 @@ An icon slot is square and the mark is 3:2, so the mark sits in a band across th
 
 All three are one drawing: the square files are `svg/crewlet-icon.svg` path for path, and differ only in the viewBox that frames them and the fill. `test/brand.test.mjs` holds that, because four products each kept their own copy of the mark and copies of one drawing drift silently. It also measures the frame against the drawing inside it, so a square viewBox that crops the mark, parks it off centre or leaves it swimming in air fails rather than shipping: a favicon is the one asset nobody looks at closely enough to catch that by eye.
 
+### The mark for mail
+
+HTML mail draws no SVG in most clients, so a mail header needs the mark as a raster. `mail/` carries it as PNG on a transparent ground, for a header that draws it at 32 CSS pixels:
+
+| File | Size | For |
+| ---- | ---- | --- |
+| `mail/crewlet-mark@2x.png` | 64 by 64 | The one to send: drawn at 32 by 32, sharp on a high-density screen. |
+| `mail/crewlet-mark.png` | 32 by 32 | A client or a pipeline that wants the file at its drawn size. |
+
+```ts
+import markUrl from '@crewlethq/icons/mail/crewlet-mark@2x.png';
+```
+
+```html
+<img src="https://example.com/crewlet-mark@2x.png" width="32" height="32" alt="Crewlet" style="display:block;border:0" />
+```
+
+Serve the file from the sending application's own host and give the `<img>` its `width` and `height`, which a client that blocks images uses to keep the header's room. One file serves a light and a dark message: the mark's violet (`#7c56ff`, the same in every palette) clears 3:1 on white and on near-black, and the transparent ground takes whatever colour the client paints behind it, including one a client darkens on its own.
+
+Both files are rendered from `favicon/crewlet.svg` by `scripts/mail-mark.mjs` (`npm run mail-mark`, with `@resvg/resvg-js`, a renderer that needs no network and no browser) and committed. `test/mail.test.mjs` renders the master again and fails when the committed files differ from it by more than a step of antialiasing, so a change to the mark that is not regenerated cannot ship. It also checks each file's size, its transparent corners and that every solid pixel is the mark's fill.
+
 ### CrewletFigure
 
 `CrewletFigure` renders the Crewlet character as five separately animated body parts:

@@ -21,6 +21,8 @@ These files in the repository carry the Crewlet logo or character:
 - `packages/icons/src/crewletParts.ts`
 - `packages/icons/src/CrewletFigure.tsx`
 - `packages/icons/src/CrewletFigure.css`
+- `packages/icons/mail/crewlet-mark.png`
+- `packages/icons/mail/crewlet-mark@2x.png`
 
 The `CrewletIcon`, `CrewletReading` and `CrewletFigure` components that the `@crewlethq/icons` package builds from them are covered in the same way.
 
