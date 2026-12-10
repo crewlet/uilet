@@ -35,7 +35,11 @@ export interface SecretRevealProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   title: ReactNode;
   /** A line under the title: where the value goes, or what it can do. */
   description?: ReactNode;
-  /** Puts the block away: a Done after Copy. The value cannot be shown again after it. */
+  /**
+   * Puts the block away: a Done after Copy. The value cannot be shown again
+   * after it. The host moves focus here, to what stands in the block's place,
+   * since the control that held it is gone.
+   */
   onDone?: (() => void) | undefined;
   /**
    * Moves focus to Copy as the block appears, so the reader lands on it and
