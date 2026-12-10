@@ -69,15 +69,15 @@ test('the panel is as wide as its longest row, under a ceiling that still holds'
 test('a destructive row that cannot be pressed is drawn unavailable, its glyph with it', () => {
   expect(ink(['crewlet-menu__item'])).toBe('var(--color-text-primary)');
   expect(ink(['crewlet-menu__item', 'is-danger'])).toBe('var(--color-feedback-danger-ink)');
-  expect(ink(['crewlet-menu__item', 'is-disabled'])).toBe('var(--color-text-tertiary)');
+  expect(ink(['crewlet-menu__item', 'is-disabled'])).toBe('var(--color-text-disabled)');
   /*
    * The pair is the case the opacity this replaced never had to decide: a
    * Delete nobody is allowed to press, drawn in full danger ink, is the
    * strongest "press me" in the palette.
    */
-  expect(ink(['crewlet-menu__item', 'is-danger', 'is-disabled'])).toBe('var(--color-text-tertiary)');
+  expect(ink(['crewlet-menu__item', 'is-danger', 'is-disabled'])).toBe('var(--color-text-disabled)');
   expect(ink(['crewlet-menu__item', 'is-danger', 'is-disabled'], ['crewlet-menu__icon'])).toBe(
-    'var(--color-text-tertiary)',
+    'var(--color-text-disabled)',
   );
 });
 
