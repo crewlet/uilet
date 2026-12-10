@@ -250,11 +250,11 @@ export const CODE_MATCH: string;
 
 /** The live state's four steps: work running right now, the one state that glows. */
 export const LIVE: { readonly ink: string; readonly line: string; readonly soft: string; readonly glow: string };
-/** The marks the role slots add, each 3:1 on every rung. */
+/** The marks the role slots add, each 3:1 on every rung, on the field and on the overlay. */
 export const ROLE_MARKS: readonly string[];
 /** A control that is on, as [glyph, fill]. */
 export const CONTROL_ON: readonly [string, string];
-/** A text field's ground, and an overlay's: every text step clears its floor on both. */
+/** A text field's ground, and an overlay's: grounds of the text, ink, focus and boundary rules, over the sheet as a rung is. */
 export const FIELD_GROUND: string;
 export const OVERLAY_GROUND: string;
 /** A control that cannot be used, as [words, ground]. */

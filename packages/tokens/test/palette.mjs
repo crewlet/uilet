@@ -712,9 +712,11 @@ export const LIVE = {
 };
 
 /**
- * The MARKS the role slots add, each held to 3:1 on every rung as a fill step
- * is: the live mark, the accent drawn as a line (a current row's rule, a
- * meter's fill), a control that is on, and a mark with no state in it.
+ * The MARKS the role slots add, each held to 3:1 on every rung, on the field
+ * and on the overlay, at rest as a fill step is: the live mark, the accent
+ * drawn as a line (the current row's inset rule, the selected ring, the
+ * outline button's edge), a control that is on, and a mark with no state in
+ * it.
  */
 export const ROLE_MARKS = [
   LIVE.line,
@@ -728,9 +730,11 @@ export const CONTROL_ON = ['--color-text-on-accent', '--color-control-on'];
 
 /**
  * The grounds a palette may draw apart from the card: a text field's, and an
- * overlay's (a dialog, a menu, a popover). Every text step clears its own
- * floor on both, laid on each rung, and every ink clears 4.5:1 on an overlay,
- * where a menu's danger item and a dialog's link are read.
+ * overlay's (a dialog, a menu, a popover). Each stands over the sheet as a
+ * rung does, the overlay with a hovered and a pressed row on it, and joins the
+ * surfaces the text steps, the inks, the focus ring and the control boundary
+ * are measured on; the role marks are measured on both at rest. They are not
+ * rungs: no step between rungs reads them.
  */
 export const FIELD_GROUND = '--color-surface-field';
 export const OVERLAY_GROUND = '--color-surface-overlay';
@@ -963,7 +967,17 @@ function surfacesOf(values) {
   for (const [name, rgb] of opaque) {
     all.push([`--color-brand-accent-soft on ${name}`, flatten(values.get('--color-brand-accent-soft'), rgb)]);
   }
-  return { ground, opaque, all };
+  // The grounds a palette may draw apart from the card, each over the sheet as
+  // a rung is: an overlay, with a hovered and a pressed row on it, and a field.
+  // Every rule over `all` measures on them; no step between rungs reads them.
+  const overlay = flatten(values.get(dereference(values, OVERLAY_GROUND)), ground);
+  const overlays = [
+    [OVERLAY_GROUND, overlay],
+    ...['--color-surface-hover', '--color-surface-pressed'].map((row) => [`${row} on ${OVERLAY_GROUND}`, flatten(values.get(row), overlay)]),
+  ];
+  const fields = [[FIELD_GROUND, flatten(values.get(dereference(values, FIELD_GROUND)), ground)]];
+  all.push(...overlays, ...fields);
+  return { ground, opaque, all, overlays, fields };
 }
 
 /**
@@ -999,7 +1013,7 @@ function resolve(values, name, ground) {
  */
 function checkState(state, values, profile, push, theme = { tint: null, contrast: 'standard' }) {
   const high = theme.contrast === 'high';
-  const { ground, opaque, all } = surfacesOf(values);
+  const { ground, opaque, all, overlays, fields } = surfacesOf(values);
   // A slot the token layer declares as an alias (a role slot) is measured as the step it names.
   const colour = (name) => resolve(values, dereference(values, name), ground);
   const valueOf = (name) => values.get(dereference(values, name));
@@ -1377,24 +1391,20 @@ function checkState(state, values, profile, push, theme = { tint: null, contrast
   }
 
   {
-    // THE ROLE SLOTS. See LIVE, ROLE_MARKS, CONTROL_ON, FIELD_GROUND, DISABLED and ROLE_TINTS.
+    // THE ROLE SLOTS. See LIVE, ROLE_MARKS, CONTROL_ON, DISABLED and ROLE_TINTS.
     const text = high ? HIGH_CONTRAST.text : 4.5;
     const ink = high ? HIGH_CONTRAST.ink : 4.5;
     const floor = (rule, subject, low, min) => say(rule, low.ratio >= min, subject, low.ratio, `${low.ratio.toFixed(2)}:1 >= ${min} (worst on ${low.name})`);
 
     floor('the live ink clears its floor on its own soft step and on every ground', LIVE.ink, worst(colour(LIVE.ink), [...all, ...laid(LIVE.soft)]), ink);
-    for (const name of ROLE_MARKS) floor('a role mark clears 3:1 on every rung', name, worst(colour(name), opaque), 3);
+    // At rest, as a fill step is: no mark here is held on a hovered or pressed row.
+    const resting = [...opaque, overlays[0], ...fields];
+    for (const name of ROLE_MARKS) floor('a role mark clears 3:1 on every rung, field and overlay', name, worst(colour(name), resting), 3);
     const [glyph, on] = CONTROL_ON;
     floor('a glyph clears 3:1 on a control that is on', `${glyph} on ${on}`, worst(colour(glyph), laid(on)), 3);
-
-    const overlay = laid(OVERLAY_GROUND);
-    for (const [name, standard] of TEXT_STEPS) {
-      const min = high ? Math.max(standard, HIGH_CONTRAST.text) : standard;
-      floor('a text step clears its floor on a field and on an overlay', name, worst(colour(name), [...laid(FIELD_GROUND), ...overlay]), min);
-    }
-    for (const name of [...INK_STEPS, LIVE.ink]) floor('an ink clears its floor on an overlay', name, worst(colour(name), overlay), ink);
+    // The text steps, the inks, the focus ring and the control boundary meet the field and the overlay in `all`.
     const [words, disabled] = DISABLED;
-    floor("a disabled control's words clear the text floor on its ground and on an overlay", words, worst(colour(words), [...laid(disabled), ...overlay]), text);
+    floor("a disabled control's words clear the text floor on its ground and on an overlay", words, worst(colour(words), [...laid(disabled), ...overlays]), text);
 
     for (const name of ROLE_TINTS) {
       const low = opaque.reduce((least, [rung, rgb]) => {
