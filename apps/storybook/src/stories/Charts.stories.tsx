@@ -740,13 +740,14 @@ const trackMarks = [
 
 const TrackPair = ({ stale = false }: { stale?: boolean }) => (
   <div style={{ display: 'grid', gap: 'var(--spacing-5)', maxWidth: 640 }}>
-    <Frame title="Last 24 hours" hint="Compact, for a row in a list: no axis, now is the lit bar at the right edge.">
+    <Frame title="Last 24 hours" hint="Compact, for a row in a list: no axis, now is the lit bar at the right edge. Tab to the track to see its events.">
       <ActivityTrack
         buckets={trackDay}
         bucketSeconds={900}
         start={trackStart}
         label="Work over the last 24 hours"
         summary="6 hours of work in the last 24 hours, working now"
+        marks={[{ at: '2026-09-21T13:00:00.000Z', label: 'Monthly cap set', kind: 'accent' }]}
         stale={stale}
         timeZone="UTC"
       />
@@ -795,7 +796,7 @@ export const TrackEdges: Story = {
           timeZone="UTC"
         />
       </Frame>
-      <Frame title="Stale" hint="The data is old: now neither glows nor stands out from history.">
+      <Frame title="Stale" hint="The data is old: now is drawn quiet, neutral and without its glow.">
         <TrackPair stale />
       </Frame>
     </div>

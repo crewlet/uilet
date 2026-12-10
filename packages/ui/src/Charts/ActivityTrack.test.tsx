@@ -5,6 +5,7 @@
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import { installMotion } from '../../../../apps/ui-tests/src/cascade.js';
@@ -39,8 +40,8 @@ const bars = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('.cre
 const fill = (bar: HTMLElement) => bar.style.getPropertyValue('--crewlet-activity-track-fill');
 
 describe('the bars', () => {
-  test('one slot per bucket, at the true ratio of the busiest bucket', () => {
-    const { container } = track();
+  test('one slot per bucket, at the true ratio of the busiest bucket on a linear scale', () => {
+    const { container } = track({ scale: 'linear' });
     const drawn = bars(container);
     expect(drawn).toHaveLength(4);
     expect(drawn.map(fill)).toEqual(['', '50%', '100%', '33.33333333333333%']);
@@ -49,8 +50,13 @@ describe('the bars', () => {
   });
 
   test('a given max is the full height, and a bucket over it is clamped', () => {
-    const { container } = track({ buckets: [450, 1800], max: 900 });
+    const { container } = track({ buckets: [450, 1800], max: 900, scale: 'linear' });
     expect(bars(container).map(fill)).toEqual(['50%', '100%']);
+  });
+
+  test('the default scale is the square root, so a little work stays visible', () => {
+    const { container } = track({ buckets: [0, 225, 900] });
+    expect(bars(container).map(fill)).toEqual(['', '50%', '100%']);
   });
 
   test('a 24 hour window of quarter hours and a 7 day window of hours', () => {
@@ -91,7 +97,7 @@ describe('now', () => {
   });
 
   test('a now index leaves the buckets after it as the future, undrawn and out of the scale', () => {
-    const { container } = track({ buckets: [300, 600, 9000, 9000], now: 1 });
+    const { container } = track({ buckets: [300, 600, 9000, 9000], now: 1, scale: 'linear' });
     const drawn = bars(container);
     expect(drawn[1]!.classList.contains('is-now')).toBe(true);
     expect(drawn.slice(2).every((bar) => bar.classList.contains('is-future') && !bar.classList.contains('is-busy'))).toBe(true);
@@ -150,6 +156,66 @@ describe('the reading', () => {
     expect(screen.getByRole('group', { name: 'Work over the last hour' })).toBeTruthy();
   });
 
+  test('pointing at a mark opens its tooltip, and Escape closes it wherever focus is', () => {
+    const { container } = track({ marks: [{ at: '2026-09-21T00:30:00.000Z', label: 'Cap set' }] });
+    fireEvent.pointerEnter(container.querySelector('.crewlet-activity-track__tick')!);
+    expect(container.querySelector('.crewlet-chart-tooltip')).not.toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(container.querySelector('.crewlet-chart-tooltip')).toBeNull();
+  });
+
+  test('compact with marks is one tab stop that shows the list, and Escape or leaving hides it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <ActivityTrack
+          buckets={[0, 450, 900, 300]}
+          bucketSeconds={QUARTER}
+          start={START}
+          label="Work over the last hour"
+          timeZone="UTC"
+          marks={[{ at: '2026-09-21T00:30:00.000Z', label: 'Cap set' }]}
+        />
+        <button type="button">After</button>
+      </>,
+    );
+    const hidden = () => screen.getByRole('list', { name: 'Events' }).closest('.crewlet-visually-hidden') != null;
+    expect(hidden()).toBe(true);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Work over the last hour' }));
+    expect(hidden()).toBe(false);
+    expect(container.querySelector('.crewlet-activity-track__popover')).not.toBeNull();
+    // The marks themselves take no tab stop.
+    expect(container.querySelectorAll('[tabindex]')).toHaveLength(1);
+    await user.keyboard('{Escape}');
+    expect(hidden()).toBe(true);
+    // Coming back shows it again, and leaving hides it.
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(hidden()).toBe(false);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }));
+    expect(hidden()).toBe(true);
+  });
+
+  test('a press does not open the list, and compact with no marks takes no tab stop', () => {
+    const { container } = track({ marks: [{ at: '2026-09-21T00:30:00.000Z', label: 'Cap set' }] });
+    const group = screen.getByRole('group');
+    fireEvent.pointerDown(group);
+    fireEvent.focus(group);
+    expect(container.querySelector('.crewlet-activity-track__popover')).toBeNull();
+    cleanup();
+    const { container: plain } = track();
+    expect(plain.querySelector('[tabindex]')).toBeNull();
+  });
+
+  test('two marks with the same time and label are both drawn', () => {
+    const same = { at: '2026-09-21T00:30:00.000Z', label: 'Cap set' };
+    const { container } = track({ marks: [same, same] });
+    expect(container.querySelectorAll('.crewlet-activity-track__tick')).toHaveLength(2);
+    expect(screen.getAllByText('Cap set')).toHaveLength(2);
+  });
+
   test('pointing at a mark opens its tooltip', () => {
     const { container } = track({ marks: [{ at: '2026-09-21T00:30:00.000Z', label: 'Cap set', kind: 'warning' }] });
     fireEvent.pointerEnter(container.querySelector('.crewlet-activity-track__tick')!);
@@ -174,6 +240,33 @@ describe('the reading', () => {
     const { container: weekly } = track({ buckets: week, bucketSeconds: HOUR, variant: 'full' });
     const days = [...weekly.querySelectorAll('.crewlet-activity-track__label')].map((label) => label.textContent);
     expect(days).toEqual(['Mon 21', 'Tue 22', 'Wed 23', 'Thu 24', 'Fri 25', 'Sat 26', 'Sun 27']);
+  });
+
+  test('a half-hour zone still gets its local round hours, placed inside the buckets', () => {
+    const { container } = track({ buckets: day.slice(0, 24).concat(day.slice(0, 72)), timeZone: 'Asia/Kolkata', variant: 'full' });
+    const grid = [...container.querySelectorAll<HTMLElement>('.crewlet-activity-track__grid')];
+    expect(grid).toHaveLength(8);
+    // 00:00 UTC is 05:30 there, so 06:00 falls two quarter hours in.
+    expect(grid[0]!.style.left).toBe(`${(2 / 96) * 100}%`);
+    const labels = [...container.querySelectorAll('.crewlet-activity-track__label')].map((label) => label.textContent);
+    expect(labels[0]).toBe('06:00');
+    cleanup();
+    const { container: hourly } = track({ buckets: week, bucketSeconds: HOUR, timeZone: 'Asia/Kolkata', variant: 'full' });
+    const midnights = [...hourly.querySelectorAll<HTMLElement>('.crewlet-activity-track__grid')];
+    expect(midnights).toHaveLength(7);
+    // Local midnight is 18:30 UTC, half way into the nineteenth hour.
+    expect(midnights[0]!.style.left).toBe(`${(18.5 / 168) * 100}%`);
+  });
+
+  test('an invalid locale or time zone falls back to the runtime default instead of throwing', () => {
+    expect(() => track({ locale: 'not a locale!', variant: 'full', buckets: day })).not.toThrow();
+    expect(screen.getByRole('img')).toBeTruthy();
+    cleanup();
+    expect(() => track({ timeZone: 'Nowhere/Never', variant: 'full', buckets: day })).not.toThrow();
+    cleanup();
+    expect(() =>
+      track({ locale: 'not a locale!', timeZone: 'Nowhere/Never', marks: [{ at: START, label: 'Cap set' }] }),
+    ).not.toThrow();
   });
 
   test('a custom tick format is given the unit it names', () => {
