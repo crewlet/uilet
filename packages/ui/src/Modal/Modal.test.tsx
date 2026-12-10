@@ -813,7 +813,7 @@ test('the sheet travels its own width in, with no fade', () => {
 });
 
 /**
- * THE SEPARATION IS AT THE EDGE THE SHEET HAS. --shadow-xl is written for a
+ * THE SEPARATION IS AT THE EDGE THE SHEET HAS. --shadow-overlay is written for a
  * dialog floating over a page: both of its offsets are vertical, and on a
  * frame running the whole height of the window both casts fall off the
  * screen, leaving the sheet's one real edge lit by a blur tail.

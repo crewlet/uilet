@@ -75,7 +75,7 @@
   left: calc(var(--crewlet-tabs-slider-left, 0px) + var(--spacing-1));
   width: max(0px, calc(var(--crewlet-tabs-slider-width, 0px) - var(--spacing-1) * 2));
   height: 2px;
-  background: var(--color-brand-accent);
+  background: var(--color-brand-accent-line);
   border-radius: var(--radius-pill) var(--radius-pill) 0 0;
   transition:
     left var(--motion-duration-base) var(--motion-easing-default),
@@ -175,7 +175,7 @@
   border: 0;
   color: var(--color-text-tertiary);
   font: inherit;
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
   cursor: pointer;
@@ -210,7 +210,7 @@
 .crewlet-tabs--underline .crewlet-tabs__tab {
   gap: calc(var(--spacing-1) * 1.5);
   padding: var(--spacing-2) var(--spacing-1);
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
   position: relative;
 }
 

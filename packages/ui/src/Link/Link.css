@@ -15,6 +15,11 @@
   text-decoration: underline;
 }
 
+/* A link's underline is its own slot, the ink itself in every shipped palette. */
+.crewlet-link--default {
+  text-decoration-color: var(--color-brand-accent-ink-soft);
+}
+
 .crewlet-link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

@@ -14,10 +14,10 @@
 
 .crewlet-popover {
   position: fixed;
-  background: var(--color-surface-subtle);
+  background: var(--color-surface-overlay);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-overlay);
   /* Wide enough that a panel is a panel: below this a popover reads as a
      tooltip that happens to hold controls. */
   min-width: 260px;
@@ -136,7 +136,7 @@
 
 .crewlet-popover__item.is-disabled,
 .crewlet-popover__item[aria-disabled='true'] {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-disabled);
   cursor: not-allowed;
 }
 
@@ -172,7 +172,7 @@
 
 .crewlet-popover__divider {
   height: 1px;
-  background: var(--color-border-default);
+  background: var(--color-border-subtle);
   margin: var(--spacing-1) 0;
 }
 

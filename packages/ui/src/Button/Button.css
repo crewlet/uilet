@@ -130,7 +130,7 @@
 
   min-height: var(--size-control-md);
   padding: 0 var(--crewlet-btn-inset);
-  font-size: var(--font-size-compact);
+  font-size: var(--font-size-control);
 }
 
 .crewlet-btn--large {
@@ -291,7 +291,7 @@ a.crewlet-btn--secondary.crewlet-btn--secondary:is(:link, :visited, :hover, :act
 a.crewlet-btn--outline.crewlet-btn--outline:is(:link, :visited, :hover, :active, :focus) {
   background: transparent;
   color: var(--color-brand-accent-ink);
-  border-color: var(--color-brand-accent);
+  border-color: var(--color-brand-accent-line);
 }
 
 .crewlet-btn--outline:hover:not(:disabled):not([aria-disabled='true']) {

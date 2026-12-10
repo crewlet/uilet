@@ -29,6 +29,15 @@ import {
 
 afterEach(cleanup);
 
+/** The token a role slot names in one theme state: the track is a slot written as an alias of a step. */
+function follow(values: Map<string, string>, name: string): string {
+  let current = name;
+  for (let alias = /^var\((--[\w-]+)\)$/.exec(values.get(current) ?? ''); alias; alias = /^var\((--[\w-]+)\)$/.exec(values.get(current) ?? '')) {
+    current = alias[1] ?? current;
+  }
+  return current;
+}
+
 describe('meterTone', () => {
   test('is derived from the fill, so a bar that is nearly full says so', () => {
     expect(meterTone(0)).toBe('success');
@@ -385,7 +394,7 @@ describe('Meter', () => {
     );
     expect(fills.length).toBe(5);
     const track = /\.crewlet-meter__track\s*\{[^}]*background:\s*var\((--[\w-]+)\)/.exec(css)?.[1] ?? '';
-    expect(track).toBe(token('color-surface-elevated'));
+    expect(track).toBe(token('color-meter-track'));
 
     let measured = 0;
     const failures: string[] = [];
@@ -400,7 +409,7 @@ describe('Meter', () => {
       };
       for (const fill of fills) {
         for (const surface of OPAQUE_SURFACES) {
-          const ratio = contrast(read(fill), read(track, read(surface)));
+          const ratio = contrast(read(fill), read(follow(values, track), read(surface)));
           measured += 1;
           if (ratio < 3) failures.push(`${state}: ${fill} on ${surface}: ${ratio.toFixed(2)}:1`);
         }
@@ -442,7 +451,7 @@ describe('Meter', () => {
     for (const [state, values] of Object.entries(states)) {
       if (state === 'base') continue;
       const ground = parseHex(values.get(card) ?? '');
-      const raw = values.get(track);
+      const raw = values.get(follow(values, track));
       if (ground === null || raw === undefined) throw new Error(`${state} has no opaque card or no ${track}`);
       const separation = deltaE(flatten(raw, ground), ground);
       measured.push(state);

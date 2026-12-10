@@ -67,7 +67,7 @@
 .crewlet-meter__track {
   height: 6px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-elevated);
+  background: var(--color-meter-track);
   /* An inset hairline gives the track an edge on ANY ground, so on the page
      sheet in the light theme, where the raised rung is nearly the ground's
      own tone, the extent of the bar is still there. */

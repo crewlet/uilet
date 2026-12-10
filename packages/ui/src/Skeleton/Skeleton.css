@@ -54,9 +54,9 @@
 .crewlet-skeleton .crewlet-skeleton__button {
   background: linear-gradient(
     90deg,
-    var(--color-surface-inset) 25%,
-    var(--color-surface-hover) 37%,
-    var(--color-surface-inset) 63%
+    var(--color-skeleton) 25%,
+    var(--color-skeleton-sheen) 37%,
+    var(--color-skeleton) 63%
   );
   background-size: 400% 100%;
   /* Five of the slow step: 1.5s, which is the engine's own sweep to within a
@@ -396,7 +396,7 @@
 
 .crewlet-skeleton__glow-box {
   width: 100%;
-  background: var(--color-surface-inset);
+  background: var(--color-skeleton);
   border: 1px solid var(--color-border-default);
   position: relative;
   overflow: hidden;
@@ -410,7 +410,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--color-surface-hover), transparent);
+  background: linear-gradient(90deg, transparent, var(--color-skeleton-sheen), transparent);
   transform: translateX(-100%);
   will-change: transform;
   animation: crewlet-skeleton-wave calc(var(--motion-duration-slow) * 5) var(--motion-easing-in-out) infinite;
@@ -476,13 +476,13 @@
     animation: none;
   }
 
-  /* Held still ON the inset step rather than wherever the sweep stopped: a
+  /* Held still ON the block step rather than wherever the sweep stopped: a
      gradient frozen mid-travel is a block with a bright stripe down it. */
   .crewlet-skeleton .crewlet-skeleton__line,
   .crewlet-skeleton .crewlet-skeleton__avatar,
   .crewlet-skeleton .crewlet-skeleton__circle,
   .crewlet-skeleton .crewlet-skeleton__button {
-    background: var(--color-surface-inset);
+    background: var(--color-skeleton);
   }
 
   .crewlet-skeleton__glow-wave {

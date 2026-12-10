@@ -34,8 +34,10 @@
    * be seen at all, and --color-text-muted measures 2.33:1 on a light page and
    * 2.25:1 on a dark one at their worst grounds. The tertiary step measures
    * 4.87:1 and 4.65:1 on the same pair, and is the nearest step that holds.
+   * It is read through the neutral state's slot, that step in every shipped
+   * palette.
    */
-  background: var(--color-text-tertiary);
+  background: var(--color-feedback-neutral);
   /*
    * The neutral family has no soft step, because it has no hue to tint with,
    * so its halo is a translucent overlay. Pressed is the one that reads like

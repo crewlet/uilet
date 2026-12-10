@@ -58,7 +58,7 @@
    * else in the system. It used to read the monochrome brand fill, which was
    * white in the dark theme: a white tick on a white box.
    */
-  accent-color: var(--color-brand-accent);
+  accent-color: var(--color-control-on);
   cursor: pointer;
 }
 

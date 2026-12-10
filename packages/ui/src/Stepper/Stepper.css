@@ -472,8 +472,8 @@
 .crewlet-stepper--plan .crewlet-stepper__step--in-progress .crewlet-stepper__mark,
 .crewlet-stepper--plan .crewlet-stepper__step--checking .crewlet-stepper__mark {
   border-color: transparent;
-  background: var(--color-feedback-info-soft);
-  color: var(--color-feedback-info-ink);
+  background: var(--color-feedback-live-soft);
+  color: var(--color-feedback-live-ink);
 }
 
 .crewlet-stepper--plan .crewlet-stepper__step--failed .crewlet-stepper__mark {
