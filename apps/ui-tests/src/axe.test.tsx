@@ -68,6 +68,7 @@ import {
   CatalogTile,
   DataGrid,
   Histogram,
+  ActivityTrack,
   List,
   PropertyList,
   Tabs,
@@ -237,6 +238,19 @@ test('a histogram, as a picture and as controls, carries no violation', async ()
       <h1>Activity</h1>
       <Histogram bars={bars} label="A picture" summary="4 turns in this window" formatTitle={title} formatTick={title} />
       <Histogram bars={bars} label="Controls" summary="4 turns in this window" formatTitle={title} onSelect={() => {}} />
+    </main>,
+  );
+  expect(await violations(container)).toEqual([]);
+});
+
+test('an activity track, compact and full with marks, carries no violation', async () => {
+  const buckets = [0, 600, 1800, 900];
+  const marks = [{ at: '2026-09-21T00:20:00.000Z', label: 'Cap set' }];
+  const { container } = render(
+    <main>
+      <h1>Activity</h1>
+      <ActivityTrack buckets={buckets} bucketSeconds={900} start="2026-09-21T00:00:00.000Z" label="Compact" marks={marks} />
+      <ActivityTrack buckets={buckets} bucketSeconds={900} start="2026-09-21T00:00:00.000Z" label="Full" variant="full" stale marks={marks} />
     </main>,
   );
   expect(await violations(container)).toEqual([]);

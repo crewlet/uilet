@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
   ActivityStrip,
+  ActivityTrack,
   BarList,
   Card,
   Legend,
@@ -15,6 +16,7 @@ import {
   Histogram,
   StackedRing,
 } from '@crewlethq/ui';
+import { BothThemes } from '../BothThemes';
 
 /*
  * The chart kit, and the rules that travel with it:
@@ -710,4 +712,119 @@ export const Loading: Story = {
       </Card>
     </div>
   ),
+};
+
+/*
+ * ActivityTrack: busy seconds per bucket over a fixed window, now at the right
+ * edge. Every value below is drawn from its index alone, so each render is the
+ * same picture.
+ */
+const trackStart = '2026-09-21T00:00:00.000Z';
+/** A day in quarter hours: quiet at night, a working day, a short evening. */
+const trackDay = Array.from({ length: 96 }, (_, i) => {
+  if (i >= 34 && i < 70) return 300 + ((i * 131) % 600);
+  if (i >= 78 && i < 84) return (i * 97) % 400;
+  return 0;
+});
+/** A week in hours: working hours on weekdays, a light weekend. */
+const trackWeek = Array.from({ length: 168 }, (_, i) => {
+  const hour = i % 24;
+  const weekend = i >= 120;
+  if (hour < 8 || hour >= 19) return 0;
+  return Math.round((weekend ? 0.3 : 1) * (1200 + ((i * 211) % 2400)));
+});
+const trackMarks = [
+  { at: '2026-09-22T09:00:00.000Z', label: 'Monthly cap set', kind: 'accent' as const },
+  { at: '2026-09-25T14:00:00.000Z', label: 'Plan changed' },
+];
+
+const TrackPair = ({ stale = false }: { stale?: boolean }) => (
+  <div style={{ display: 'grid', gap: 'var(--spacing-5)', maxWidth: 640 }}>
+    <Frame title="Last 24 hours" hint="Compact, for a row in a list: no axis, now is the lit bar at the right edge.">
+      <ActivityTrack
+        buckets={trackDay}
+        bucketSeconds={900}
+        start={trackStart}
+        label="Work over the last 24 hours"
+        summary="6 hours of work in the last 24 hours, working now"
+        stale={stale}
+        timeZone="UTC"
+      />
+    </Frame>
+    <Frame title="Last 7 days" hint="Full: day labels in the locale, and marks for events, listed with their time.">
+      <ActivityTrack
+        buckets={trackWeek}
+        bucketSeconds={3600}
+        start={trackStart}
+        label="Work in each hour of the last 7 days"
+        summary="52 hours of work in the last 7 days, working now"
+        variant="full"
+        marks={trackMarks}
+        stale={stale}
+        timeZone="UTC"
+      />
+    </Frame>
+  </div>
+);
+
+const trackPage = () => (
+  <div style={{ padding: 20 }}>
+    <TrackPair />
+  </div>
+);
+
+export const Track: Story = {
+  name: 'ActivityTrack / A day and a week',
+  render: trackPage,
+};
+
+export const TrackEdges: Story = {
+  name: 'ActivityTrack / Empty, all zero and stale',
+  render: () => (
+    <div style={{ padding: 20, display: 'grid', gap: 'var(--spacing-5)', maxWidth: 640 }}>
+      <Frame title="No buckets" hint="Nothing measured yet: one sentence in the track's place.">
+        <ActivityTrack buckets={[]} bucketSeconds={900} start={trackStart} label="Work over the last 24 hours" />
+      </Frame>
+      <Frame title="All zero" hint="Measured and idle: the window, its grid and no light.">
+        <ActivityTrack
+          buckets={Array.from({ length: 96 }, () => 0)}
+          bucketSeconds={900}
+          start={trackStart}
+          label="Work over the last 24 hours"
+          summary="No work in the last 24 hours"
+          timeZone="UTC"
+        />
+      </Frame>
+      <Frame title="Stale" hint="The data is old: now neither glows nor stands out from history.">
+        <TrackPair stale />
+      </Frame>
+    </div>
+  ),
+};
+
+export const TrackBothModes: Story = {
+  name: 'ActivityTrack / Light and dark',
+  render: () => (
+    <BothThemes>
+      <TrackPair />
+    </BothThemes>
+  ),
+};
+
+export const TrackLight: Story = {
+  name: 'ActivityTrack / Light',
+  render: trackPage,
+  globals: { theme: 'light' },
+};
+
+export const TrackDark: Story = {
+  name: 'ActivityTrack / Dark',
+  render: trackPage,
+  globals: { theme: 'dark' },
+};
+
+export const TrackAmethyst: Story = {
+  name: 'ActivityTrack / Amethyst',
+  render: trackPage,
+  globals: { palette: 'amethyst' },
 };
