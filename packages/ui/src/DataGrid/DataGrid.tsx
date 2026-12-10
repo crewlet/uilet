@@ -489,6 +489,11 @@ export interface DataGridProps<T> {
     | undefined;
   footer?: ReactNode;
   onLoadMore?: (() => void) | undefined;
+  /**
+   * The next page is on its way: Load more spins, is busy and takes no
+   * press, and focus stays on it, so a second press cannot ask twice.
+   */
+  loadingMore?: boolean | undefined;
   /** "40 of 312 loaded": what an export would actually contain. */
   loadedNote?: string | undefined;
   /**
@@ -836,6 +841,7 @@ export function DataGrid<T>({
   empty,
   footer,
   onLoadMore,
+  loadingMore,
   loadedNote,
   phoneRows = 'labelled',
   flush = false,
@@ -1526,6 +1532,7 @@ export function DataGrid<T>({
         dropped={droppedNames(shownColumns, dropped, text.and)}
         loadedNote={loadedNote}
         onLoadMore={onLoadMore}
+        loadingMore={loadingMore}
         onReset={colsRaw && onColsChange ? () => onColsChange('') : undefined}
         labels={text}
       />

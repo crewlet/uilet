@@ -615,3 +615,31 @@ export const Selection: Story = {
     );
   },
 };
+
+function LoadingMore() {
+  const [shown, setShown] = useState(TASKS.slice(0, 2));
+  const [busy, setBusy] = useState(false);
+  return (
+    <DataGrid
+      rows={shown}
+      columns={COLUMNS}
+      rowKey={(t: Task) => t.key}
+      loadedNote={`${shown.length} of ${TASKS.length} loaded`}
+      loadingMore={busy}
+      onLoadMore={
+        shown.length < TASKS.length
+          ? () => {
+              setBusy(true);
+              setTimeout(() => {
+                setShown(TASKS);
+                setBusy(false);
+              }, 1200);
+            }
+          : undefined
+      }
+    />
+  );
+}
+
+/** Load more spins and takes no press while the next page is on its way (`loadingMore`). */
+export const LoadingMorePages: Story = { render: () => <LoadingMore /> };

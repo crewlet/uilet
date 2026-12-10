@@ -1088,3 +1088,29 @@ test('a roomy grid says so, draws every row a step taller, and the default says 
     uninstall();
   }
 });
+
+test('existing usage of the foot renders exactly as before', () => {
+  // A snapshot of the foot with its note and Load more, so the busy state
+  // cannot move a default.
+  const { container } = render(
+    <DataGrid rows={ROWS} columns={COLUMNS} rowKey={(r) => r.id} loadedNote="3 of 40 loaded" onLoadMore={() => {}} />,
+  );
+  expect(container.querySelector('.crewlet-data-grid__foot-group')?.outerHTML).toMatchSnapshot();
+});
+
+test('Load more is busy while the next page is on its way, and asks only once', () => {
+  const more = vi.fn();
+  const { rerender } = render(
+    <DataGrid rows={ROWS} columns={COLUMNS} rowKey={(r) => r.id} onLoadMore={more} loadingMore />,
+  );
+  const button = screen.getByRole('button', { name: 'Load more' });
+  expect(button.getAttribute('aria-busy')).toBe('true');
+  expect(button.getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(button);
+  expect(more).not.toHaveBeenCalled();
+  rerender(<DataGrid rows={ROWS} columns={COLUMNS} rowKey={(r) => r.id} onLoadMore={more} />);
+  const settled = screen.getByRole('button', { name: 'Load more' });
+  expect(settled.getAttribute('aria-busy')).toBeNull();
+  fireEvent.click(settled);
+  expect(more).toHaveBeenCalledTimes(1);
+});

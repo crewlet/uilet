@@ -357,3 +357,34 @@ describe('the default shell', () => {
     );
   });
 });
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of a top bar shell with a foot, so the foot's reserve callback
+  // cannot move a default.
+  const { container } = render(<TopShell foot={<p>Ask</p>} />);
+  expect(container.innerHTML.replace(/_r_[0-9a-z]+_/g, 'ID')).toMatchSnapshot();
+});
+
+test('the foot’s reserve is told to the host, so a toast stack can stand above the dock', () => {
+  const measured = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const height = this.classList.contains('crewlet-app-shell__foot') ? 64.2 : 0;
+    return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: height, width: 0, height, toJSON: () => ({}) } as DOMRect;
+  });
+  try {
+    const told = vi.fn();
+    const { rerender } = render(
+      <AppShell variant="topbar" topbar={<Bar />} foot={<p>Ask</p>} onFootReserveChange={told}>
+        <p>Page</p>
+      </AppShell>,
+    );
+    expect(told).toHaveBeenLastCalledWith(65);
+    rerender(
+      <AppShell variant="topbar" topbar={<Bar />} onFootReserveChange={told}>
+        <p>Page</p>
+      </AppShell>,
+    );
+    expect(told).toHaveBeenLastCalledWith(0);
+  } finally {
+    measured.mockRestore();
+  }
+});
