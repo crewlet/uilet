@@ -92,7 +92,7 @@ export interface AskDockProps {
    * CHANGES HELD: the dock still asks and answers, but the rows marked `held`
    * cannot be taken. Unlike `disabled`, the field stays editable and the panel
    * opens and lists every row; the reason is a line over the rows and is read
-   * after the field's name. Off by default.
+   * after the field's name. With `disabled` also set, `disabled` wins. Off by default.
    */
   held?: { reason: string } | undefined;
   /**

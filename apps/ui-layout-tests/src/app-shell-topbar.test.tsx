@@ -41,12 +41,15 @@ function Shell({
   footer,
   title,
   extra,
+  bare = false,
 }: {
   foot?: boolean;
   rows?: number;
   footer?: React.ReactNode;
   title?: string;
   extra?: React.ReactNode;
+  /** No brand and no place, so the title opens the bar. */
+  bare?: boolean;
 }) {
   return (
     <AppShell
@@ -55,8 +58,8 @@ function Shell({
       topbar={
         <AppShell.Topbar
           title={title}
-          brand={<BrandLockup name="Crewlet" mark={mark} href="#/" />}
-          place="Alder Works and its long name"
+          brand={bare ? undefined : <BrandLockup name="Crewlet" mark={mark} href="#/" />}
+          place={bare ? undefined : 'Alder Works and its long name'}
           nav={<Skyline label="Your places" items={places} currentId="alder" />}
           actions={
             <>
@@ -206,10 +209,25 @@ test('on a phone a title and children stay on the first row, in order and apart,
     expect(box(element).bottom).toBeLessThanOrEqual(first);
   }
   for (let i = 1; i < row.length; i++) expect(box(row[i - 1]!).right).toBeLessThanOrEqual(box(row[i]!).left);
+  // The place opens the row with no leading gap and keeps the first track; each item after it is spaced from it.
+  const contentLeft = box(bar).left + parseFloat(getComputedStyle(bar).paddingLeft);
+  expect(getComputedStyle(row[0]!).marginInlineStart).toBe('0px');
+  expect(Math.round(box(row[0]!).left)).toBe(Math.round(contentLeft));
+  expect(getComputedStyle(row[0]!).gridColumnStart).toBe('1');
+  for (const element of row.slice(1)) expect(getComputedStyle(element).marginInlineStart).toBe('8px');
   const nav = part('nav');
   expect(box(nav).top).toBeGreaterThanOrEqual(first);
   expect(Math.round(box(nav).width)).toBe(Math.round(bar.clientWidth - parseFloat(getComputedStyle(bar).paddingLeft) - parseFloat(getComputedStyle(bar).paddingRight)));
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+});
+
+test('on a phone a bar that opens with its title draws no gap before it', async () => {
+  await mount(390, 844, <Shell bare title="Home" extra={<button className="extra-one">A</button>} />);
+  const bar = part('topbar');
+  const title = part('title');
+  expect(getComputedStyle(title).marginInlineStart).toBe('0px');
+  expect(Math.round(box(title).left)).toBe(Math.round(box(bar).left + parseFloat(getComputedStyle(bar).paddingLeft)));
+  expect(getComputedStyle(host!.querySelector('.extra-one')!).marginInlineStart).toBe('8px');
 });
 
 for (const [width, height] of [
