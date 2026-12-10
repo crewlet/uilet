@@ -1,0 +1,105 @@
+/*
+ * The stat chip: a dot, a count and its word on a pill, neutral at rest and in
+ * the accent while it is pressed or current, as a filter chip is.
+ *
+ * ITS HEIGHT IS A CONTROL STEP, so it stands level with the bar's other
+ * controls and grows with them under the comfortable control scale. Its words
+ * take the control's type role for the same reason.
+ */
+
+.crewlet-stat-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-control-md);
+  margin: 0;
+  padding: 0 var(--spacing-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-easing-default),
+    border-color var(--motion-duration-fast) var(--motion-easing-default),
+    color var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+.crewlet-stat-chip--sm {
+  height: var(--size-control-sm);
+  padding: 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
+}
+
+/*
+ * The dot stands off the count by the 7px a status keeps off its word, which
+ * clears a pulsing dot's halo (see StatusDot.css), fixed at every density.
+ */
+.crewlet-stat-chip__dot {
+  margin-right: 7px;
+}
+
+/* A count that ticks up must not shift the word beside it. */
+.crewlet-stat-chip__count {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.crewlet-stat-chip__label {
+  margin-left: var(--spacing-1);
+}
+
+.crewlet-stat-chip--attention .crewlet-stat-chip__count {
+  color: var(--color-brand-accent-ink);
+}
+
+.crewlet-stat-chip:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-text-primary);
+}
+
+/* One ring, over the chip's own boundary, as every bordered control draws it. */
+.crewlet-stat-chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-inset-offset);
+}
+
+/* Pressed or current: the selected ground, the accent's lighter line and its ink. */
+.crewlet-stat-chip[aria-pressed='true'],
+.crewlet-stat-chip[aria-current]:not([aria-current='false']) {
+  background: var(--color-surface-selected);
+  border-color: var(--color-brand-accent-soft-strong);
+  color: var(--color-brand-accent-ink);
+}
+
+.crewlet-stat-chip[aria-pressed='true'] .crewlet-stat-chip__count,
+.crewlet-stat-chip[aria-current]:not([aria-current='false']) .crewlet-stat-chip__count {
+  color: var(--color-brand-accent-ink);
+}
+
+@media (forced-colors: active) {
+  .crewlet-stat-chip[aria-pressed='true'],
+  .crewlet-stat-chip[aria-current]:not([aria-current='false']) {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .crewlet-stat-chip[aria-pressed='true'] .crewlet-stat-chip__count,
+  .crewlet-stat-chip[aria-current]:not([aria-current='false']) .crewlet-stat-chip__count {
+    color: HighlightText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-stat-chip {
+    transition: none;
+  }
+}

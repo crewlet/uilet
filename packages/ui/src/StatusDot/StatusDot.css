@@ -73,6 +73,16 @@
 }
 
 /*
+ * LIVE: work running now, in the live state's mark, and its halo is the light
+ * that mark casts. The live slots are the working state's (info) in every
+ * palette that does not name its own, so a live dot is drawn as a working one.
+ */
+.crewlet-status-dot--live {
+  background: var(--color-feedback-live-line);
+  --crewlet-status-dot-halo: var(--color-feedback-live-glow);
+}
+
+/*
  * STILL HAPPENING: a halo breathes out round the dot and back in, the approved
  * design's working pulse. Five things are deliberate.
  *

@@ -529,6 +529,68 @@
   min-width: 0;
 }
 
+/*
+ * THE BAR'S SLOTS (`brand`, `place`, `nav`, `account`), drawn only where they
+ * are given. The start gives way first by cutting the place; the centre takes
+ * whatever room the two ends leave and centres its content in it.
+ */
+.crewlet-app-shell__topbar-start {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.crewlet-app-shell__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The lockup's rail inset belongs to the rail: in the bar it stands on the bar's own. */
+.crewlet-app-shell__brand > .crewlet-brand {
+  padding: 0;
+}
+
+.crewlet-app-shell__place-divider {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+.crewlet-app-shell__place {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crewlet-app-shell__nav {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+}
+
+.crewlet-app-shell__account {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* After the actions, which already stand at the end: one auto margin, not two splitting the room. */
+.crewlet-app-shell__actions + .crewlet-app-shell__account {
+  margin-left: 0;
+}
+
 .crewlet-app-shell__banner {
   flex: none;
   border-bottom: 1px solid var(--color-border-default);
@@ -680,6 +742,51 @@
 .crewlet-app-shell--fill .crewlet-app-shell__page {
   height: 100%;
   grid-template-rows: minmax(0, 1fr);
+}
+
+/*
+ * THE DOCKED FOOT (`foot`): over the scroller's foot, clear of its scrollbar,
+ * above the safe area, and outside `main`. The page reserves the foot's
+ * measured height (`--crewlet-app-shell-foot-reserve`, set by the shell) under
+ * its last line and as scroll padding, so the foot never covers content or a
+ * focused control. Only the foot's content takes a press: the band beside a
+ * narrower dock leaves the page under it live.
+ */
+.crewlet-app-shell--foot .crewlet-app-shell__sheet {
+  position: relative;
+}
+
+.crewlet-app-shell__foot {
+  position: absolute;
+  right: var(--crewlet-app-shell-gutter, 0px);
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-index-sticky);
+  padding: 0 var(--crewlet-app-shell-inset) calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.crewlet-app-shell__foot > * {
+  pointer-events: auto;
+}
+
+.crewlet-app-shell--foot .crewlet-app-shell__main {
+  scroll-padding-bottom: var(--crewlet-app-shell-foot-reserve, 0px);
+}
+
+.crewlet-app-shell--foot .crewlet-app-shell__content {
+  padding-bottom: calc(var(--crewlet-app-shell-content-end) + var(--crewlet-app-shell-foot-reserve, 0px));
+}
+
+/* A flush screen keeps no pad of its own, only the foot's room. */
+.crewlet-app-shell--foot.crewlet-app-shell--fill-flush .crewlet-app-shell__content {
+  padding-bottom: var(--crewlet-app-shell-foot-reserve, 0px);
+}
+
+/* A page region's surfaces stand over the view above the foot, which stays live beside them. */
+.crewlet-app-shell--foot .crewlet-app-shell__page.crewlet-layer-region > .crewlet-layer-host {
+  bottom: var(--crewlet-app-shell-foot-reserve, 0px);
+  height: calc(100cqb - var(--crewlet-app-shell-foot-reserve, 0px));
 }
 
 /* Hidden by default, revealed by the breakpoint below: the wide layout has the
@@ -1361,5 +1468,169 @@ button.crewlet-account-row__who:focus-visible {
 
   .crewlet-app-shell__topbar--narrow-only {
     display: flex;
+  }
+}
+
+/*
+ * THE TOP BAR SHELL (`variant="topbar"`): no rail and no raised sheet, one
+ * ground for the whole page, and a subtle hairline under the bar and under a
+ * strip below it (`banner`).
+ */
+.crewlet-app-shell[data-variant='topbar'] {
+  padding-left: 0;
+  background: var(--color-surface-background);
+}
+
+.crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__sheet {
+  margin: 0;
+  border-width: 0;
+  border-radius: 0;
+}
+
+.crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar,
+.crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__banner {
+  border-bottom-color: var(--color-border-subtle);
+}
+
+/*
+ * THE READER'S FACE (`AppShell.AccountButton`): a control at least a medium
+ * control tall, with the accent count on the face's corner. The count stands
+ * on a ring of the page's ground, so it reads apart from the face.
+ */
+.crewlet-account-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-control-md);
+  min-height: var(--size-control-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.crewlet-account-button__face {
+  display: inline-flex;
+}
+
+/*
+ * The Avatar's own selected ring, a 1.5px line 2px out, drawn on the face so
+ * it follows the face's corner: the hover step under a pointer, and the
+ * accent on the reader's own page.
+ */
+.crewlet-account-button:hover .crewlet-account-button__face > *,
+.crewlet-account-button[aria-current='page'] .crewlet-account-button__face > * {
+  outline-style: solid;
+  outline-width: 1.5px;
+  outline-offset: 2px;
+  outline-color: var(--color-border-hover);
+}
+
+.crewlet-account-button[aria-current='page'] .crewlet-account-button__face > * {
+  outline-color: var(--color-brand-accent);
+}
+
+/* The face draws no edge of its own, so the ring stands off it. */
+.crewlet-account-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.crewlet-account-button__badge {
+  position: absolute;
+  top: calc(var(--spacing-1) * -1);
+  right: calc(var(--spacing-1) * -1);
+  display: inline-flex;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--color-surface-background);
+  pointer-events: none;
+}
+
+/*
+ * UNDER THE SHELL STEP a stat chip in a bar draws its dot and its count: its
+ * word is still read, as its name, but not drawn.
+ */
+@media (width < 1024px) {
+  .crewlet-app-shell__topbar .crewlet-stat-chip {
+    position: relative;
+    padding: 0 var(--spacing-2);
+  }
+
+  .crewlet-app-shell__topbar .crewlet-stat-chip__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: pre;
+  }
+}
+
+/*
+ * UNDER THE PHONE STEP the top bar shell's bar is two rows: the brand, the
+ * place, the actions and the account on the bar's own height, and the centre
+ * navigation under them across the whole width. A brand with a mark draws the
+ * mark alone; its link keeps the name.
+ */
+@media (width < 640px) {
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: var(--crewlet-app-shell-topbar) auto;
+    column-gap: var(--spacing-2);
+    row-gap: 0;
+    align-items: center;
+    height: auto;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar > * {
+    grid-row: 1;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar > .crewlet-app-shell__topbar-start {
+    grid-column: 1;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar > .crewlet-app-shell__actions {
+    grid-column: 2;
+    margin-left: 0;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar > .crewlet-app-shell__account {
+    grid-column: 3;
+    margin-left: 0;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar > .crewlet-app-shell__nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-bottom: var(--spacing-2);
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__brand .crewlet-brand__mark + .crewlet-brand__name {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: pre;
   }
 }

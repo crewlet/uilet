@@ -422,8 +422,15 @@ describe('the shell breakpoint', () => {
     } finally {
       restore();
     }
-    const queries = new Set(cssRules(css).map((rule) => rule.at).filter((at) => at.startsWith('@media') && !at.includes('prefers-')));
-    expect([...queries]).toEqual([`@media ${asked[0] ?? ''}`]);
+    const rules = cssRules(css);
+    const queries = new Set(rules.map((rule) => rule.at).filter((at) => at.startsWith('@media') && !at.includes('prefers-')));
+    // The one other step is the phone's, which only the top bar shell's own bar
+    // follows and which the component never asks.
+    const phone = `@media (width < ${breakpoint.phone})`;
+    expect([...queries]).toEqual([`@media ${asked[0] ?? ''}`, phone]);
+    const atPhone = rules.filter((rule) => rule.at === phone);
+    expect(atPhone.length).toBeGreaterThan(0);
+    expect(atPhone.filter((rule) => !rule.selector.startsWith(".crewlet-app-shell[data-variant='topbar'] "))).toEqual([]);
   });
 
   test('every component that follows the shell switches with it', () => {

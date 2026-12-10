@@ -31,8 +31,7 @@ import {
   parseHex,
 } from '@crewlethq/tokens/test/palette';
 import { installCss, installMotion, installSheets, pseudoElement } from '../../../../apps/ui-tests/src/cascade.js';
-import type { Tone } from '../utils/tone.js';
-import { StatusDot, type StatusDotProps } from './index.js';
+import { StatusDot, type StatusDotProps, type StatusDotTone } from './index.js';
 
 /** The stylesheet a case put into the document, taken out again whatever the case did. */
 let remove: (() => void) | null = null;
@@ -107,7 +106,7 @@ function paint(values: ReadonlyMap<string, string>, name: string, ground: { r: n
   return parseHex(raw) ?? flatten(raw, ground);
 }
 
-const TONES: readonly Tone[] = ['neutral', 'info', 'success', 'warning', 'danger', 'brand'];
+const TONES: readonly StatusDotTone[] = ['neutral', 'info', 'success', 'warning', 'danger', 'brand', 'live'];
 
 describe('StatusDot', () => {
   test('it is hidden from assistive technology, because the word beside it says the state', () => {
@@ -217,10 +216,12 @@ describe('StatusDot', () => {
      */
     const halos = Object.fromEntries(declaredTones().map(({ tone, fill, halo }) => [tone, { fill, halo }]));
     for (const tone of TONES) {
-      if (tone === 'neutral') continue;
+      if (tone === 'neutral' || tone === 'live') continue;
       expect(halos[tone]?.halo, tone).toBe(`${halos[tone]?.fill}-soft`);
     }
     expect(halos['neutral']?.halo).toBe(token('color-surface-pressed'));
+    // Live is the one state that glows, so its halo is the light its mark casts.
+    expect(halos['live']).toEqual({ fill: token('color-feedback-live-line'), halo: token('color-feedback-live-glow') });
   });
 
   test('every halo can be seen, on every surface, in both palettes', () => {

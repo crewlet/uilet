@@ -140,6 +140,8 @@ test('a ring stands off its element only where the element draws no edge', () =>
       // The compact rail's account: the reader's face alone, a mark with no
       // box of its own, which a ring drawn inside would cover.
       'AppShell/AppShell.css | .crewlet-account-row__who.crewlet-account-row__who--compact:focus-visible',
+      // The reader's face in a top bar: a round avatar with no edge of its own.
+      'AppShell/AppShell.css | .crewlet-account-button:focus-visible',
       'EntityChip/EntityChip.css | .crewlet-entity-chip--link:focus-visible',
       'DataTable/DataTable.css | .crewlet-data-table__clear-filters:focus-visible',
       'ImageUpload/ImageUpload.css | .crewlet-image-upload__trigger:focus-visible',

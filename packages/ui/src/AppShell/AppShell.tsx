@@ -1,7 +1,8 @@
 /**
  * The application frame: a rail on the frame and, beside it, a floating sheet
  * holding the top bar and the one scroll container (the document never
- * scrolls). Below the shell step the rail becomes a modal drawer.
+ * scrolls). Below the shell step the rail becomes a modal drawer. The top bar
+ * shell (`variant="topbar"`) has no rail: its bar carries the navigation.
  */
 
 import {
@@ -39,6 +40,7 @@ import { ScreenWidthContext, contentInlineSize, createScreenWidthStore } from '.
 import { RailLeavingContext, RailShapeContext, useRailShape, type AppShellRailShape } from './railShape.js';
 import { useRailMotion } from './railMotion.js';
 import { releaseFocus } from '../Presence/index.js';
+import { AccountButton } from './AccountButton.js';
 
 export { useAppShellAside, useAppShellPeek } from './regions.js';
 export type { AppShellAsideShape, AppShellPeekShape, AppShellRegionValue } from './regions.js';
@@ -106,8 +108,11 @@ export function useAppShell(): AppShellContextValue {
   return shell;
 }
 
-/** The shell's two builds: the frame with its floating sheet, and the organization console. */
-export type AppShellVariant = 'workspace' | 'admin';
+/**
+ * The shell's builds: the frame with its floating sheet, the organization
+ * console, and the top bar shell, whose bar is the navigation.
+ */
+export type AppShellVariant = 'workspace' | 'admin' | 'topbar';
 
 export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
@@ -117,6 +122,13 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * the frame and its sheet.
    * The rail's palette is `@crewlethq/tokens/css/brand-scope`, which an
    * application imports beside the themes.
+   *
+   * `topbar` has NO RAIL (`sidebar` is not drawn): one ground for the whole
+   * page, the bar on it with a hairline under it, and the navigation in the
+   * bar's slots (`AppShell.Topbar`'s `brand`, `place`, `nav`, `actions` and
+   * `account`). Under the shell step a `StatChip` in the bar draws its dot and
+   * count alone; under the phone step the bar keeps the brand, the place, the
+   * chips and the account on its first row and moves `nav` to a second.
    */
   variant?: AppShellVariant | undefined;
   /**
@@ -134,6 +146,15 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
   banner?: ReactNode;
   /** A strip under the screen, on the sheet and outside `main`. */
   footer?: ReactNode;
+  /**
+   * Docked at the foot of the page, over the scroller and outside `main`: an
+   * ask bar. The page reserves its measured height under the screen's last
+   * line, and as scroll padding so a focused control is never under it. It
+   * stands above the safe area, and only its content takes a press.
+   */
+  foot?: ReactNode;
+  /** Names the foot's region landmark: "Ask". Without one the foot is not a landmark. */
+  footLabel?: string | undefined;
   /** The id of the `main` element, which the skip link points at. */
   mainId?: string | undefined;
   /** The scroll container itself, for a router restoring a position. */
@@ -251,6 +272,8 @@ export function AppShell({
   topbar,
   banner,
   footer,
+  foot,
+  footLabel,
   mainId,
   mainRef,
   fill = false,
@@ -279,6 +302,8 @@ export function AppShell({
   ...rest
 }: AppShellProps) {
   const admin = variant === 'admin';
+  const topbarShell = variant === 'topbar';
+  const hasFoot = foot !== undefined && foot !== null && foot !== false;
   const hasAside = aside !== undefined && aside !== null && aside !== false;
   const hasPeek = peek !== undefined && peek !== null && peek !== false;
   const generatedId = useId();
@@ -400,7 +425,30 @@ export function AppShell({
     };
   }, [screenWidth, unlessRailMoving, paged]);
 
-  const hasRail = sidebar !== undefined && sidebar !== null;
+  // The foot's height, which the page reserves under its last line
+  // (`--crewlet-app-shell-foot-reserve`), so the docked foot never covers it.
+  const footBox = useRef<HTMLDivElement | null>(null);
+  const [footHeight, setFootHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const box = footBox.current;
+    if (!hasFoot || !box) {
+      setFootHeight(null);
+      return undefined;
+    }
+    const measure = () => setFootHeight(Math.ceil(box.getBoundingClientRect().height));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(unlessRailMoving(measure));
+    observer.observe(box);
+    const held = heldMeasures.current;
+    return () => {
+      observer.disconnect();
+      held.delete(measure);
+    };
+  }, [hasFoot, unlessRailMoving]);
+
+  // The top bar shell has no rail: its bar is the navigation.
+  const hasRail = !topbarShell && sidebar !== undefined && sidebar !== null;
   // THE SHAPE THE READER CHOSE, where it can be drawn: compact is a desktop
   // shape, and the drawer under the step is always the full list.
   const railTarget: AppShellRailShape = hasRail && railChoice === 'compact' && !narrow ? 'compact' : 'full';
@@ -484,11 +532,12 @@ export function AppShell({
           // because a shell with no rail is one column whatever else it holds.
           !shell.hasRail && 'crewlet-app-shell--no-rail',
           foldable && 'crewlet-app-shell--foldable',
+          hasFoot && 'crewlet-app-shell--foot',
           className,
         )}
         // The shapes are attributes with one value each, so the stylesheet
         // switches on the host's decision rather than on a media query.
-        data-variant={admin ? 'admin' : undefined}
+        data-variant={admin || topbarShell ? variant : undefined}
         data-aside={hasAside ? asideShape : undefined}
         data-peek={hasPeek ? peekShape : undefined}
         data-rail={hasRail ? railShape : undefined}
@@ -508,6 +557,7 @@ export function AppShell({
               }
             : null),
           ...(occupied === null ? null : { ['--crewlet-app-shell-aside-occupied' as string]: `${occupied}px` }),
+          ...(footHeight === null ? null : { ['--crewlet-app-shell-foot-reserve' as string]: `${footHeight}px` }),
         }}
       >
         {/*
@@ -588,6 +638,16 @@ export function AppShell({
             </main>
             {hasPeek ? <PeekContext.Provider value={{ shape: peekShape }}>{peek}</PeekContext.Provider> : null}
           </div>
+          {hasFoot ? (
+            <div
+              ref={footBox}
+              className="crewlet-app-shell__foot"
+              role={footLabel === undefined ? undefined : 'region'}
+              aria-label={footLabel}
+            >
+              {foot}
+            </div>
+          ) : null}
           {footer}
         </div>
         {hasAside ? (
@@ -1282,8 +1342,29 @@ export interface AppShellTopbarProps extends Omit<HTMLAttributes<HTMLElement>, '
   title?: ReactNode;
   /** Names the heading, for anything that points at it. */
   titleId?: string | undefined;
-  /** What can be done from the chrome: search, an account menu. */
+  /**
+   * The product's mark and name at the bar's start, normally a `BrandLockup`
+   * linking home. Under the phone step a lockup with a mark draws the mark
+   * alone, and its link keeps the name.
+   */
+  brand?: ReactNode;
+  /** Where the reader is, after the brand: the company or the page. Cut with an ellipsis when it does not fit. */
+  place?: ReactNode;
+  /**
+   * The navigation in the bar's centre, normally a `Skyline`. It takes the
+   * room the two ends leave, and under the phone step a second row.
+   */
+  nav?: ReactNode;
+  /**
+   * Names the centre slot's navigation landmark: "Your companies". Leave it
+   * out when `nav` is a landmark of its own, as a `Skyline` is, so the bar
+   * does not hold one navigation inside another.
+   */
+  navLabel?: string | undefined;
+  /** What can be done from the chrome: search, an account menu, `StatChip`s. */
   actions?: ReactNode;
+  /** The reader, at the bar's end after the actions: normally an `AppShell.AccountButton`. */
+  account?: ReactNode;
   /**
    * Draws the bar only while the rail is a drawer, for a shell whose wide
    * layout has no bar: it then carries the drawer's toggle and little else.
@@ -1292,21 +1373,62 @@ export interface AppShellTopbarProps extends Omit<HTMLAttributes<HTMLElement>, '
   children?: ReactNode;
 }
 
-/** The page's banner: the drawer toggle, the screen's name, and the actions. */
-export function AppShellTopbar({ title, titleId, actions, narrowOnly = false, className, children, ...rest }: AppShellTopbarProps) {
+/**
+ * The page's banner: the drawer toggle, the brand and the place, the screen's
+ * name, the centre navigation, the actions and the account, in that order,
+ * which is the order Tab reaches them in.
+ */
+export function AppShellTopbar({
+  title,
+  titleId,
+  brand,
+  place,
+  nav,
+  navLabel,
+  actions,
+  account,
+  narrowOnly = false,
+  className,
+  children,
+  ...rest
+}: AppShellTopbarProps) {
+  const hasBrand = brand !== undefined && brand !== null && brand !== false;
+  const hasPlace = place !== undefined && place !== null && place !== false;
+  const hasNav = nav !== undefined && nav !== null && nav !== false;
   return (
     <header
       {...rest}
       className={cx('crewlet-app-shell__topbar', narrowOnly && 'crewlet-app-shell__topbar--narrow-only', className)}
     >
       <AppShellToggle />
+      {hasBrand || hasPlace ? (
+        <div className="crewlet-app-shell__topbar-start">
+          {hasBrand ? <div className="crewlet-app-shell__brand">{brand}</div> : null}
+          {hasBrand && hasPlace ? (
+            <span className="crewlet-app-shell__place-divider" aria-hidden>
+              /
+            </span>
+          ) : null}
+          {hasPlace ? <div className="crewlet-app-shell__place">{place}</div> : null}
+        </div>
+      ) : null}
       {title === undefined ? null : (
         <h1 className="crewlet-app-shell__title" id={titleId}>
           {title}
         </h1>
       )}
       {children}
+      {hasNav ? (
+        navLabel === undefined ? (
+          <div className="crewlet-app-shell__nav">{nav}</div>
+        ) : (
+          <nav className="crewlet-app-shell__nav" aria-label={navLabel}>
+            {nav}
+          </nav>
+        )
+      ) : null}
       {actions ? <div className="crewlet-app-shell__actions">{actions}</div> : null}
+      {account ? <div className="crewlet-app-shell__account">{account}</div> : null}
     </header>
   );
 }
@@ -1317,4 +1439,5 @@ AppShell.RailStatus = AppShellRailStatus;
 AppShell.Topbar = AppShellTopbar;
 AppShell.Toggle = AppShellToggle;
 AppShell.AccountRow = AccountRow;
+AppShell.AccountButton = AccountButton;
 AppShell.ResizeHandle = ResizeHandle;
