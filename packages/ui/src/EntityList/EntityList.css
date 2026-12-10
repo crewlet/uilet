@@ -91,6 +91,9 @@
  * never the only carrier; the reason is read after the name.
  */
 .crewlet-entity-list__row--flagged {
+  margin-inline: var(--spacing-1);
+  padding-inline: calc(var(--spacing-4) - var(--spacing-1));
+  border-radius: var(--radius-md);
   background: var(--color-feedback-warning-soft);
 }
 

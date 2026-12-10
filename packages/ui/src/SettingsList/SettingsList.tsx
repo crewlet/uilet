@@ -159,7 +159,7 @@ export function SettingsListRow({
         {flagged ? (
           <>
             <TriangleAlertGlyph size="xs" className="crewlet-settings-list__flag" aria-hidden="true" />
-            <VisuallyHidden>{flagged}</VisuallyHidden>
+            <VisuallyHidden>, {flagged}</VisuallyHidden>
           </>
         ) : null}
         {status ? <span className="crewlet-settings-list__status">{status}</span> : null}

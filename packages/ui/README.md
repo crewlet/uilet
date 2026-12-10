@@ -591,10 +591,10 @@ Already in the package, and unchanged: a failed step (`StepTimeline` `failed`, `
 
 Everything here is additive: a component given none of the new props draws the markup it drew before, which a snapshot of its existing usage holds.
 
-- **`EntityList` items take `pill` and `flagged`**: `pill` is a tag after the name ("This browser"); `flagged` is why the row wants a second look ("New device"), drawn as the warning tint across the row and a warning glyph after the name, with the words read after it. Story: `EntityList` (Sessions With A Pill And A Flag).
+- **`EntityList` items take `pill` and `flagged`**: `pill` is a tag after the name ("This browser"); `flagged` is why the row wants a second look ("New device"), drawn as the warning tint, inset and rounded with the text kept on its edge, and a warning glyph after the name, with the words read after it. Story: `EntityList` (Sessions With A Pill And A Flag).
 - **`SettingsList.Row` takes `tile` and `flagged`**: `tile` is a decorative tile before the text (an `IconTile`), and `flagged` as in `EntityList`, the tinted row inset so its text keeps its edge. Story: `SettingsList` (Tiles And A Flag).
 - **`DataGrid` takes `loadingMore`**: Load more spins, is `aria-busy` and takes no press while the next page is on its way, keeping focus. Story: `DataGrid` (Loading More Pages).
-- **`AppShell` takes `onFootReserveChange`**: the docked foot's measured height in pixels each time it changes (0 with no foot), the same `--crewlet-app-shell-foot-reserve` the page keeps. A toast stack is drawn over the window, outside the shell, so it reads the height as `ToastProvider`'s `inset.block` and its toasts stand above the dock. Story: `AppShell Topbar` (Toasts Above The Foot).
+- **`AppShell` takes `onFootReserveChange`**: the docked foot's measured height in pixels each time it changes (0 with no foot), the same `--crewlet-app-shell-foot-reserve` the page keeps. Pass a stable function, such as a state setter. A toast stack is drawn over the window, outside the shell, so it reads the height as `ToastProvider`'s `inset.block` and its toasts stand above the dock. Story: `AppShell Topbar` (Toasts Above The Foot).
 - **`Callout`'s `action` holds several controls** (Accept and Decline in a fragment), drawn as one wrapping row a step apart and moved under the text in a narrow callout. This already held; it is now documented and tested.
 
 ## Changes in 0.208.0

@@ -326,7 +326,7 @@ test('a row draws a tile before its text, and a flagged row says why', async () 
   expect(tile.getAttribute('aria-hidden')).toBe('true');
   expect(tile.nextElementSibling!.classList.contains('crewlet-settings-list__text')).toBe(true);
   expect(second!.classList.contains('crewlet-settings-list__row--flagged')).toBe(true);
-  expect(within(second!).getByText('New device')).toBeTruthy();
+  expect(second!.querySelector('.crewlet-settings-list__titles')!.textContent).toBe('Laptop browser, New device');
   const result = await axe.run(container);
   expect(result.violations).toEqual([]);
 });

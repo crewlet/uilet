@@ -156,10 +156,11 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
   /** Names the foot's region landmark: "Ask". Without one the foot is not a landmark. */
   footLabel?: string | undefined;
   /**
-   * The foot's measured height in pixels each time it changes, 0 with no
-   * foot: the `--crewlet-app-shell-foot-reserve` the page keeps. A toast stack
-   * drawn over the window reads it as its `inset.block`, so toasts sit above
-   * the dock rather than over it.
+   * The foot's measured height in pixels each time it changes, and 0 when
+   * there is no foot: the `--crewlet-app-shell-foot-reserve` the page keeps.
+   * A toast stack drawn over the window reads it as its `inset.block`, so
+   * toasts sit above the dock. Pass a stable function (a state setter): a new
+   * one on every render is called again on every render.
    */
   onFootReserveChange?: ((height: number) => void) | undefined;
   /** The id of the `main` element, which the skip link points at. */
