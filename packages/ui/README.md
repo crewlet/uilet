@@ -58,7 +58,7 @@ import { Button } from '@crewlethq/ui/Button';  // 8 KB of CSS, not 182 KB
 | Hooks and seams | `useModalLayer`, `usePopupLayer`, `LayerHost`, `useListbox`, `useOptionKeys`, `useHighlightRest` and `HIGHLIGHT_REST_MS`, `useClipboard`, `useDownload`, `downloadText`, `downloadBlob`, `safeFilename`, `toCsv`, `elementToPng` and `ElementToPngError`, `useOutcome`, `useAnnouncer`, `useNow`, `formatRelative`, `HeadingLevelProvider`, `cx`, the node hues (`NODE_HUES`, `NODE_HUE_NAMES`, `isNodeHue`) |
 | Layout | `Container`, `Section`, `Card`, `CardGrid` (cards side by side, each row one height), `TileGrid`, `ListDetail`, `RailList` (a directory's groups as a rail beside its list, folding into a picker), `AsideLayout`, `Tabs`, `Accordion`, `Disclosure`, `Outline` (with `useActiveHeading` and `scrollToHeading`), `TreeGrid` |
 | Arranging a page | `ArrangeBoard`, `ArrangeGrid`, `ArrangeFrame` (with `useGridResize`), `ArrangeGroup`, `ArrangeList`, and the reorder hooks under them (`useReorder`, `useReorderLists`, `moveKey`) |
-| Application shell | `AppShell` with `AppShell.Rail`, the compact rail (`rail="compact"`, the one fold control from `onRailChange`, and `useAppShell().rail` to pick the shape) and `fill="flush"`, the `aside` track and the `peek` slot (`useAppShellAside`, `useAppShellPeek`), `AppShell.ResizeHandle` (also `ResizeHandle`) and `useStoredWidth`, `SidePanel` and `SidePanelFrame`, `PeekRail` and `PeekHost` (with `PeekNeighbours`, `usePeekNeighbours`, `usePeekStep`, `peekClickHandler`, `peekRowActivation`), `SectionFrame` (with `SectionFrame.Nav` and `SectionFrame.Body`), `DockColumn` and `usePresence`, `LockedLabel`, `AppShell.Topbar` (with `narrowOnly`), `AppShell.AccountRow` and `useAppShell`, the organization console (`variant="admin"`, and `SidebarNav`'s `emphasis="weight"`), `AuthLayout`, `SidebarNav` and `NavItem` (with `dense` lists, `unread` and `muted` rows and `collapsible` groups), `CompactNav` with `CompactNavItem`, `CompactNavGroup` and `CompactNavSeparator` (the rail folded to its marks, fed from the same places), `DirectoryList`, `BrandLockup`, `SearchTrigger`, `PageHeader` (with `size="lg"` and a `tabs` row), `FilterBand`, `Toolbar`, `Stack`, `Inline`, `Spacer`, `AutoGrid`, `ErrorBoundary`, `useShortcut`, `useFullscreen`, `useIdle`, `useMediaMatch` |
+| Application shell | `AppShell` with `AppShell.Rail`, the compact rail (`rail="compact"`, the one fold control from `onRailChange`, and `useAppShell().rail` to pick the shape) and `fill="flush"`, the `aside` track and the `peek` slot (`useAppShellAside`, `useAppShellPeek`), `AppShell.ResizeHandle` (also `ResizeHandle`) and `useStoredWidth`, `SidePanel` and `SidePanelFrame`, `PeekRail` and `PeekHost` (with `PeekNeighbours`, `usePeekNeighbours`, `usePeekStep`, `peekClickHandler`, `peekRowActivation`), `SectionFrame` (with `SectionFrame.Nav` and `SectionFrame.Body`), `DockColumn` and `usePresence`, `LockedLabel`, `AppShell.Topbar` (with `narrowOnly`), `AppShell.AccountRow` and `useAppShell`, the organization console (`variant="admin"`, and `SidebarNav`'s `emphasis="weight"`), `AuthLayout` (with `backdrop="skyline"` and `lit`, a decorative city at the foot of the page, see [Sign-in backdrop](#sign-in-backdrop)), `SidebarNav` and `NavItem` (with `dense` lists, `unread` and `muted` rows and `collapsible` groups), `CompactNav` with `CompactNavItem`, `CompactNavGroup` and `CompactNavSeparator` (the rail folded to its marks, fed from the same places), `DirectoryList`, `BrandLockup`, `SearchTrigger`, `PageHeader` (with `size="lg"` and a `tabs` row), `FilterBand`, `Toolbar`, `Stack`, `Inline`, `Spacer`, `AutoGrid`, `ErrorBoundary`, `useShortcut`, `useFullscreen`, `useIdle`, `useMediaMatch` |
 | Preferences | `ThemeToggle`, `ThemeSwitcher`, `DensitySwitcher`, `ThemeGallery`, `ThemeSwatch`, `useThemePreference`, `useDensityPreference`, `useSystemTheme`, `resolveTheme`, `applyStoredPreferences`, and the framework-free `applyTheme`, `applyPalette`, `applyDensity` with `THEME_PREFERENCES`, `DENSITY_PREFERENCES` and their guards |
 | Artifacts | `SandboxedFrame` (with `SandboxedFramePlaceholder` and `SandboxedFrameNotice`), `LinkInterstitial` and `openExternal`, `VersionTimeline`, `ShareDialog` with the role ladder (`ARTIFACT_ROLES`, `SHAREABLE_ROLES`, `roleAtLeast`), `PrincipalPicker`, `Principal` and `PrincipalAvatar`, `ArtifactCard`, `ArtifactKindGlyph` and `ArtifactPreviewGlyph` (the preview a card draws with no cover, for a cover with nothing to draw), `ArtifactBar` and `ArtifactVersionChip` (an open artifact's one slim bar, with Show latest beside an older version), `ArtifactRef` (an artifact named in a sentence or a row, drawn as a work item's key is), `CommentPin` with `CommentPinGlyph` and `commentPinCursor` (a comment's pin, the control that places one, and the pointer while placing), `ArtifactPanel` and `ArtifactWorkspace` (the panels it opens beside or over the artifact), `CanvasBoard` (a design's artboards and notes on a `Canvas`, with the visibility budget `liveBoards`), `CanvasToolbar` (a canvas's tool palette, with `toolForKey`), `LayersList` (the list of a canvas's items beside it, marked by the canvas's selection), `CanvasSchematic` (a design's cover, drawn from its boards' frames), `AccessDeniedCard`, `ArtifactIcon` (with `artifactIconGlyph` and `ARTIFACT_ICON_WORDS`), the native gallery covers (`DocCover`, `SheetCover`, `DashboardCover`), `MergeConflicts`, the dashboard pieces (`WidgetFrame`, `DatasetSource` and `DatasetSourceList`), and `FrameProtocol` (the wire between a host page and an embedded artifact, with no React in it), `ArtifactNameCell` and `ArtifactAccessLabel` (with `ArtifactAccessGlyph`) for a list of artifacts |
 | Sheets | `SheetGrid`, the cells on their own (`CheckboxCell`, `TextCell`, `LongTextCell`, `NumberCell`, `SelectCell`, `MultiSelectCell`, `PersonCell`, `StatusCell`, `DateCell`, `UrlCell`, `RatingCell`, and `SheetCell` for any type), `ChangeMark`, and `SheetModel` (every rule a sheet is drawn from, with no React in it: values, parsing, the keyboard model, TSV, the pending edits of D23) |
@@ -401,6 +401,57 @@ for class and in a browser.
 The label is the one `providerButtonLabel` returns ("Sign in with Google" and
 "Sign up with Google" are the other two). Stories: `ProviderButton` Branded
 Light and Branded Dark.
+
+## Sign-in backdrop
+
+`AuthLayout` takes `backdrop="skyline"`: a row of towers along the foot of the
+page, under the column. With `lit` about a third of its windows come on, band by
+band from the left, once; under reduced motion they are simply on. Without
+`backdrop` the page draws exactly what it drew before, and `lit` alone draws
+nothing.
+
+```tsx
+<AuthLayout title="Sign in" backdrop="skyline">{form}</AuthLayout>
+<AuthLayout title="You're signed in" backdrop="skyline" lit />
+```
+
+- **Decoration only.** The backdrop is `aria-hidden="true"`, its drawing is
+  `focusable="false"`, and it holds no text, nothing focusable and takes no
+  pointer.
+- **Under the column, never over it.** With a backdrop the page stacks the
+  column at the top and the city at the window's foot, edge to edge; a form
+  taller than the window scrolls to it. A phone (480px and under) draws it at
+  two thirds, and a window wider than the drawing (2560px) scales it up whole.
+- **Colours are tokens.** Towers `--color-surface-elevated`, windows
+  `--color-border-default`; lit windows `--color-feedback-live-ink` with a
+  `--color-feedback-live-glow` drop shadow, over a `--color-feedback-live-soft`
+  wash. A palette that gives the live state its own hue lights the city in it.
+
+### Without React
+
+The drawing is static markup: classes and SVG attributes, with no script, no
+inline style (so a strict `style-src` allows it), no `id` and nothing random. A
+server template draws the page as
+
+```html
+<main class="crewlet-auth-layout crewlet-auth-layout--backdrop">
+  <div class="crewlet-auth-layout__column"><!-- the lockup, the card, the footer --></div>
+  <div class="crewlet-auth-layout__backdrop" aria-hidden="true">
+    <!-- @crewlethq/ui/AuthLayout/skyline.svg, inlined as it is -->
+  </div>
+</main>
+```
+
+and adds `crewlet-auth-layout__backdrop--lit` to the backdrop's class once the
+reader is in: the lights come on as that page loads, with no script.
+The drawing is exported as `@crewlethq/ui/AuthLayout/skyline.svg` (the
+tarball's `dist/AuthLayout/skyline.svg`, built from
+`src/AuthLayout/skyline.svg`), and `AuthLayout`'s tests hold it equal to what
+the component renders, unlit and lit, so a template that inlines a release's
+file draws that release's city. The rules are `AuthLayout`'s own stylesheet.
+
+Stories: `AuthLayout` Skyline, Skyline Lit, Skyline Light, Skyline Lit Light,
+Skyline Lit Dark, Skyline Phone and Skyline Lit Phone.
 
 ## Changes in 0.208.0
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AuthLayout, Button, Divider, FormField, Input, Link, ProviderButton, Text } from '@crewlethq/ui';
+import { AuthLayout, Button, Divider, FormField, Input, Link, ProviderButton, Text, type AuthLayoutProps } from '@crewlethq/ui';
 
 const meta: Meta<typeof AuthLayout> = {
   title: 'UI/AuthLayout',
@@ -79,4 +79,72 @@ export const WithProviders: Story = {
       </form>
     </AuthLayout>
   ),
+};
+
+const PHONE = {
+  phone: { name: 'A phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+} as const;
+
+const signInForm = (args: AuthLayoutProps) => (
+  <AuthLayout {...args}>
+    <ProviderButton provider="google" />
+    <ProviderButton provider="github" />
+    <Divider label="or" align="center" />
+    <form aria-label="Sign in with email" onSubmit={(event) => event.preventDefault()}>
+      <FormField label="Email">{(field) => <Input id={field.id} type="email" autoComplete="email" width="full" />}</FormField>
+      <Button type="submit" variant="primary">
+        Email me a code
+      </Button>
+    </form>
+  </AuthLayout>
+);
+
+const signedIn = (args: AuthLayoutProps) => <AuthLayout {...args} />;
+
+/**
+ * `backdrop="skyline"`: a row of towers along the foot of the page, under the
+ * column and never over it. Decoration only (hidden from assistive technology,
+ * nothing to focus), drawn in markup and tokens with no script, so a server
+ * template draws the same city. Its windows are dark while the reader signs
+ * in. Toggle `lit` to watch them come on.
+ */
+export const Skyline: Story = {
+  args: { title: 'Sign in', description: 'Choose how you want to sign in.', backdrop: 'skyline', lit: false },
+  render: signInForm,
+};
+
+/**
+ * `lit` once the reader is in: about a third of the windows take the live
+ * state's ink and glow, band by band from the left, once. Under reduced
+ * motion they are simply on.
+ */
+export const SkylineLit: Story = {
+  args: { title: 'You’re signed in', description: 'Taking you to your workspace.', backdrop: 'skyline', lit: true },
+  render: signedIn,
+};
+
+/** The unlit city in the light palette: the raised surface and the border step, quiet on the page. */
+export const SkylineLight: Story = { ...Skyline, globals: { theme: 'light' } };
+
+/** The lit city in the light palette. */
+export const SkylineLitLight: Story = { ...SkylineLit, globals: { theme: 'light' } };
+
+/** The lit city in the dark palette. */
+export const SkylineLitDark: Story = { ...SkylineLit, globals: { theme: 'dark' } };
+
+/**
+ * On a phone the city is drawn at two thirds, from the start edge, so the
+ * first towers show whole; a form taller than the window scrolls to it.
+ */
+export const SkylinePhone: Story = {
+  ...Skyline,
+  parameters: { viewport: { options: PHONE } },
+  globals: { viewport: { value: 'phone' } },
+};
+
+/** The lit city on a phone. */
+export const SkylineLitPhone: Story = {
+  ...SkylineLit,
+  parameters: { viewport: { options: PHONE } },
+  globals: { viewport: { value: 'phone' } },
 };

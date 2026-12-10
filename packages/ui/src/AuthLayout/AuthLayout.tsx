@@ -3,6 +3,10 @@ import { CrewletIcon } from '@crewlethq/icons';
 import { BrandLockup } from '../BrandLockup/index.js';
 import { Card } from '../Card/index.js';
 import { cx } from '../utils/cx.js';
+import { AuthSkyline } from './AuthSkyline.js';
+
+/** A decoration drawn along the foot of the page, under the column. */
+export type AuthLayoutBackdrop = 'skyline';
 
 export interface AuthLayoutProps {
   /** What this screen is: "Sign in", "Set your password". The page's one `h1`. */
@@ -22,6 +26,13 @@ export interface AuthLayoutProps {
    * the screen beside this one, outside the form it is not part of.
    */
   footer?: ReactNode;
+  /**
+   * A decoration along the foot of the page. `skyline` is a row of towers
+   * whose windows light up with `lit`. Without it the page draws no backdrop.
+   */
+  backdrop?: AuthLayoutBackdrop | undefined;
+  /** The backdrop's windows are lit: the reader is signed in. */
+  lit?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -42,6 +53,9 @@ export interface AuthLayoutProps {
  * The mark is the design system's own drawing, inline, through
  * [BrandLockup], so nothing is fetched and the lockup reads as it does at the
  * head of the rail.
+ *
+ * THE BACKDROP stands at the foot of the page, under the column and never over
+ * it: a page taller than the window scrolls to it.
  */
 export function AuthLayout({
   title,
@@ -51,11 +65,13 @@ export function AuthLayout({
   homeHref,
   children,
   footer,
+  backdrop,
+  lit,
   className,
 }: AuthLayoutProps) {
   const heading = useId();
   return (
-    <main className={cx('crewlet-auth-layout', className)}>
+    <main className={cx('crewlet-auth-layout', backdrop && 'crewlet-auth-layout--backdrop', className)}>
       <div className="crewlet-auth-layout__column">
         <BrandLockup
           className="crewlet-auth-layout__brand"
@@ -78,6 +94,7 @@ export function AuthLayout({
           <div className="crewlet-auth-layout__footer">{footer}</div>
         )}
       </div>
+      {backdrop === 'skyline' ? <AuthSkyline lit={lit} /> : null}
     </main>
   );
 }

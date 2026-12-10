@@ -60,3 +60,133 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
+
+/*
+ * THE BACKDROP: a skyline along the foot of the page, under the column. With
+ * one, the page stacks the column over it, from the top (a centred stack taller
+ * than the window would be cut off above), so the column keeps its place and
+ * the towers stand at the window's foot, or under the form when it is taller.
+ */
+.crewlet-auth-layout--backdrop {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+/* Edge to edge and down to the window's foot, clear of the form above it. */
+.crewlet-auth-layout__backdrop {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  margin: var(--spacing-8) calc(var(--spacing-4) * -1) calc(var(--spacing-8) * -1);
+  pointer-events: none;
+}
+
+/* Held at its own height and anchored to the start edge, so a narrow window
+   shows the first towers whole; past the drawing's width it scales up whole.
+   2560 by 168 is the drawing's size, AUTH_SKYLINE_WIDTH and AUTH_SKYLINE_HEIGHT
+   in AuthSkyline.tsx: change them together. */
+.crewlet-auth-layout__skyline {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2560 / 168;
+  min-height: 168px;
+}
+
+/* A phone draws the city at two thirds (112 of the drawing's 168), so more of
+   it fits and less is scrolled to. */
+@media (max-width: 480px) {
+  .crewlet-auth-layout__backdrop {
+    margin-top: var(--spacing-6);
+  }
+
+  .crewlet-auth-layout__skyline {
+    min-height: 112px;
+  }
+}
+
+/* Unlit, the city is the quiet surface and its windows a border step: there, not asking to be read. */
+.crewlet-auth-layout__towers {
+  fill: var(--color-surface-elevated);
+}
+
+.crewlet-auth-layout__windows {
+  stroke: var(--color-border-default);
+}
+
+/* Lit, a third of the windows take the live ink and its glow, and a soft wash rises behind them. */
+.crewlet-auth-layout__lights {
+  stroke: var(--color-feedback-live-ink);
+  filter: drop-shadow(0 0 var(--blur-xs) var(--color-feedback-live-glow));
+}
+
+.crewlet-auth-layout__lights > path {
+  opacity: 0;
+}
+
+.crewlet-auth-layout__backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--color-feedback-live-soft), transparent);
+  opacity: 0;
+}
+
+/* The one moment of motion: the lights come on once, left to right, band by band. */
+.crewlet-auth-layout__backdrop--lit::before,
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path {
+  opacity: 1;
+  animation: crewlet-auth-layout-light var(--motion-duration-slow) var(--motion-easing-out) both;
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(2) {
+  animation-delay: var(--motion-duration-base);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(3) {
+  animation-delay: calc(var(--motion-duration-base) * 2);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(4) {
+  animation-delay: calc(var(--motion-duration-base) * 3);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(5) {
+  animation-delay: calc(var(--motion-duration-base) * 4);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(6) {
+  animation-delay: calc(var(--motion-duration-base) * 5);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(7) {
+  animation-delay: calc(var(--motion-duration-base) * 6);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(8) {
+  animation-delay: calc(var(--motion-duration-base) * 7);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(9) {
+  animation-delay: calc(var(--motion-duration-base) * 8);
+}
+
+.crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path:nth-child(10) {
+  animation-delay: calc(var(--motion-duration-base) * 9);
+}
+
+@keyframes crewlet-auth-layout-light {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Under reduced motion the city is simply lit. */
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-auth-layout__backdrop--lit::before,
+  .crewlet-auth-layout__backdrop--lit .crewlet-auth-layout__lights > path {
+    animation: none;
+  }
+}
