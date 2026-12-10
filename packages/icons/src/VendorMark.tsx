@@ -102,6 +102,13 @@
  * it draws a Lucide glyph on a plate of the text colour at a tenth. Below 16px,
  * or at a size that cannot be measured, the glyph is drawn alone at full size.
  *
+ * THE SIGN-IN MARKS are the ones each provider's current guidance asks a
+ * sign-in button to draw, beside `google` and `github`, which stay as they
+ * were drawn. `google-sign-in` is Google's standard colour gradient G, which
+ * its sign-in branding requires; Google publishes it as a PNG clipped to the G,
+ * so it needs `img-src data:` too. `github-sign-in` is GitHub's Invertocat as
+ * its brand toolkit publishes it since 2025, in the current text colour.
+ *
  * The coding harnesses' marks are their owners' own files, sourced in README.md;
  * Copilot draws GitHub's, as GitHub's brand toolkit does. Codex draws OpenAI's
  * blossom, Muse Code Meta's mark and Kimi Code Kimi's tile.
@@ -137,6 +144,7 @@ export const VENDORS = [
   'figma',
   'gemini-cli',
   'github',
+  'github-sign-in',
   'gitlab',
   'google',
   'google-admob',
@@ -146,6 +154,7 @@ export const VENDORS = [
   'google-cloud',
   'google-play',
   'google-search-console',
+  'google-sign-in',
   'grok',
   'hermes',
   'kimi',
@@ -213,6 +222,7 @@ const drawings: Record<Exclude<Vendor, Unmarked>, ComponentType<SVGProps<SVGSVGE
   figma: marks.Figma,
   'gemini-cli': marks.GeminiCli,
   github: marks.Github,
+  'github-sign-in': marks.GithubSignIn,
   gitlab: marks.Gitlab,
   google: marks.Google,
   'google-admob': marks.GoogleAdmob,
@@ -222,6 +232,7 @@ const drawings: Record<Exclude<Vendor, Unmarked>, ComponentType<SVGProps<SVGSVGE
   'google-cloud': marks.GoogleCloud,
   'google-play': marks.GooglePlay,
   'google-search-console': marks.GoogleSearchConsole,
+  'google-sign-in': marks.GoogleSignIn,
   grok: marks.Grok,
   hermes: marks.Hermes,
   kimi: marks.Kimi,

@@ -1,0 +1,94 @@
+/*
+ * A provider's sign-in button in its branded treatment (`brand="provider"`).
+ * The default treatment is Button's outline and has no rule here.
+ *
+ * THE PROVIDERS' OWN VALUES, FROM TOKENS. Google's fill, stroke and label per
+ * theme, its button's size and padding and its font are @crewlethq/tokens'
+ * --color-provider-*, --size-provider-button-* and --font-family-provider-google,
+ * each citing the guideline it comes from. GitHub publishes no button, so its
+ * button is the neutral one at Google's size, with only the mark in GitHub's
+ * colours, and the two stand at one prominence as Google's guidelines ask.
+ *
+ * DARK UNLESS THE DOCUMENT OR THE SYSTEM ASKS FOR LIGHT, the three cases the
+ * tokens choose the theme by, so the provider's light button stands on a light
+ * page and its dark one on a dark page.
+ *
+ * Heavier than every Button variant's rule: three classes over a variant's
+ * resting rule, six over its hover, and four with the element over a link's
+ * states, so the treatment holds on a <button> and on an <a> in any order.
+ */
+
+.crewlet-provider-button--branded.crewlet-provider-button--google {
+  --crewlet-provider-button-fill: var(--color-provider-google-dark-fill);
+  --crewlet-provider-button-edge: var(--color-provider-google-dark-edge);
+  --crewlet-provider-button-ink: var(--color-provider-google-dark-text);
+}
+
+.crewlet-provider-button--branded.crewlet-provider-button--github {
+  --crewlet-provider-button-mark: var(--color-provider-github-dark);
+}
+
+:root[data-theme='light'] .crewlet-provider-button--branded.crewlet-provider-button--google {
+  --crewlet-provider-button-fill: var(--color-provider-google-light-fill);
+  --crewlet-provider-button-edge: var(--color-provider-google-light-edge);
+  --crewlet-provider-button-ink: var(--color-provider-google-light-text);
+}
+
+:root[data-theme='light'] .crewlet-provider-button--branded.crewlet-provider-button--github {
+  --crewlet-provider-button-mark: var(--color-provider-github-light);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .crewlet-provider-button--branded.crewlet-provider-button--google {
+    --crewlet-provider-button-fill: var(--color-provider-google-light-fill);
+    --crewlet-provider-button-edge: var(--color-provider-google-light-edge);
+    --crewlet-provider-button-ink: var(--color-provider-google-light-text);
+  }
+
+  :root:not([data-theme='dark']) .crewlet-provider-button--branded.crewlet-provider-button--github {
+    --crewlet-provider-button-mark: var(--color-provider-github-light);
+  }
+}
+
+/* Google's geometry for both: 40px high, 12px before the mark and after the label, 10px between. */
+.crewlet-btn.crewlet-provider-button.crewlet-provider-button--branded {
+  min-height: var(--size-provider-button-height);
+  padding: 0 var(--size-provider-button-inset);
+  gap: var(--size-provider-button-gap);
+  font-size: var(--font-size-sm);
+  line-height: var(--size-provider-button-line);
+}
+
+/* Google's corner; a pill stays a pill, which Google's button also takes. */
+.crewlet-btn--square.crewlet-provider-button.crewlet-provider-button--branded {
+  border-radius: var(--radius-xs);
+}
+
+/* The mark at its fixed size: Google's G may not be resized. */
+.crewlet-provider-button--branded .crewlet-provider-button__mark {
+  width: var(--size-provider-button-mark);
+  height: var(--size-provider-button-mark);
+}
+
+.crewlet-provider-button--branded.crewlet-provider-button--github .crewlet-provider-button__mark {
+  color: var(--crewlet-provider-button-mark);
+}
+
+.crewlet-btn.crewlet-provider-button--branded.crewlet-provider-button--google,
+a.crewlet-btn.crewlet-provider-button--branded.crewlet-provider-button--google:is(:link, :visited, :hover, :active, :focus) {
+  background: var(--crewlet-provider-button-fill);
+  color: var(--crewlet-provider-button-ink);
+  border-color: var(--crewlet-provider-button-edge);
+  font-family: var(--font-family-provider-google);
+}
+
+/* Under the pointer and pressed, the kit's overlays over Google's fill, its stroke kept. */
+.crewlet-btn.crewlet-provider-button--branded.crewlet-provider-button--google:hover:not(:disabled):not([aria-disabled='true']) {
+  background: linear-gradient(var(--color-surface-hover), var(--color-surface-hover)) var(--crewlet-provider-button-fill);
+  border-color: var(--crewlet-provider-button-edge);
+}
+
+.crewlet-btn.crewlet-provider-button--branded.crewlet-provider-button--google:active:not(:disabled):not([aria-disabled='true']) {
+  background: linear-gradient(var(--color-surface-pressed), var(--color-surface-pressed)) var(--crewlet-provider-button-fill);
+  border-color: var(--crewlet-provider-button-edge);
+}
