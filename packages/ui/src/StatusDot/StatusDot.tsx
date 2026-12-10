@@ -2,12 +2,20 @@ import type { ReactNode } from 'react';
 import { cx } from '../utils/cx.js';
 import type { Tone } from '../utils/tone.js';
 
+/**
+ * A dot's tones: the kit's states, and `live`, work running right now, in the
+ * live state's own mark (`--color-feedback-live-line`) with its glow as the
+ * halo. Live is the dot's alone, not a `Tone`: nothing else draws it.
+ */
+export type StatusDotTone = Tone | 'live';
+
 export interface StatusDotProps {
   /**
    * Which state. Neutral says "nothing in particular", and it is also the dot
    * beside a category's word, such as a phase's: a category has no hue.
+   * `live` is work running now, the one state that glows.
    */
-  tone?: Tone | undefined;
+  tone?: StatusDotTone | undefined;
   /**
    * A halo that breathes out round the dot and back, in the tone's soft step,
    * for a state that is still happening: the approved design pulses the

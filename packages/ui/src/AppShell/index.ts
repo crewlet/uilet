@@ -21,6 +21,8 @@ export { useScreenBelow, useScreenWidth } from './screenWidth.js';
 export type { StoredWidth, StoredWidthOptions, WidthStorage } from './storedWidth.js';
 export { AccountRow } from './AccountRow.js';
 export type { AccountRowMenu, AccountRowProps } from './AccountRow.js';
+export { AccountButton } from './AccountButton.js';
+export type { AccountButtonButtonProps, AccountButtonLinkProps, AccountButtonProps } from './AccountButton.js';
 export type {
   ActionRailRowProps,
   ActionRailStatusProps,
