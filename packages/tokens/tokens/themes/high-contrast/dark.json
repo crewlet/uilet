@@ -37,6 +37,15 @@
       },
       "inverse": {
         "value": "#fcfcfc"
+      },
+      "field": {
+        "value": "{color.surface.subtle}"
+      },
+      "overlay": {
+        "value": "{color.surface.subtle}"
+      },
+      "disabled": {
+        "value": "{color.surface.subtle}"
       }
     },
     "text": {
@@ -68,6 +77,9 @@
       },
       "inverse": {
         "value": "#000000"
+      },
+      "disabled": {
+        "value": "{color.text.tertiary}"
       }
     },
     "brand": {
@@ -85,6 +97,12 @@
       },
       "accentSoft": {
         "value": "rgba(108, 85, 230, 0.16)"
+      },
+      "accentLine": {
+        "value": "{color.brand.accent}"
+      },
+      "accentInkSoft": {
+        "value": "{color.brand.accentInk}"
       }
     },
     "border": {
@@ -111,6 +129,9 @@
       "field": {
         "value": "#9a9aae",
         "comment": "The strong border, as it is: it already clears 3:1 on every rung a text field sits on (6.52:1 on the raised rung, the worst)."
+      },
+      "subtle": {
+        "value": "{color.border.default}"
       }
     },
     "focus": {
@@ -145,6 +166,21 @@
       },
       "infoInk": {
         "value": "#a6e5ff"
+      },
+      "neutral": {
+        "value": "{color.text.tertiary}"
+      },
+      "liveInk": {
+        "value": "{color.feedback.infoInk}"
+      },
+      "liveLine": {
+        "value": "{color.feedback.info}"
+      },
+      "liveSoft": {
+        "value": "{color.feedback.infoSoft}"
+      },
+      "liveGlow": {
+        "value": "{color.feedback.infoSoft}"
       }
     },
     "data": {
@@ -222,6 +258,22 @@
     },
     "scrollbarHover": {
       "value": "rgba(255, 255, 255, 0.26)"
+    },
+    "control": {
+      "on": {
+        "value": "{color.brand.accent}"
+      }
+    },
+    "meter": {
+      "track": {
+        "value": "{color.surface.elevated}"
+      }
+    },
+    "skeleton": {
+      "value": "{color.surface.inset}"
+    },
+    "skeletonSheen": {
+      "value": "{color.surface.hover}"
     }
   },
   "shadow": {
@@ -263,6 +315,9 @@
     },
     "glow": {
       "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.3)"
+    },
+    "overlay": {
+      "value": "{shadow.xl}"
     }
   }
 }

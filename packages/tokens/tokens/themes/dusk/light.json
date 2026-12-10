@@ -34,6 +34,15 @@
       },
       "inverse": {
         "value": "#090311"
+      },
+      "field": {
+        "value": "{color.surface.subtle}"
+      },
+      "overlay": {
+        "value": "{color.surface.subtle}"
+      },
+      "disabled": {
+        "value": "{color.surface.subtle}"
       }
     },
     "text": {
@@ -64,6 +73,9 @@
       },
       "inverse": {
         "value": "#f4f1f8"
+      },
+      "disabled": {
+        "value": "{color.text.tertiary}"
       }
     },
     "brand": {
@@ -82,6 +94,12 @@
       },
       "accentSoft": {
         "value": "rgba(78, 36, 126, 0.125)"
+      },
+      "accentLine": {
+        "value": "{color.brand.accent}"
+      },
+      "accentInkSoft": {
+        "value": "{color.brand.accentInk}"
       }
     },
     "border": {
@@ -108,6 +126,9 @@
       "field": {
         "value": "#888290",
         "comment": "The strong border, #ccc5d5, darkened dE 21.75: the least move that clears 3:1 on every rung a text field sits on (3.00:1 on the frame, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows."
+      },
+      "subtle": {
+        "value": "{color.border.default}"
       }
     },
     "focus": {
@@ -142,6 +163,21 @@
       },
       "infoInk": {
         "value": "#21558e"
+      },
+      "neutral": {
+        "value": "{color.text.tertiary}"
+      },
+      "liveInk": {
+        "value": "{color.feedback.infoInk}"
+      },
+      "liveLine": {
+        "value": "{color.feedback.info}"
+      },
+      "liveSoft": {
+        "value": "{color.feedback.infoSoft}"
+      },
+      "liveGlow": {
+        "value": "{color.feedback.infoSoft}"
       }
     },
     "data": {
@@ -219,6 +255,22 @@
     },
     "scrollbarHover": {
       "value": "rgba(7, 8, 13, 0.32)"
+    },
+    "control": {
+      "on": {
+        "value": "{color.brand.accent}"
+      }
+    },
+    "meter": {
+      "track": {
+        "value": "{color.surface.elevated}"
+      }
+    },
+    "skeleton": {
+      "value": "{color.surface.inset}"
+    },
+    "skeletonSheen": {
+      "value": "{color.surface.hover}"
     }
   },
   "shadow": {
@@ -260,6 +312,9 @@
     },
     "glow": {
       "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.22)"
+    },
+    "overlay": {
+      "value": "{shadow.xl}"
     }
   }
 }

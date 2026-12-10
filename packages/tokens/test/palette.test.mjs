@@ -24,24 +24,33 @@ import {
   CHANGE_DRAFT_CHIP,
   CHANGE_STATES,
   CODE_REF,
+  CONTROL_ON,
   DATA,
   DATA_ADJACENT_DE,
   DATA_ADJACENT_NORMAL_DE,
   describeFailure,
   DIFF_ROWS,
   DIMMED_TEXT,
+  DISABLED,
+  FIELD_GROUND,
   FILE_STATUSES,
   fromOklab,
   hex,
+  LIVE,
   MARK_ON_FILL,
+  METER_TRACK,
   oklabToLinear,
   OPAQUE_SURFACES,
+  OVERLAY_GROUND,
   paletteSelectors,
   OVERLAY_STEPS,
   paletteStates,
   parseHex,
   RAIL_CURRENT_ROW,
   RAISED_CHIP,
+  ROLE_MARKS,
+  ROLE_TINTS,
+  ROW_HAIRLINE,
   runPalette,
   RUNG_STEPS,
   SYNTAX_INKS,
@@ -819,5 +828,86 @@ describe('the named themes', () => {
     assert.equal(states.dark.get('--color-text-on-scrim'), '#ffffff');
     const dark = states.dark.get('--color-text-on-accent');
     assert.ok(namedFailuresAfter('iris', '--color-text-on-scrim', dark).includes('a label on the scrim clears 4.5:1'));
+  });
+});
+
+describe('the role slots', () => {
+  const { checks } = runPalette(sources);
+  const dark = typed.dark.color;
+  const LIVE_INK = 'the live ink clears its floor on its own soft step and on every ground';
+  const MARK = 'a role mark clears 3:1 on every rung';
+  const GLYPH = 'a glyph clears 3:1 on a control that is on';
+  const TEXT = 'a text step clears its floor on a field and on an overlay';
+  const INK = 'an ink clears its floor on an overlay';
+  const DISABLED_WORDS = "a disabled control's words clear the text floor on its ground and on an overlay";
+  const TINT = 'a role tint is seen on every rung';
+  const FIELD_EDGE = "a field boundary clears 3:1 on the field's own ground";
+  const ROW = 'the row hairline is seen on the sheet and the card';
+  const METER = "a meter's track is seen on the card";
+  const darkFailures = (name, value) => failuresAfter('dark', name, value).sort();
+  const rules = (...names) => names.sort();
+
+  test('every role slot is measured in every theme state, and the marketing root under the rules it is held to', () => {
+    assert.deepEqual(Object.values(LIVE), [
+      '--color-feedback-live-ink',
+      '--color-feedback-live-line',
+      '--color-feedback-live-soft',
+      '--color-feedback-live-glow',
+    ]);
+    assert.deepEqual(CONTROL_ON, ['--color-text-on-accent', '--color-control-on']);
+    assert.deepEqual(DISABLED, ['--color-text-disabled', '--color-surface-disabled']);
+    const subjects = new Map([
+      [LIVE_INK, [LIVE.ink]],
+      [MARK, ROLE_MARKS],
+      [GLYPH, [CONTROL_ON.join(' on ')]],
+      [TEXT, ['--color-text-primary', '--color-text-secondary', '--color-text-tertiary']],
+      [INK, [LIVE.ink]],
+      [DISABLED_WORDS, [DISABLED[0]]],
+      [TINT, ROLE_TINTS],
+      [FIELD_EDGE, ['--color-border-field']],
+      [ROW, ROW_HAIRLINE.slice(1).map((side) => `${ROW_HAIRLINE[0]} on ${side}`)],
+      [METER, [METER_TRACK.join(' on ')]],
+    ]);
+    const exempt = [FIELD_EDGE, ROW, METER];
+    for (const [rule, names] of subjects) {
+      for (const state of exempt.includes(rule) ? THEME_STATES : STATES) {
+        for (const subject of names) {
+          assert.ok(checks.some((check) => check.state === state && check.rule === rule && check.subject === subject), `${state}: "${rule}" never measured ${subject}`);
+        }
+      }
+    }
+    // The grounds a field and an overlay are measured on are the slots themselves, laid on each rung.
+    const text = checks.find((check) => check.state === 'dark' && check.rule === TEXT && check.subject === '--color-text-tertiary');
+    assert.match(text.detail, /--color-surface-(field|overlay) on --color-surface-/);
+  });
+
+  test('a live ink, line or glow nobody can read or see is caught', () => {
+    assert.deepEqual(darkFailures(LIVE.ink, dark.text.muted), rules(INK, LIVE_INK));
+    assert.deepEqual(darkFailures(LIVE.line, dark.surface.elevated), [MARK]);
+    assert.deepEqual(darkFailures(LIVE.glow, withAlpha(dark.feedback.info, 0.01)), [TINT]);
+    assert.deepEqual(darkFailures(LIVE.soft, withAlpha(dark.feedback.info, 0.01)), [TINT]);
+  });
+
+  test('a role mark drawn in a ground is caught, and so is a glyph lost on the on fill', () => {
+    for (const name of ROLE_MARKS) assert.deepEqual(darkFailures(name, dark.surface.subtle), [MARK], name);
+    assert.deepEqual(darkFailures('--color-control-on', dark.text.onAccent), [GLYPH]);
+    assert.deepEqual(darkFailures('--color-brand-accent-ink-soft', withAlpha(dark.brand.accentInk, 0.01)), [TINT]);
+  });
+
+  test('an overlay or a field the words cannot be read on is caught, and so are disabled words in the decorative step', () => {
+    assert.deepEqual(darkFailures(OVERLAY_GROUND, dark.text.primary), rules(DISABLED_WORDS, INK, TEXT));
+    assert.deepEqual(darkFailures(FIELD_GROUND, dark.border.field), rules(FIELD_EDGE, TEXT));
+    assert.deepEqual(darkFailures(DISABLED[0], dark.text.muted), [DISABLED_WORDS]);
+  });
+
+  test('a row hairline or a meter track drawn in the card is caught', () => {
+    assert.deepEqual(darkFailures(ROW_HAIRLINE[0], dark.surface.subtle), [ROW]);
+    assert.deepEqual(darkFailures(METER_TRACK[0], dark.surface.subtle), [METER]);
+  });
+
+  test('high contrast holds the live ink at 7:1', () => {
+    // Clears 4.5:1 on every ground the high-contrast theme draws (4.98:1 at its tightest), and 7:1 on none.
+    const failures = namedFailuresAfter('high-contrast', LIVE.ink, '#5a9cc4');
+    assert.ok(failures.includes(LIVE_INK), failures.join(', '));
   });
 });

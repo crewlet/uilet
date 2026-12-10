@@ -247,3 +247,24 @@ export const FILE_STATUSES: readonly string[];
 /** A branch chip as [ink, fill]. */
 export const CODE_REF: readonly [string, string];
 export const CODE_MATCH: string;
+
+/** The live state's four steps: work running right now, the one state that glows. */
+export const LIVE: { readonly ink: string; readonly line: string; readonly soft: string; readonly glow: string };
+/** The marks the role slots add, each 3:1 on every rung. */
+export const ROLE_MARKS: readonly string[];
+/** A control that is on, as [glyph, fill]. */
+export const CONTROL_ON: readonly [string, string];
+/** A text field's ground, and an overlay's: every text step clears its floor on both. */
+export const FIELD_GROUND: string;
+export const OVERLAY_GROUND: string;
+/** A control that cannot be used, as [words, ground]. */
+export const DISABLED: readonly [string, string];
+/** The tints a reader has to see on every rung, at ROLE_SEEN_DE. */
+export const ROLE_TINTS: readonly string[];
+/** The row hairline, as [line, ...the grounds it rules]. */
+export const ROW_HAIRLINE: readonly string[];
+/** A meter's track, as [track, the card it stands on]. */
+export const METER_TRACK: readonly [string, string];
+export const ROLE_SEEN_DE: number;
+/** Every shadow step, each declared in both theme blocks. */
+export const SHADOW_STEPS: readonly string[];

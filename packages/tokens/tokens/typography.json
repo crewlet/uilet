@@ -19,7 +19,10 @@
       "display": { "value": "28px", "comment": "ONE number per screen: the value on a stat tile and a page's greeting, set tabular at the semibold weight with the tight tracking. It sits between 2xl and 3xl, where the approved design draws it, and is named for its job rather than squeezed onto the ramp as a 2.5xl, so a component reads the role (--font-size-display) and the step can move without a rename." },
       "3xl": { "value": "32px" },
       "4xl": { "value": "48px" },
-      "5xl": { "value": "64px" }
+      "5xl": { "value": "64px" },
+      "body": { "value": "{font.size.compact}", "comment": "The ROLE of running interface text: the document's body and the words around a control. A name of its own so an opt-in scale can move it without moving the step; by default it is the 13px compact step, the body today." },
+      "control": { "value": "{font.size.compact}", "comment": "The ROLE of the words inside a control at the medium step: a button's label, a field's value, a select's value. By default it is the 13px compact step, which those are set in today." },
+      "label": { "value": "{font.size.2xs}", "comment": "The ROLE of a field's label, the micro label over a field. By default it is the 11px step, which a field's label is set in today." }
     },
     "weight": {
       "regular": { "value": "400" },
@@ -35,7 +38,8 @@
       "snug": { "value": "1.4" },
       "body": { "value": "1.45", "comment": "The document's own leading, set on body with the 13px font.size.compact by @crewlethq/tokens/css/base: an 18.85px line, the approved design's. It sits between snug and normal and is named for its job, like font.size.compact. A component whose text is drawn INSIDE a line of the document (a keycap, a monogram, the rail's lockup) takes this step rather than one of its own, so it stands on the same line as the words around it." },
       "normal": { "value": "1.5" },
-      "relaxed": { "value": "1.7" }
+      "relaxed": { "value": "1.7" },
+      "control": { "value": "{font.lineHeight.normal}", "comment": "The ROLE of the line a control's words stand on: a field's value and a select's value, whose height the field's padding is derived from. By default it is the normal step, which those are set on today. The body's role is font.lineHeight.body." }
     },
     "letterSpacing": {
       "tight": { "value": "-0.02em", "comment": "Display sizes tighten, body sits at zero, micro labels open up. Declared once, so a heading and a caption cannot drift into six tracking values across six selectors." },

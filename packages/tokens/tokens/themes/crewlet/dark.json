@@ -11,7 +11,10 @@
       "glass": { "value": "rgba(17, 20, 29, 0.90)", "comment": "The card at 0.90." },
       "scrim": { "value": "rgba(0, 0, 0, 0.6)" },
       "veil": { "value": "rgba(7, 8, 13, 0.65)", "comment": "The frame at 0.65." },
-      "inverse": { "value": "#fcfcfc" }
+      "inverse": { "value": "#fcfcfc" },
+      "field": { "value": "{color.surface.subtle}" },
+      "overlay": { "value": "{color.surface.subtle}" },
+      "disabled": { "value": "{color.surface.subtle}" }
     },
     "text": {
       "primary": { "value": "#e7eaf3", "comment": "The approved #e6e9f2, lifted dE 0.30 along lightness: it sat 1.98:1 from the tertiary step, under the 2:1 that keeps a dimmed word a step from the word being read." },
@@ -22,14 +25,17 @@
       "onAccent": { "value": "#ffffff", "comment": "White, as in light: 4.82:1 on this accent, where black measures 4.35:1, under the text floor. A primary button whose label changed colour with the theme would read as two different buttons." },
       "onDanger": { "value": "#ffffff" },
       "onScrim": { "value": "#ffffff" },
-      "inverse": { "value": "#07080d" }
+      "inverse": { "value": "#07080d" },
+      "disabled": { "value": "{color.text.tertiary}" }
     },
     "brand": {
       "accent": { "value": "#725be6", "comment": "The approved violet, and the primary action's fill. White clears 4.82:1 on it." },
       "accentHover": { "value": "#674ee4", "comment": "The approved hover, unmoved: a step darker than the accent (dE 3.44), which takes white from 4.82:1 to 5.55:1." },
       "accentActive": { "value": "#5b3dc7", "comment": "The approved press, unmoved: dE 6.14 past the hover. White clears 7.15:1." },
       "accentInk": { "value": "#a9b0ff", "comment": "The approved step, unmoved: 5.34:1 at its tightest, on a pressed row inside a raised surface." },
-      "accentSoft": { "value": "rgba(114, 91, 230, 0.16)", "comment": "The approved 0.16, unmoved. A selected row lands dE 5.93 to 8.94 off its rung, against a hover overlay's 5.24 to 7.03, and at least 3.74 from the hovered row itself." }
+      "accentSoft": { "value": "rgba(114, 91, 230, 0.16)", "comment": "The approved 0.16, unmoved. A selected row lands dE 5.93 to 8.94 off its rung, against a hover overlay's 5.24 to 7.03, and at least 3.74 from the hovered row itself." },
+      "accentLine": { "value": "{color.brand.accent}" },
+      "accentInkSoft": { "value": "{color.brand.accentInk}" }
     },
     "border": {
       "default": { "value": "#1e2025", "comment": "The approved #14151a, lifted dE 4.67 along lightness: it sat dE 0.99 off the card, under the 5 the hairline that finds a card keeps on both sides of it (CARD_HAIRLINE_DE). At the old floor of 3 it was drawn dE 3.1 off the card, 1.07:1, and a stat row's dividers, a tile's footer rule and an outline tag read as loose text; at 5 it measures 1.13:1 on the card and 1.19:1 on the sheet, and the rail's current row still keeps it dE 3.6 off raised." },
@@ -38,7 +44,8 @@
       "strongHover": { "value": "#424f74", "comment": "The default-to-strong step, dE 10.86, taken once more." },
       "hatch": { "value": "#202534", "comment": "The arranging hatch's line: strong at 60% over the sheet. A board under construction draws its diagonals in it, and so does a note standing on that board, which is why it is a colour of its own and not the strong border faded on a layer." },
       "control": { "value": "#7f879c", "comment": "The neutral mark, #6a7186, lightened dE 7.38: it measured 2.23:1 on a pressed row inside a raised surface." },
-      "field": { "value": "#687187", "comment": "The strong border, #2d3448, lightened dE 22.16: the least move that clears 3:1 on every rung a text field sits on (3.02:1 on the raised rung, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows." }
+      "field": { "value": "#687187", "comment": "The strong border, #2d3448, lightened dE 22.16: the least move that clears 3:1 on every rung a text field sits on (3.02:1 on the raised rung, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows." },
+      "subtle": { "value": "{color.border.default}" }
     },
     "focus": { "value": "#8572fe", "comment": "The accent, lifted dE 7.01 along lightness, the least lift that clears the floor (3.01:1): the accent itself measured 2.25:1 on a pressed row inside a raised surface, under the 3:1 a ring clears. The accent cannot take the ring's place: at the ring's lightness the primary action's white label measures 3.60:1." },
     "feedback": {
@@ -50,7 +57,12 @@
       "dangerHover": { "value": "#cc2b4e", "comment": "The destructive action under the pointer: a step darker than the danger fill, the least a reader can see (dE 3.03), taking white from 4.59:1 to 5.22:1. The design record draws no hover for it." },
       "dangerInk": { "value": "#ff9fb0", "comment": "The approved step, unmoved." },
       "info": { "value": "#61d0ff", "comment": "Working. The approved step, unmoved." },
-      "infoInk": { "value": "#8ad6fb", "comment": "The approved step, unmoved." }
+      "infoInk": { "value": "#8ad6fb", "comment": "The approved step, unmoved." },
+      "neutral": { "value": "{color.text.tertiary}" },
+      "liveInk": { "value": "{color.feedback.infoInk}" },
+      "liveLine": { "value": "{color.feedback.info}" },
+      "liveSoft": { "value": "{color.feedback.infoSoft}" },
+      "liveGlow": { "value": "{color.feedback.infoSoft}" }
     },
     "data": {
       "1": { "value": "#4d8ff6", "comment": "The approved blue, #3c7fec, moved dE 4.75 inside its hue family: it sat dE 9.7 from the accent under normal vision and 3.3 under deuteranopia, against the 10 and 8 no hue may come within." },
@@ -83,7 +95,15 @@
       }
     },
     "scrollbar": { "value": "rgba(255, 255, 255, 0.16)" },
-    "scrollbarHover": { "value": "rgba(255, 255, 255, 0.26)" }
+    "scrollbarHover": { "value": "rgba(255, 255, 255, 0.26)" },
+    "control": {
+      "on": { "value": "{color.brand.accent}" }
+    },
+    "meter": {
+      "track": { "value": "{color.surface.elevated}" }
+    },
+    "skeleton": { "value": "{color.surface.inset}" },
+    "skeletonSheen": { "value": "{color.surface.hover}" }
   },
   "shadow": {
     "xs": { "value": "0 1px 2px rgba(0, 0, 0, 0.2)" },
@@ -98,6 +118,7 @@
     "hairline": { "value": "inset 0 1px 0 rgba(255, 255, 255, 0.04)", "comment": "On a dark ground a panel is lifted by the light along its top edge, not by a shadow nobody can see against near-black." },
     "focus": { "value": "0 0 0 2px var(--color-surface-background), 0 0 0 4px var(--color-focus)" },
     "selection": { "value": "inset 0 0 0 2px var(--color-brand-accent)" },
-    "glow": { "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.3)" }
+    "glow": { "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.3)" },
+    "overlay": { "value": "{shadow.xl}" }
   }
 }

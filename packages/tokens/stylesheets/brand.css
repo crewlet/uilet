@@ -51,6 +51,10 @@
   --color-brand-accent-soft: var(--crewlet-brand-soft, var(--crewlet-theme-color-brand-accent-soft));
   --color-brand-accent-soft-strong: var(--crewlet-brand-soft-strong, var(--crewlet-theme-color-brand-accent-soft-strong));
   --color-brand-accent-deep: var(--crewlet-brand-deep, var(--crewlet-theme-color-brand-accent-deep));
+  /* The role slots a theme draws in the accent or its ink follow the brand's too. */
+  --color-brand-accent-line: var(--crewlet-brand-accent, var(--crewlet-theme-color-brand-accent-line));
+  --color-brand-accent-ink-soft: var(--crewlet-brand-ink, var(--crewlet-theme-color-brand-accent-ink-soft));
+  --color-control-on: var(--crewlet-brand-accent, var(--crewlet-theme-color-control-on));
   --color-brand-mark: var(--brand-primary, var(--crewlet-theme-color-brand-mark));
   --color-brand-highlight: var(--brand-secondary, var(--crewlet-theme-color-brand-highlight));
   --color-brand-gradient: var(--crewlet-brand-gradient, var(--crewlet-theme-color-brand-gradient));
