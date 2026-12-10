@@ -16,6 +16,13 @@ export interface HistogramBar {
    * data did not carry is not a split of zero.
    */
   part?: number | undefined;
+  /**
+   * Where the bucket stands against now: `today`, still filling, is drawn in
+   * the accent; `future`, still to come, is a quiet floor with no height of
+   * its own and leaves the scale. `default` unless named. The bar's own
+   * sentence (`formatTitle`) says which, in the caller's words.
+   */
+  state?: 'default' | 'today' | 'future' | undefined;
 }
 
 export interface HistogramProps {
@@ -155,7 +162,7 @@ export function Histogram({
       </ChartEmpty>
     );
   }
-  const peak = Math.max(1, ...bars.map((bar) => bar.v));
+  const peak = Math.max(1, ...bars.filter((bar) => bar.state !== 'future').map((bar) => bar.v));
   return (
     <div className={cx('crewlet-histogram', className)}>
       <div
@@ -165,21 +172,24 @@ export function Histogram({
         style={{ '--crewlet-histogram-height': `${height}px` } as CSSProperties}
       >
         {bars.map((bar, index) => {
-          const part = Math.min(bar.v, Math.max(0, bar.part ?? 0));
+          const future = bar.state === 'future';
+          const v = future ? 0 : bar.v;
+          const part = Math.min(v, Math.max(0, bar.part ?? 0));
           const title = formatTitle(bar, index);
-          const empty = bar.v === 0 ? '' : undefined;
+          const empty = v === 0 ? '' : undefined;
+          const state = bar.state && bar.state !== 'default' ? bar.state : undefined;
           // The failed share is the foot of the same fill, not a second bar
           // beside it, so a reader compares totals as before and reads the
           // failures as a part of each.
           const fill = (
             <span
               className="crewlet-histogram__fill"
-              style={{ '--crewlet-histogram-fill': `${(bar.v / peak) * 100}%` } as CSSProperties}
+              style={{ '--crewlet-histogram-fill': `${(v / peak) * 100}%` } as CSSProperties}
             >
               {part > 0 && (
                 <span
                   className="crewlet-histogram__part"
-                  style={{ '--crewlet-histogram-part': `${(part / bar.v) * 100}%` } as CSSProperties}
+                  style={{ '--crewlet-histogram-part': `${(part / v) * 100}%` } as CSSProperties}
                 />
               )}
             </span>
@@ -192,12 +202,13 @@ export function Histogram({
               title={title}
               aria-label={title}
               data-empty={empty}
+              data-state={state}
               onClick={() => onSelect(bar, index)}
             >
               {fill}
             </button>
           ) : (
-            <div key={bar.t} className="crewlet-histogram__bar" title={title} data-empty={empty}>
+            <div key={bar.t} className="crewlet-histogram__bar" title={title} data-empty={empty} data-state={state}>
               {fill}
             </div>
           );
