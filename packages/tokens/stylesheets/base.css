@@ -42,9 +42,10 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
   /* The approved design's dense base, 13px on an 18.85px line: a board is
-     read by scanning rows, not paragraphs. The size is the compact step,
-     which is the body now, and the leading is the body's own step. */
-  font-size: var(--font-size-compact);
+     read by scanning rows, not paragraphs. The size is the body's role, the
+     compact step unless a control scale moves it, and the leading is the
+     body's own step. */
+  font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--font-line-height-body);
   -webkit-font-smoothing: antialiased;

@@ -598,6 +598,100 @@ describe('the role slots', () => {
   });
 });
 
+describe('the control scale', () => {
+  const sheet = read('control-scale.css');
+  const blocks = parseBlocks(sheet);
+  const SCALES = ['comfortable'];
+  const attribute = (name) => `:root[data-control-scale="${name}"]`;
+  const scope = (name) => `.crewlet-control-scale-${name}`;
+  const declared = (selector) => blocks.find((block) => block.atRule === null && block.selector === selector)?.declarations;
+  /** Every custom property that names one of `moved` through var(), followed transitively over a sheet's root. */
+  const dependents = (values, moved) => {
+    const found = new Set(moved);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const [name, value] of values) {
+        if (found.has(name) || ![...value.matchAll(/var\((--[\w-]+)/g)].some(([, used]) => found.has(used))) continue;
+        found.add(name);
+        grew = true;
+      }
+    }
+    return found;
+  };
+
+  test("the default steps are today's, in the token layer and the typed export", () => {
+    // The scale is opt-in: without it every control and every type role is
+    // exactly what it was before the scale existed.
+    assert.equal(tokens.get('--size-control-sm'), 'max(24px, calc(26px * var(--density, 1)))');
+    assert.equal(tokens.get('--size-control-md'), 'calc(30px * var(--density, 1))');
+    assert.equal(tokens.get('--size-control-lg'), 'calc(44px * var(--density, 1))');
+    assert.equal(tokens.get('--font-size-body'), 'var(--font-size-compact)');
+    assert.equal(tokens.get('--font-size-control'), 'var(--font-size-compact)');
+    assert.equal(tokens.get('--font-size-label'), 'var(--font-size-2xs)');
+    assert.equal(tokens.get('--font-line-height-control'), 'var(--font-line-height-normal)');
+    assert.deepEqual(size.control, { sm: '26px', md: '30px', lg: '44px' });
+    assert.deepEqual([font.size.body, font.size.control, font.size.label, font.lineHeight.control], ['13px', '13px', '11px', '1.5']);
+  });
+
+  test('importing it changes nothing until a root attribute or a scope class asks for a scale', () => {
+    assert.deepEqual(
+      blocks.map((block) => [block.atRule, block.selector]),
+      SCALES.flatMap((name) => [[null, attribute(name)], [null, scope(name)]]),
+    );
+  });
+
+  test('comfortable: 28px and 36px controls and 14px words, with the large step and the line kept', () => {
+    const comfortable = declared(attribute('comfortable'));
+    assert.equal(comfortable.get('--size-control-sm'), 'max(24px, calc(28px * var(--density, 1)))');
+    assert.equal(comfortable.get('--size-control-md'), 'calc(36px * var(--density, 1))');
+    for (const role of ['--font-size-body', '--font-size-control', '--font-size-label']) {
+      assert.equal(comfortable.get(role), 'var(--font-size-sm)', role);
+    }
+    assert.equal(tokens.get('--font-size-sm'), '0.875rem');
+    // The large step is already the 44px a sign-in form and a touch screen
+    // draw, and the control's line is the role's own: the scale leaves both.
+    assert.equal(comfortable.has('--size-control-lg'), false);
+    assert.equal(comfortable.has('--font-line-height-control'), false);
+    // A density multiplies the scale's steps, and the small one keeps its floor.
+    assert.equal(resolvePx(comfortable.get('--size-control-md'), 1), 36);
+    assert.equal(resolvePx(comfortable.get('--size-control-sm'), 0.82), 24);
+    assert.equal(resolvePx(comfortable.get('--size-control-sm'), 1.16), 28 * 1.16);
+  });
+
+  test('a scale moves the control steps and the type roles, and never a gap, a pad or a row', () => {
+    // Density is what widens every gap; a scale that did as well would be a
+    // second density.
+    for (const name of SCALES) {
+      for (const token of declared(attribute(name)).keys()) {
+        assert.match(token, /^--(size-control-(sm|md|lg)|font-size-(body|control|label)|font-line-height-control)$/, `${name} moves ${token}`);
+      }
+    }
+  });
+
+  test('each scope class declares what its root attribute does, and every token whose value depends on the scale', () => {
+    // An alias is resolved on the element that declares it and inherited as a
+    // value, so a region's class restates every token that names a moved one.
+    for (const name of SCALES) {
+      const onRoot = declared(attribute(name));
+      const onScope = declared(scope(name));
+      assert.deepEqual([...onScope], [...onRoot], name);
+      const moved = [...onRoot].filter(([token, value]) => tokens.get(token) !== value).map(([token]) => token);
+      assert.ok(moved.length > 0, `${name} moves a token`);
+      assert.deepEqual([...dependents(tokens, moved)].sort(), [...onScope.keys()].sort(), name);
+    }
+  });
+
+  test('every token it reads is one the token layer declares', () => {
+    const used = [...new Set([...sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/var\((--[\w-]+)/g)].map(([, token]) => token))];
+    assert.deepEqual(used.filter((token) => token !== '--density' && !tokens.has(token)), []);
+  });
+
+  test('the package exports it', () => {
+    const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'));
+    assert.equal(manifest.exports['./css/control-scale'], './dist/css/control-scale.css');
+  });
+});
+
 describe('the quiet link', () => {
   /**
    * A link inside running text or a row, which must not compete with the
@@ -723,11 +817,14 @@ describe('the document baseline', () => {
   test("it sets the body on the design's dense base: 13px on the body leading", () => {
     // The document's own type is what every component that does not set a
     // size of its own inherits, and what the ones set on the document's line
-    // (a keycap, a monogram, the rail's lockup) read their leading from.
+    // (a keycap, a monogram, the rail's lockup) read their leading from. The
+    // size is the body's role, so a control scale moves it; by default it is
+    // the compact step.
     const body = /\nbody\s*\{([^}]*)\}/.exec(base.replace(/\/\*[\s\S]*?\*\//g, ''))?.[1] ?? '';
-    assert.match(body, /font-size: var\(--font-size-compact\);/);
+    assert.match(body, /font-size: var\(--font-size-body\);/);
     assert.match(body, /line-height: var\(--font-line-height-body\);/);
-    assert.equal(font.size.compact, '13px');
+    assert.equal(tokens.get('--font-size-body'), 'var(--font-size-compact)');
+    assert.equal(font.size.body, '13px');
     assert.equal(font.lineHeight.body, '1.45');
   });
 });

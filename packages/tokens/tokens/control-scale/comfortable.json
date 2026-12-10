@@ -1,0 +1,16 @@
+{
+  "$comment": "The COMFORTABLE control scale: taller controls and larger words for an interface read at arm's length rather than scanned, switched on by @crewlethq/tokens/css/control-scale with data-control-scale=\"comfortable\" on the root, or the crewlet-control-scale-comfortable class on a region. Each entry names a base token and the value it takes under the scale, and keeps the base token's density and floor, so a density still multiplies it. It moves the control steps and the type roles and nothing else: every gap, pad and row stays where the density puts it.",
+  "size": {
+    "control": {
+      "sm": { "value": "28px", "comment": "A small control: a toolbar's, a callout's and a row's action. Still floored at 24px, so compact density cannot take it under a finger's target." },
+      "md": { "value": "36px", "comment": "The medium control, the console's own: a button, a field, a select, an icon button, a segmented well. The large step stays 44px, the height of a control in a sign-in form and of every control on a touch screen." }
+    }
+  },
+  "font": {
+    "size": {
+      "body": { "value": "{font.size.sm}", "comment": "Running interface text and the words around a control, at 14px." },
+      "control": { "value": "{font.size.sm}", "comment": "A button's label and a field's value at the medium step, at 14px." },
+      "label": { "value": "{font.size.sm}", "comment": "A field's label, at 14px: it names the field in words the size of the field's own." }
+    }
+  }
+}
