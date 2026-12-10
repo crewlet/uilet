@@ -43,6 +43,7 @@
     "./attribution/*": "./attribution/*",
     "./favicon/*": "./favicon/*",
     "./glyphs/*": "./glyphs/*",
+    "./mail/*": "./mail/*",
     "./svg/*": "./svg/*"
   },
   "files": [
@@ -50,6 +51,7 @@
     "dist",
     "favicon",
     "glyphs",
+    "mail",
     "svg",
     "NOTICE",
     "TRADEMARKS.md"
@@ -61,12 +63,14 @@
     "typecheck": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit",
     "test": "node --import ./test/css-stub.mjs --test \"test/*.test.mjs\"",
     "vendor-glyphs": "node scripts/vendor-glyphs.mjs",
+    "mail-mark": "node scripts/mail-mark.mjs",
     "clean": "rm -rf dist src/generated"
   },
   "peerDependencies": {
     "react": ">=18"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@svgr/core": "^8.1.0",
     "@svgr/plugin-jsx": "^8.1.0",
     "@svgr/plugin-svgo": "^8.1.0",
