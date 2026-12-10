@@ -394,5 +394,5 @@
 }
 
 .crewlet-menu__value-trigger .crewlet-tag:hover {
-  border-color: var(--crewlet-tag-line);
+  border-color: var(--crewlet-tag-hover-line);
 }

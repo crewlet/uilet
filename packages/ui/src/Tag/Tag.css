@@ -58,6 +58,9 @@
   --crewlet-tag-ink: var(--color-text-secondary);
   --crewlet-tag-line: var(--color-border-hover);
   --crewlet-tag-edge: transparent;
+  /* PUBLIC, read-only: the hover line in force for this tag's tone and look,
+     for a control wrapped round a static tag that draws its hover itself. */
+  --crewlet-tag-hover-line: var(--crewlet-tag-line);
 
   display: inline-flex;
   align-items: center;
