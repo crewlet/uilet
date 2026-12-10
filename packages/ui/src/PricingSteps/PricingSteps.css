@@ -1,0 +1,100 @@
+/*
+ * PricingSteps, a row of plan cards that rise from left to right.
+ *
+ * Each step drops by one rise for every step after it, and every card fills
+ * its column down to the shared baseline, so the row reads as a staircase. The
+ * cards are PricingCards; this file draws only the row, the rise, and the
+ * feature list's wanted and coming lines.
+ */
+.crewlet-pricing-steps {
+  --crewlet-pricing-steps-rise: var(--spacing-7);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--crewlet-pricing-steps-count, 1), minmax(0, 1fr));
+  gap: var(--spacing-3);
+  align-items: stretch;
+}
+
+.crewlet-pricing-steps__step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block-start: calc(var(--crewlet-pricing-steps-rise) * var(--crewlet-pricing-steps-drop, 0));
+}
+
+.crewlet-pricing-steps__card {
+  flex: 1;
+}
+
+.crewlet-pricing-steps__title {
+  margin: 0;
+  font: inherit;
+}
+
+.crewlet-pricing-steps__price {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.crewlet-pricing-steps__note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.crewlet-pricing-steps__features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.crewlet-pricing-steps__feature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-1) var(--spacing-2);
+  min-width: 0;
+}
+
+/* The feature the person asked for: the accent's soft ground and ink step. */
+.crewlet-pricing-steps__feature.is-wanted {
+  margin-inline: calc(var(--spacing-2) * -1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-accent-soft);
+  color: var(--color-brand-accent-ink);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Not available yet: quieter ink, and the caller's label says so in words. */
+.crewlet-pricing-steps__feature.is-coming {
+  color: var(--color-text-secondary);
+}
+
+.crewlet-pricing-steps__coming {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.crewlet-pricing-steps__feature.is-wanted .crewlet-pricing-steps__coming {
+  color: inherit;
+}
+
+/* On a phone the steps stack in order and do not rise. */
+@media (max-width: 640px) {
+  .crewlet-pricing-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crewlet-pricing-steps__step {
+    padding-block-start: 0;
+  }
+}

@@ -121,6 +121,14 @@ describe('PricingCard', () => {
     expect(reduced).toContain('animation: none');
   });
 
+  test('the default card renders exactly as before', () => {
+    // A snapshot of existing usage, so an additive change elsewhere (the
+    // steps built from these cards) cannot move a default.
+    expect(render(plan()).container.innerHTML).toMatchSnapshot();
+    cleanup();
+    expect(render(plan({ interactive: false, selected: true })).container.innerHTML).toMatchSnapshot();
+  });
+
   test('carries no axe violation', async () => {
     const { container } = render(
       <main>
