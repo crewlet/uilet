@@ -258,7 +258,11 @@ export function ActivityTrack({
     if (event.target === event.currentTarget && !pressed.current) setRevealed(true);
     pressed.current = false;
   };
+  // A press on the focused track brings no focus event to clear its mark, so
+  // leaving clears it too and the next Tab-in reveals. Not pointerup: a tap
+  // focuses after it.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    pressed.current = false;
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setRevealed(false);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -297,6 +301,7 @@ export function ActivityTrack({
       onFocus={focusable ? onFocus : undefined}
       onBlur={focusable ? onBlur : undefined}
       onPointerDown={focusable ? () => (pressed.current = true) : undefined}
+      onPointerCancel={focusable ? () => (pressed.current = false) : undefined}
       onKeyDown={placed.length > 0 ? onKeyDown : undefined}
       style={{ '--crewlet-activity-track-buckets': count } as CSSProperties}
     >
