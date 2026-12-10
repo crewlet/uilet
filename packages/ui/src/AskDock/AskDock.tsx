@@ -187,11 +187,19 @@ export function AskDock({
   };
   const optionKeys = useOptionKeys({ listbox, count: entries.length, disabled: isDisabled, ends: false });
 
-  // A panel that opens starts on its first row that can be taken.
-  const [wasShown, setWasShown] = useState(shown);
-  if (shown !== wasShown) {
-    setWasShown(shown);
-    if (shown) listbox.setActive(optionKeys.opening(0));
+  /*
+   * THE HIGHLIGHT FOLLOWS THE ENTRIES ON SCREEN, decided while rendering so
+   * `aria-activedescendant` never names a row of the list before: a panel that
+   * opens, or a list that changes (by its rows' ids and disabled states),
+   * starts on its first row that can be taken. A highlight on a disabled row
+   * never stays.
+   */
+  const entryKey = (entry: Entry) => (entry.kind === 'item' ? `i:${entry.item.id}` : `s:${entry.suggestion.id}`);
+  const signature = entries.map((entry, at) => `${entryKey(entry)}${isDisabled(at) ? '!' : ''}`).join('|');
+  const [seen, setSeen] = useState({ shown, signature });
+  if (seen.shown !== shown || seen.signature !== signature || (listbox.active >= 0 && isDisabled(listbox.active))) {
+    setSeen({ shown, signature });
+    listbox.setActive(optionKeys.opening(0));
   }
 
   /*
@@ -305,8 +313,6 @@ export function AskDock({
           onChange={(event) => {
             if (disabled) return;
             onValueChange(event.target.value);
-            // A new query is a new list: its first row that can be taken leads it.
-            listbox.setActive(optionKeys.opening(0));
             if (!open) onOpenChange(true);
           }}
           onFocus={() => {
@@ -321,6 +327,8 @@ export function AskDock({
           aria-describedby={disabled && disabledReason ? reasonId : undefined}
           aria-expanded={shown}
           aria-controls={!shown ? undefined : hasProposal ? proposalId : entries.length > 0 ? listbox.listId : panelId}
+          // A proposal holds controls, not options: the popup it names is a dialog-like region.
+          aria-haspopup={shown && hasProposal ? 'dialog' : undefined}
           aria-autocomplete="list"
           aria-activedescendant={shown && !hasProposal && active >= 0 ? listbox.optionId(active) : undefined}
           aria-keyshortcuts={

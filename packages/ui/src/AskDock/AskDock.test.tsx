@@ -66,6 +66,7 @@ describe('AskDock', () => {
     expect(field().getAttribute('aria-expanded')).toBe('true');
     const list = screen.getByRole('listbox', { name: 'Results' });
     expect(field().getAttribute('aria-controls')).toBe(list.id);
+    expect(field().hasAttribute('aria-haspopup')).toBe(false);
     expect(screen.getByRole('group', { name: 'Waiting' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Things to try' })).toBeTruthy();
     // A section with no rows is not drawn.
@@ -101,6 +102,45 @@ describe('AskDock', () => {
     expect(onChoose).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('option', { name: /North office/ }));
     expect(onChoose).toHaveBeenLastCalledWith('c');
+  });
+
+  test('a re-query whose first row is disabled starts the highlight on the first row that can be taken', () => {
+    const first: AskDockSection[] = [{ id: 'one', label: 'One', items: [{ id: 'x', title: 'Old row' }] }];
+    const next: AskDockSection[] = [
+      { id: 'two', label: 'Two', items: [{ id: 'off', title: 'Disabled row', disabled: true }, { id: 'y', title: 'New row' }] },
+    ];
+    function Requery() {
+      const [value, setValue] = useState('');
+      return (
+        <AskDock
+          label="Ask"
+          value={value}
+          onValueChange={setValue}
+          open
+          onOpenChange={() => undefined}
+          sections={value === '' ? first : next}
+          onChoose={() => undefined}
+        />
+      );
+    }
+    render(<Requery />);
+    expect(activeText()).toContain('Old row');
+    fireEvent.change(field(), { target: { value: 'n' } });
+    expect(activeText()).toContain('New row');
+    expect(screen.getByRole('option', { name: /Disabled row/ }).getAttribute('aria-selected')).toBe('false');
+  });
+
+  test('a list that arrives after an empty one starts on its first row that can be taken', () => {
+    const props = { label: 'Ask', value: 'n', onValueChange: () => undefined, open: true, onOpenChange: () => undefined, onChoose: () => undefined, emptyLabel: 'Nothing yet.' };
+    const { rerender } = render(<AskDock {...props} sections={[]} />);
+    expect(field().hasAttribute('aria-activedescendant')).toBe(false);
+    rerender(
+      <AskDock
+        {...props}
+        sections={[{ id: 'late', label: 'Late', items: [{ id: 'off', title: 'Disabled row', disabled: true }, { id: 'z', title: 'Arrived row' }] }]}
+      />,
+    );
+    expect(activeText()).toContain('Arrived row');
   });
 
   test('a closed dock opens on an arrow', () => {
@@ -177,6 +217,7 @@ describe('AskDock', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Propose' }));
     const region = screen.getByRole('region', { name: 'Plan to approve' });
     expect(field().getAttribute('aria-controls')).toBe(region.id);
+    expect(field().getAttribute('aria-haspopup')).toBe('dialog');
     expect(field().hasAttribute('aria-activedescendant')).toBe(false);
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Approve' }));
@@ -247,6 +288,20 @@ describe('AskDock', () => {
     fireEvent.keyDown(window, { key: '/' });
     expect(document.activeElement).toBe(field());
     expect(field().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  test('a bare shortcut does not fire while focus is in another field', () => {
+    render(
+      <>
+        <input aria-label="Filter" />
+        <Harness shortcut={['/']} />
+      </>,
+    );
+    const other = screen.getByRole('textbox', { name: 'Filter' });
+    other.focus();
+    fireEvent.keyDown(other, { key: '/' });
+    expect(document.activeElement).toBe(other);
+    expect(field().getAttribute('aria-expanded')).toBe('false');
   });
 
   test('focus leaving the dock closes it', () => {
