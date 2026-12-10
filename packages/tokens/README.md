@@ -6,6 +6,7 @@ Single source of truth for the Crewlet design tokens: color, spacing, size, typo
 - `dist/css/themes.css` (the dark and light palettes of the default theme)
 - `dist/css/themes/<id>.css` and `dist/css/themes/all.css` (the named themes, each under its own `data-palette` attribute)
 - `dist/css/density.css`, `dist/css/base.css`, `dist/css/breakpoint.css`
+- `dist/css/control-scale.css` (the opt-in control scales, on the document root or on a region)
 - `dist/css/brand.css` and `dist/css/brand-scope.css` (the brand mapping, on the document root and on a scope of its own)
 - `dist/index.js` + `dist/index.d.ts` (typed JS object for runtime use)
 
@@ -28,11 +29,15 @@ import '@crewlethq/tokens/css/themes/all';
 //    control; see "Density" below.
 import '@crewlethq/tokens/css/density';
 
-// 5) Optional: self-hosted Geist and Geist Mono (see "Fonts" below).
+// 5) Optional: the control scales. Import it if the app opts into taller
+//    controls and larger words; see "Control scale" below.
+import '@crewlethq/tokens/css/control-scale';
+
+// 6) Optional: self-hosted Geist and Geist Mono (see "Fonts" below).
 //    Skip this if the app already loads its own fonts at the shell.
 import '@crewlethq/tokens/css/fonts';
 
-// 6) Optional: the document baseline. The reset, the document's own type and
+// 7) Optional: the document baseline. The reset, the document's own type and
 //    colour, one focus ring, themed scrollbars and the reduced-motion
 //    collapse; see "The document baseline" below.
 import '@crewlethq/tokens/css/base';
@@ -82,6 +87,15 @@ nearestContrastShade('#00baba', '#f6f7fb', WCAG_CONTRAST.aaLarge); // '#00a0a0',
 ```
 
 Show the ratio of the value it returns, measured with `contrast`, rather than the floor it was asked for.
+
+## Added: the comfortable control scale
+
+An opt-in scale for an interface that wants taller controls and larger words than the dense default: 36px controls and 14px body, control and label text, set on the document root or on one region. Nothing changes for an application that does not ask for it.
+
+| What changed | What to change | Details |
+| --- | --- | --- |
+| `@crewlethq/tokens/css/control-scale` is new. Under `data-control-scale="comfortable"` on the root, or the class `crewlet-control-scale-comfortable` on a region, it sets `--size-control-sm` to 28px, `--size-control-md` to 36px and `--font-size-body`, `--font-size-control` and `--font-size-label` to `var(--font-size-sm)` (14px). | Nothing, unless the application opts in. | [Control scale](#control-scale) |
+| `@crewlethq/tokens/css/base` sets the body's size from `--font-size-body` (was `--font-size-compact`). The role is the compact step by default, so the body is 13px as before. | Nothing. | [Type](#type) |
 
 ## Added: the live state and the role slots
 
@@ -525,6 +539,36 @@ No token is renamed; two values moved to the approved design.
 | --- | --- |
 | `--size-control-md` is 30px (was 32px) and `--size-control-sm` is 26px (was 28px), still floored at 24px. Every control that takes a step (a button, an icon button, a field, a select, a tab) is two pixels shorter. | Nothing, for a stylesheet that reads the tokens. A literal 32 or 28 written to line up with a control reads the token instead. |
 
+## Control scale
+
+`@crewlethq/tokens/css/control-scale` holds the opt-in control scales. A scale gives the control steps and the type roles other values, and nothing else: every gap, pad and row stays where the density puts it, and the density multiplies a scale's steps as it multiplies the default's (the small step keeps its 24px floor). Importing the stylesheet changes nothing on its own.
+
+Opt in on the whole document with an attribute on the root, or on one region with a class:
+
+```html
+<html data-control-scale="comfortable">
+<section class="crewlet-control-scale-comfortable">
+```
+
+The class restates every token the scale moves, and every token that names one of them through `var()`, because an alias is resolved on the element that declares it and a region inherits the root's result. Import the stylesheet after `@crewlethq/tokens/css`.
+
+The comfortable scale (`tokens/control-scale/comfortable.json`):
+
+| Token | Default | Comfortable | What reads it |
+| --- | --- | --- | --- |
+| `--size-control-sm` | 26px | 28px | A small control: a small button, a small field, a toolbar's and a row's action, a chip |
+| `--size-control-md` | 30px | 36px | The medium control: a button, an icon button, a field, a select, a segmented control, a tab |
+| `--size-control-lg` | 44px | 44px, kept | The large control: a sign-in form's buttons and fields, and a control on a touch screen |
+| `--font-size-body` | 13px (`--font-size-compact`) | 14px (`--font-size-sm`) | The document's body (`@crewlethq/tokens/css/base`) and running interface text |
+| `--font-size-control` | 13px (`--font-size-compact`) | 14px (`--font-size-sm`) | A button's label and a field's value at the medium step |
+| `--font-size-label` | 11px (`--font-size-2xs`) | 14px (`--font-size-sm`) | A field's label, and nothing else |
+
+The values are at density 1. A component that takes its height from a control step, and its words from a role, follows the scale; one that names a type step directly (`--font-size-compact`) keeps it. `--font-line-height-control` and the body's leading are not moved. A provider's branded sign-in button keeps the height its provider's guidelines fix (`--size-provider-button-height`).
+
+`--font-size-label` is a field's label only. Section labels, eyebrows, the uppercase label register (`Text`), table column heads and keycaps read `--font-size-2xs` directly and never the role: at 14px in capitals they would be too large.
+
+The root attribute moves the body through `@crewlethq/tokens/css/base`. The class moves only what reads a role, so a region with `crewlet-control-scale-comfortable` sets `font-size: var(--font-size-body)` on itself if the text it inherits should follow.
+
 ## The document baseline
 
 `@crewlethq/tokens/css/base` is the opt-in document baseline: the box-sizing reset, the document's own type and colour (the body on the frame, the lowest of the [four rungs](#surfaces), in Geist at [13px on the 1.45 leading](#type)), headings, controls that inherit the font, `code` and `kbd` in mono with tabular figures, one `:focus-visible` ring, `::selection`, themed scrollbars and the global reduced-motion collapse. Every value comes from a token, so it follows the palette and the density without a rule of its own.
@@ -537,11 +581,11 @@ The body's height and overflow are deliberately not here. A page that can scroll
 
 ## Type
 
-The body is **13px on a 1.45 leading**, the approved design's dense base: a board is read by scanning rows rather than paragraphs. `@crewlethq/tokens/css/base` sets it on `body`; everything that does not set a size of its own inherits it.
+The body is **13px on a 1.45 leading**, the approved design's dense base: a board is read by scanning rows rather than paragraphs. `@crewlethq/tokens/css/base` sets it on `body` through the body's role, `--font-size-body`, so a [control scale](#control-scale) moves it; everything that does not set a size of its own inherits it.
 
 | Token | px | What it is for |
 | --- | --- | --- |
-| `--font-size-2xs` | 11 | Micro labels, table column heads, a keycap |
+| `--font-size-2xs` | 11 | Section labels, eyebrows, the uppercase label register (`Text`), table column heads, a keycap. Each reads the step directly, never `--font-size-label` |
 | `--font-size-xs` | 12 | Dense secondary text, a badge, a group label |
 | `--font-size-compact` | 13 | **The body**, and table cells and captions |
 | `--font-size-sm` | 14 | A step over the body: a section heading, a page's title in the top bar |
@@ -551,7 +595,7 @@ The body is **13px on a 1.45 leading**, the approved design's dense base: a boar
 
 Sizes are authored in px and emitted in rem, so a reader who has set a larger default text size gets one; the typed export (`font.size`) carries the pixels. `compact` and `display` are named for their jobs rather than squeezed onto the ramp, so a component reads the role and the step can move without a rename.
 
-Three ROLES name a step rather than a size of their own, so an opt-in scale can move a role without moving the step: `--font-size-body` (the body and the words around a control, `compact`), `--font-size-control` (a button's label and a field's value at the medium step, `compact`) and `--font-size-label` (a field's label, `2xs`), with `--font-line-height-control` (a field's value, `normal`) beside the body's own `--font-line-height-body`.
+Three ROLES name a step rather than a size of their own, so an opt-in scale can move a role without moving the step: `--font-size-body` (the body and the words around a control, `compact`), `--font-size-control` (a button's label and a field's value at the medium step, `compact`) and `--font-size-label` (a field's label only, `2xs`; every other small label reads `--font-size-2xs` directly), with `--font-line-height-control` (a field's value, `normal`) beside the body's own `--font-line-height-body`.
 
 | Token | Value | What it is for |
 | --- | --- | --- |

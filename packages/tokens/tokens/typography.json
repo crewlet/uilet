@@ -8,9 +8,9 @@
     },
     "size": {
       "badge": { "value": "10px", "comment": "The figure inside a count badge (size.badge), set at the semibold weight with tabular numerals. Named for its job and kept off the ramp: it is the one place type is set under 11px, because a figure in a 16px pill is read as a mark rather than as a word." },
-      "2xs": { "value": "11px", "comment": "Micro labels and table column heads." },
+      "2xs": { "value": "11px", "comment": "Section labels, eyebrows, the uppercase label register, table column heads and keycaps, each read directly rather than through font.size.label, which a control scale moves." },
       "xs": { "value": "12px", "comment": "Dense secondary text and badges." },
-      "compact": { "value": "13px", "comment": "The BODY: the document's own size (@crewlethq/tokens/css/base sets it on body, at font.lineHeight.body), and table cells and captions. The approved design sets every screen on a 13px base, a step under the 14px most interfaces read at, because a dense board is read by scanning rows rather than by reading paragraphs. It sits between xs and sm rather than extending the ramp at either end, so it is named for its job, and it kept that name when it became the body rather than taking a second one." },
+      "compact": { "value": "13px", "comment": "The BODY: the document's own size (@crewlethq/tokens/css/base sets it on body through font.size.body, at font.lineHeight.body), and table cells and captions. The approved design sets every screen on a 13px base, a step under the 14px most interfaces read at, because a dense board is read by scanning rows rather than by reading paragraphs. It sits between xs and sm rather than extending the ramp at either end, so it is named for its job, and it kept that name when it became the body rather than taking a second one." },
       "sm": { "value": "14px", "comment": "A step over the body: a section heading, a page's title in the top bar, a product name in the rail. It was the body until the body moved to font.size.compact." },
       "md": { "value": "16px" },
       "lg": { "value": "18px" },
@@ -20,9 +20,9 @@
       "3xl": { "value": "32px" },
       "4xl": { "value": "48px" },
       "5xl": { "value": "64px" },
-      "body": { "value": "{font.size.compact}", "comment": "The ROLE of running interface text: the document's body and the words around a control. A name of its own so an opt-in scale can move it without moving the step; by default it is the 13px compact step, the body today." },
+      "body": { "value": "{font.size.compact}", "comment": "The ROLE of running interface text: the document's body and the words around a control. @crewlethq/tokens/css/base sets it on body. A name of its own so an opt-in scale (css/control-scale) can move it without moving the step; by default it is the 13px compact step, the body today." },
       "control": { "value": "{font.size.compact}", "comment": "The ROLE of the words inside a control at the medium step: a button's label, a field's value, a select's value. By default it is the 13px compact step, which those are set in today." },
-      "label": { "value": "{font.size.2xs}", "comment": "The ROLE of a field's label, the micro label over a field. By default it is the 11px step, which a field's label is set in today." }
+      "label": { "value": "{font.size.2xs}", "comment": "The ROLE of a field's label, and of nothing else. By default it is the 11px step, which a field's label is set in today. A section label, an eyebrow, the uppercase label register (Text), a table's column head and a keycap read font.size.2xs directly and never this role: a control scale moves it to 14px, which is too large for those in capitals." }
     },
     "weight": {
       "regular": { "value": "400" },

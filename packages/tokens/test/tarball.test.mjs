@@ -172,6 +172,7 @@ process.stdout.write(JSON.stringify({
     return { id: theme.id, sheet, checks: measured.checks.length, failures: measured.failures.map(describeFailure) };
   }),
   all: require.resolve('@crewlethq/tokens/css/themes/all'),
+  controlScale: require.resolve('@crewlethq/tokens/css/control-scale'),
 }));
 `,
     );
@@ -183,6 +184,12 @@ process.stdout.write(JSON.stringify({
     // `require.resolve`, as Crewlet's palette.test.ts reads them.
     assert.equal(report.resolved, join(installed, 'test', 'palette.mjs'));
     assert.deepEqual(report.sheets, [join(installed, 'dist', 'css', 'tokens.css'), join(installed, 'dist', 'css', 'themes.css')]);
+  });
+
+  test('the control scale resolves inside the installed copy, and declares the comfortable scale', () => {
+    assert.equal(report.controlScale, join(installed, 'dist', 'css', 'control-scale.css'));
+    const sheet = readFileSync(report.controlScale, 'utf8');
+    assert.match(sheet, /:root\[data-control-scale="comfortable"\],\n\.crewlet-control-scale-comfortable \{/);
   });
 
   test('every named theme resolves by its id from the registry, and clears every rule under its own profile', () => {
