@@ -1,0 +1,86 @@
+/*
+ * A change that waits for approval. The card, its head and its strip are
+ * Card's and ReceiptStrip's; this owns the rows, the wait line and the foot.
+ */
+.crewlet-approval-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+/* ONE COLUMN OF LABELS, sized by the longest, and the values on one edge. */
+.crewlet-approval-card__rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--spacing-2) var(--spacing-4);
+  margin: 0;
+  font-size: var(--font-size-compact);
+  line-height: var(--font-line-height-normal);
+}
+
+.crewlet-approval-card__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.crewlet-approval-card__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+  margin: 0;
+  color: var(--color-text-tertiary);
+}
+
+.crewlet-approval-card__value {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+}
+
+/* A WARNING ROW: the glyph and the words in the warning ink, never colour alone. */
+.crewlet-approval-card__row--warning .crewlet-approval-card__label,
+.crewlet-approval-card__row--warning .crewlet-approval-card__value {
+  color: var(--color-feedback-warning-ink);
+}
+
+.crewlet-approval-card__wait {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-compact);
+}
+
+/* THE FOOT: why the primary is held, the choices, then the line beside them. */
+.crewlet-approval-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-3);
+}
+
+.crewlet-approval-card__blocked {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: baseline;
+  gap: var(--spacing-1);
+  margin: 0;
+  color: var(--color-feedback-warning-ink);
+  font-size: var(--font-size-compact);
+}
+
+.crewlet-approval-card__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.crewlet-approval-card__note {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-compact);
+  text-align: end;
+}
