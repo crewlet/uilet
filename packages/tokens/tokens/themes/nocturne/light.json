@@ -35,6 +35,15 @@
       },
       "inverse": {
         "value": "#07080d"
+      },
+      "field": {
+        "value": "{color.surface.subtle}"
+      },
+      "overlay": {
+        "value": "{color.surface.subtle}"
+      },
+      "disabled": {
+        "value": "{color.surface.subtle}"
       }
     },
     "text": {
@@ -66,6 +75,9 @@
       },
       "inverse": {
         "value": "#f6f7fb"
+      },
+      "disabled": {
+        "value": "{color.text.tertiary}"
       }
     },
     "brand": {
@@ -83,6 +95,12 @@
       },
       "accentSoft": {
         "value": "rgba(76, 85, 230, 0.125)"
+      },
+      "accentLine": {
+        "value": "{color.brand.accent}"
+      },
+      "accentInkSoft": {
+        "value": "{color.brand.accentInk}"
       }
     },
     "border": {
@@ -109,6 +127,9 @@
       "field": {
         "value": "#838894",
         "comment": "The strong border, #c9cfdc, darkened dE 22.72: the least move that clears 3:1 on every rung a text field sits on (3.00:1 on the frame, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows."
+      },
+      "subtle": {
+        "value": "{color.border.default}"
       }
     },
     "focus": {
@@ -147,6 +168,21 @@
       "infoInk": {
         "value": "#09629f",
         "comment": "The design's #0a66a0, moved dE 1.17. At the design value: ink step clears 4.5:1 as text, measured 4.30:1, worst on a pressed row on the frame; ink clears 4.5:1 on a code chip inside its own callout, measured 4.29:1, worst on the inset chip on feedback-info soft on the frame."
+      },
+      "neutral": {
+        "value": "{color.text.tertiary}"
+      },
+      "liveInk": {
+        "value": "{color.feedback.infoInk}"
+      },
+      "liveLine": {
+        "value": "{color.feedback.info}"
+      },
+      "liveSoft": {
+        "value": "{color.feedback.infoSoft}"
+      },
+      "liveGlow": {
+        "value": "{color.feedback.infoSoft}"
       }
     },
     "data": {
@@ -227,6 +263,22 @@
     },
     "scrollbarHover": {
       "value": "rgba(7, 8, 13, 0.32)"
+    },
+    "control": {
+      "on": {
+        "value": "{color.brand.accent}"
+      }
+    },
+    "meter": {
+      "track": {
+        "value": "{color.surface.elevated}"
+      }
+    },
+    "skeleton": {
+      "value": "{color.surface.inset}"
+    },
+    "skeletonSheen": {
+      "value": "{color.surface.hover}"
     }
   },
   "shadow": {
@@ -268,6 +320,9 @@
     },
     "glow": {
       "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.22)"
+    },
+    "overlay": {
+      "value": "{shadow.xl}"
     }
   }
 }

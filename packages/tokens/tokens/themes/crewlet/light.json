@@ -11,7 +11,10 @@
       "glass": { "value": "rgba(252, 252, 252, 0.90)", "comment": "The card at 0.90." },
       "scrim": { "value": "rgba(0, 0, 0, 0.6)" },
       "veil": { "value": "rgba(233, 236, 243, 0.65)", "comment": "The frame at 0.65." },
-      "inverse": { "value": "#07080d" }
+      "inverse": { "value": "#07080d" },
+      "field": { "value": "{color.surface.subtle}" },
+      "overlay": { "value": "{color.surface.subtle}" },
+      "disabled": { "value": "{color.surface.subtle}" }
     },
     "text": {
       "primary": { "value": "#121625" },
@@ -22,14 +25,17 @@
       "onAccent": { "value": "#ffffff" },
       "onDanger": { "value": "#ffffff" },
       "onScrim": { "value": "#ffffff" },
-      "inverse": { "value": "#f6f7fb" }
+      "inverse": { "value": "#f6f7fb" },
+      "disabled": { "value": "{color.text.tertiary}" }
     },
     "brand": {
       "accent": { "value": "#735af2", "comment": "The approved violet for light, and the primary action's fill. White clears 4.69:1 on it." },
       "accentHover": { "value": "#674ee4", "comment": "The approved hover, unmoved: a step darker than the accent (dE 3.92), which takes white from 4.69:1 to 5.55:1." },
       "accentActive": { "value": "#5b3dc7", "comment": "The approved press, unmoved: dE 6.14 past the hover. White clears 7.15:1." },
       "accentInk": { "value": "#4f51bd", "comment": "The approved #696fdd, darkened dE 9.70: it measured 2.99:1 on a pressed row on the frame, under the 4.5:1 an ink clears as text. Here it clears 4.53:1." },
-      "accentSoft": { "value": "rgba(115, 90, 242, 0.125)", "comment": "The approved 0.108, raised to 0.125: at 0.108 a selected row on the frame sat only dE 2.40 from a hovered one, under the dE 3 that tells the two apart, and 0.125 is the least alpha that clears it on every rung (3.02 on the frame)." }
+      "accentSoft": { "value": "rgba(115, 90, 242, 0.125)", "comment": "The approved 0.108, raised to 0.125: at 0.108 a selected row on the frame sat only dE 2.40 from a hovered one, under the dE 3 that tells the two apart, and 0.125 is the least alpha that clears it on every rung (3.02 on the frame)." },
+      "accentLine": { "value": "{color.brand.accent}" },
+      "accentInkSoft": { "value": "{color.brand.accentInk}" }
     },
     "border": {
       "default": { "value": "#e5e6ea", "comment": "The approved #f5f5f5, darkened dE 4.52: it sat dE 0.84 off the sheet and 1.02 off raised, where the rail's current row needs dE 3, and the sheet is the side where the hairline that finds a card has to clear dE 5 (CARD_HAIRLINE_DE): it measures 5.12 there, and 6.60 (1.22:1) on the card." },
@@ -38,7 +44,8 @@
       "strongHover": { "value": "#acb6cc", "comment": "The default-to-strong step, dE 7.88, taken once more." },
       "hatch": { "value": "#dbdfe8", "comment": "The arranging hatch's line: strong at 60% over the sheet. A board under construction draws its diagonals in it, and so does a note standing on that board, which is why it is a colour of its own and not the strong border faded on a layer." },
       "control": { "value": "#777a83", "comment": "The neutral mark, #a5a8b1, darkened dE 15.20: it measured 1.66:1 on a pressed row on the frame. The plain border is never a control's edge: it measures 1.19:1 on the card, which is a boundary a reader cannot find." },
-      "field": { "value": "#838894", "comment": "The strong border, #c9cfdc, darkened dE 22.72: the least move that clears 3:1 on every rung a text field sits on (3.00:1 on the frame, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows." }
+      "field": { "value": "#838894", "comment": "The strong border, #c9cfdc, darkened dE 22.72: the least move that clears 3:1 on every rung a text field sits on (3.00:1 on the frame, the worst). A field stands on a rung and never inside a hovered or pressed row, so it is held to the rungs alone rather than to the composites the control boundary clears, and it reads as quietly as a secondary button's edge allows." },
+      "subtle": { "value": "{color.border.default}" }
     },
     "focus": { "value": "#735af2", "comment": "The accent, unmoved: 3.29:1 at its tightest, on a pressed row on the frame." },
     "feedback": {
@@ -50,7 +57,12 @@
       "dangerHover": { "value": "#ad0023", "comment": "The destructive action under the pointer: a step darker than the danger fill, the least a reader can see (dE 3.02), taking white from 6.61:1 to 7.50:1. The design record draws no hover for it." },
       "dangerInk": { "value": "#b20d23", "comment": "The approved #e65656, darkened dE 15.89: it measured 2.52:1 on a pressed row on the frame, 2.49:1 on its own soft tint and 2.36:1 on a code chip inside its own callout." },
       "info": { "value": "#2f92b4", "comment": "Working. The approved #039cdd, moved dE 6.14 inside its hue family: it measured 2.61:1 as a mark on the frame." },
-      "infoInk": { "value": "#1a6588", "comment": "The approved #367da1, darkened dE 8.11: it measured 3.19:1 on a pressed row on the frame, 3.42:1 on its own soft tint and 3.24:1 on a code chip inside its own callout." }
+      "infoInk": { "value": "#1a6588", "comment": "The approved #367da1, darkened dE 8.11: it measured 3.19:1 on a pressed row on the frame, 3.42:1 on its own soft tint and 3.24:1 on a code chip inside its own callout." },
+      "neutral": { "value": "{color.text.tertiary}" },
+      "liveInk": { "value": "{color.feedback.infoInk}" },
+      "liveLine": { "value": "{color.feedback.info}" },
+      "liveSoft": { "value": "{color.feedback.infoSoft}" },
+      "liveGlow": { "value": "{color.feedback.infoSoft}" }
     },
     "data": {
       "1": { "value": "#5c76c3", "comment": "The approved blue, #4381e5, moved dE 5.71 inside its hue family: it sat dE 4.5 from the accent under deuteranopia, under the 8 no hue may come within." },
@@ -83,7 +95,15 @@
       }
     },
     "scrollbar": { "value": "rgba(7, 8, 13, 0.2)" },
-    "scrollbarHover": { "value": "rgba(7, 8, 13, 0.32)" }
+    "scrollbarHover": { "value": "rgba(7, 8, 13, 0.32)" },
+    "control": {
+      "on": { "value": "{color.brand.accent}" }
+    },
+    "meter": {
+      "track": { "value": "{color.surface.elevated}" }
+    },
+    "skeleton": { "value": "{color.surface.inset}" },
+    "skeletonSheen": { "value": "{color.surface.hover}" }
   },
   "shadow": {
     "xs": { "value": "0 1px 2px rgba(7, 8, 13, 0.06)" },
@@ -98,6 +118,7 @@
     "hairline": { "value": "none", "comment": "On a light ground a panel is lifted by its shadow. The top-edge rim light is a dark-palette device and would be invisible here." },
     "focus": { "value": "0 0 0 2px var(--color-surface-background), 0 0 0 4px var(--color-focus)" },
     "selection": { "value": "inset 0 0 0 2px var(--color-brand-accent)" },
-    "glow": { "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.22)" }
+    "glow": { "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.22)" },
+    "overlay": { "value": "{shadow.xl}" }
   }
 }

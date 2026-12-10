@@ -582,8 +582,9 @@ function validate(tokens, where) {
     if (node === null || typeof node !== 'object') return;
     if (typeof node.value === 'string') {
       const name = path.join('.');
-      if (path[0] === 'font' && path[1] === 'size' && !/^-?\d*\.?\d+px$/.test(node.value)) {
-        problems.push(`${name} is "${node.value}"; a font size is authored in px and emitted in rem`);
+      // A role (font.size.body) may name a step instead, which the step's own rem follows.
+      if (path[0] === 'font' && path[1] === 'size' && !/^-?\d*\.?\d+px$/.test(node.value) && !/^\{font\.size\.[a-z0-9]+\}$/.test(node.value)) {
+        problems.push(`${name} is "${node.value}"; a font size is authored in px and emitted in rem, or names another font size`);
       }
       if (node.density === true && !/^-?\d*\.?\d+px$/.test(node.value)) {
         problems.push(`${name} is "${node.value}"; a density-scaled token is authored in px`);

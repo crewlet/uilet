@@ -100,11 +100,14 @@ describe('the slots', () => {
       '--color-brand-accent-deep',
       '--color-brand-accent-hover',
       '--color-brand-accent-ink',
+      '--color-brand-accent-ink-soft',
+      '--color-brand-accent-line',
       '--color-brand-accent-soft',
       '--color-brand-accent-soft-strong',
       '--color-brand-gradient',
       '--color-brand-highlight',
       '--color-brand-mark',
+      '--color-control-on',
       '--color-surface-background',
       '--color-surface-frame',
       '--color-text-link-quiet',
@@ -196,6 +199,10 @@ describe('with a brand', () => {
         assert.equal(valueOf(values, '--color-brand-mark'), '#0a7f5a', `${id} ${state}`);
         assert.equal(valueOf(values, '--color-brand-highlight'), '#f2a33a', `${id} ${state}`);
         assert.match(valueOf(values, '--color-brand-gradient'), /#0a7f5a 0%,\s*#f2a33a 100%/, `${id} ${state}`);
+        // The role slots a theme draws in the accent or its ink take the brand's, as the accent and the ink do.
+        assert.equal(valueOf(values, '--color-brand-accent-line'), '#0a7f5a', `${id} ${state}`);
+        assert.equal(valueOf(values, '--color-control-on'), '#0a7f5a', `${id} ${state}`);
+        assert.equal(valueOf(values, '--color-brand-accent-ink-soft'), ink, `${id} ${state}`);
       }
     }
   });

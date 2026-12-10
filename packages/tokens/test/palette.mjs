@@ -693,6 +693,81 @@ export const DATA_MARKS = [
  */
 export const SORT_MARK_ALPHA = 0.7;
 
+// The role slots
+// ---------------------------------------------------------------------------
+
+/**
+ * THE LIVE STATE: work running right now, the one state that glows. Four
+ * steps of its own beside the four states, so a palette can draw what runs
+ * now in a hue of its own. The ink is text, on its own soft step and on every
+ * ground; the line is a mark; the soft step and the glow are tints a reader
+ * has to see (ROLE_TINTS). Every theme shipped with them draws them in the
+ * working state's steps, which is what the kit drew for work under way.
+ */
+export const LIVE = {
+  ink: '--color-feedback-live-ink',
+  line: '--color-feedback-live-line',
+  soft: '--color-feedback-live-soft',
+  glow: '--color-feedback-live-glow',
+};
+
+/**
+ * The MARKS the role slots add, each held to 3:1 on every rung, on the field
+ * and on the overlay, at rest as a fill step is: the live mark, the accent
+ * drawn as a line (the current row's inset rule, the selected ring, the
+ * outline button's edge), a control that is on, and a mark with no state in
+ * it.
+ */
+export const ROLE_MARKS = [
+  LIVE.line,
+  '--color-brand-accent-line',
+  '--color-control-on',
+  '--color-feedback-neutral',
+];
+
+/** A control that is on, as [glyph, fill]: a switch's thumb and a box's check, 3:1 on the fill. */
+export const CONTROL_ON = ['--color-text-on-accent', '--color-control-on'];
+
+/**
+ * The grounds a palette may draw apart from the card: a text field's, and an
+ * overlay's (a dialog, a menu, a popover). Each stands over the sheet as a
+ * rung does, the overlay with a hovered and a pressed row on it, and joins the
+ * surfaces the text steps, the inks, the focus ring and the control boundary
+ * are measured on; the role marks are measured on both at rest. They are not
+ * rungs: no step between rungs reads them.
+ */
+export const FIELD_GROUND = '--color-surface-field';
+export const OVERLAY_GROUND = '--color-surface-overlay';
+
+/**
+ * A control that cannot be used, as [words, ground]. Its words are still a
+ * fact, because a disabled item is still reachable and still says what it is,
+ * so they clear 4.5:1 on its ground and on an overlay, where a disabled menu
+ * item stands.
+ */
+export const DISABLED = ['--color-text-disabled', '--color-surface-disabled'];
+
+/**
+ * The tints a reader has to SEE on every rung, at ROLE_SEEN_DE: the ground
+ * behind a live badge, the light a live mark casts, and a link's underline.
+ * None carries words of its own, so each is held to being noticed rather
+ * than to a ratio.
+ */
+export const ROLE_TINTS = [LIVE.soft, LIVE.glow, '--color-brand-accent-ink-soft'];
+
+/**
+ * The quietest hairline, between the rows of a list and beside the rail, as
+ * [line, ...the grounds it rules]: the sheet and the card. Held to
+ * ROLE_SEEN_DE on both, the floor every line a reader looks for keeps.
+ */
+export const ROW_HAIRLINE = ['--color-border-subtle', '--color-surface-background', '--color-surface-subtle'];
+
+/** A meter's unfilled length, as [track, the card it stands on]: ROLE_SEEN_DE off it, the step raised keeps. */
+export const METER_TRACK = ['--color-meter-track', '--color-surface-subtle'];
+
+/** The floor a role slot that carries no words is held to, in OKLab dE: what a reader can notice. */
+export const ROLE_SEEN_DE = 3;
+
 /** Every shadow step. Each has to be declared in BOTH theme blocks. */
 export const SHADOW_STEPS = [
   '--shadow-xs',
@@ -707,6 +782,7 @@ export const SHADOW_STEPS = [
   '--shadow-focus',
   '--shadow-selection',
   '--shadow-glow',
+  '--shadow-overlay',
 ];
 
 // Two cross-family rules, and both protect a RESERVED meaning from being
@@ -891,7 +967,17 @@ function surfacesOf(values) {
   for (const [name, rgb] of opaque) {
     all.push([`--color-brand-accent-soft on ${name}`, flatten(values.get('--color-brand-accent-soft'), rgb)]);
   }
-  return { ground, opaque, all };
+  // The grounds a palette may draw apart from the card, each over the sheet as
+  // a rung is: an overlay, with a hovered and a pressed row on it, and a field.
+  // Every rule over `all` measures on them; no step between rungs reads them.
+  const overlay = flatten(values.get(dereference(values, OVERLAY_GROUND)), ground);
+  const overlays = [
+    [OVERLAY_GROUND, overlay],
+    ...['--color-surface-hover', '--color-surface-pressed'].map((row) => [`${row} on ${OVERLAY_GROUND}`, flatten(values.get(row), overlay)]),
+  ];
+  const fields = [[FIELD_GROUND, flatten(values.get(dereference(values, FIELD_GROUND)), ground)]];
+  all.push(...overlays, ...fields);
+  return { ground, opaque, all, overlays, fields };
 }
 
 /**
@@ -927,8 +1013,12 @@ function resolve(values, name, ground) {
  */
 function checkState(state, values, profile, push, theme = { tint: null, contrast: 'standard' }) {
   const high = theme.contrast === 'high';
-  const { ground, opaque, all } = surfacesOf(values);
-  const colour = (name) => resolve(values, name, ground);
+  const { ground, opaque, all, overlays, fields } = surfacesOf(values);
+  // A slot the token layer declares as an alias (a role slot) is measured as the step it names.
+  const colour = (name) => resolve(values, dereference(values, name), ground);
+  const valueOf = (name) => values.get(dereference(values, name));
+  /** A ground laid on each opaque rung, as [where, rgb]. */
+  const laid = (name) => opaque.map(([rung, rgb]) => [`${name} on ${rung}`, flatten(valueOf(name), rgb)]);
   const worst = (rgb, list) =>
     list.reduce((low, [name, surface]) => {
       const ratio = contrast(rgb, surface);
@@ -1300,7 +1390,49 @@ function checkState(state, values, profile, push, theme = { tint: null, contrast
     );
   }
 
+  {
+    // THE ROLE SLOTS. See LIVE, ROLE_MARKS, CONTROL_ON, DISABLED and ROLE_TINTS.
+    const text = high ? HIGH_CONTRAST.text : 4.5;
+    const ink = high ? HIGH_CONTRAST.ink : 4.5;
+    const floor = (rule, subject, low, min) => say(rule, low.ratio >= min, subject, low.ratio, `${low.ratio.toFixed(2)}:1 >= ${min} (worst on ${low.name})`);
+
+    floor('the live ink clears its floor on its own soft step and on every ground', LIVE.ink, worst(colour(LIVE.ink), [...all, ...laid(LIVE.soft)]), ink);
+    // At rest, as a fill step is: no mark here is held on a hovered or pressed row.
+    const resting = [...opaque, overlays[0], ...fields];
+    for (const name of ROLE_MARKS) floor('a role mark clears 3:1 on every rung, field and overlay', name, worst(colour(name), resting), 3);
+    const [glyph, on] = CONTROL_ON;
+    floor('a glyph clears 3:1 on a control that is on', `${glyph} on ${on}`, worst(colour(glyph), laid(on)), 3);
+    // The text steps, the inks, the focus ring and the control boundary meet the field and the overlay in `all`.
+    const [words, disabled] = DISABLED;
+    floor("a disabled control's words clear the text floor on its ground and on an overlay", words, worst(colour(words), [...laid(disabled), ...overlays]), text);
+
+    for (const name of ROLE_TINTS) {
+      const low = opaque.reduce((least, [rung, rgb]) => {
+        const measured = deltaE(flatten(valueOf(name), rgb), rgb);
+        return measured < least.measured ? { measured, rung } : least;
+      }, { measured: Infinity, rung: '' });
+      say('a role tint is seen on every rung', low.measured >= ROLE_SEEN_DE, name, low.measured, `dE ${low.measured.toFixed(2)} >= ${ROLE_SEEN_DE} (closest on ${low.rung})`);
+    }
+  }
+
   if (profile !== 'full') return;
+
+  {
+    // A FIELD'S EDGE ON THE FIELD'S OWN GROUND, held on the rungs as the edge
+    // is on its own, which the marketing root is exempt from.
+    const low = worst(colour('--color-border-field'), laid(FIELD_GROUND));
+    say("a field boundary clears 3:1 on the field's own ground", low.ratio >= 3, '--color-border-field', low.ratio, `${low.ratio.toFixed(2)}:1 >= 3 (worst on ${low.name})`);
+
+    // The row hairline and a meter's track, each seen on what it is drawn on. See ROW_HAIRLINE and METER_TRACK.
+    const [line, ...ruled] = ROW_HAIRLINE;
+    for (const side of ruled) {
+      const measured = deltaE(flatten(valueOf(line), colour(side)), colour(side));
+      say('the row hairline is seen on the sheet and the card', measured >= ROLE_SEEN_DE, `${line} on ${side}`, measured, `dE ${measured.toFixed(2)} >= ${ROLE_SEEN_DE}`);
+    }
+    const [track, card] = METER_TRACK;
+    const measured = deltaE(flatten(valueOf(track), colour(card)), colour(card));
+    say("a meter's track is seen on the card", measured >= ROLE_SEEN_DE, `${track} on ${card}`, measured, `dE ${measured.toFixed(2)} >= ${ROLE_SEEN_DE}`);
+  }
 
   if (high) {
     // The card's line, at the mark floor. See HIGH_CONTRAST.

@@ -83,6 +83,37 @@ nearestContrastShade('#00baba', '#f6f7fb', WCAG_CONTRAST.aaLarge); // '#00a0a0',
 
 Show the ratio of the value it returns, measured with `contrast`, rather than the floor it was asked for.
 
+## Added: the live state and the role slots
+
+Slots a palette can set apart from the step a component reads today, so a named theme can repaint a field, an overlay or the work running now without a component changing. Every theme shipped with them, and the marketing root, writes each as an alias of that step, so nothing any consumer draws changes. A theme added later writes its own values, and the palette suite holds them.
+
+| Token | Typed path | Every shipped theme draws it as | What it is for |
+| --- | --- | --- | --- |
+| `--color-feedback-live-ink` | `color.feedback.liveInk` | `--color-feedback-info-ink` | LIVE: work running right now, the one state that glows. Its words. |
+| `--color-feedback-live-line` | `color.feedback.liveLine` | `--color-feedback-info` | The live mark: a dot, a bar, an edge. |
+| `--color-feedback-live-soft` | `color.feedback.liveSoft` | `--color-feedback-info-soft` | The ground behind a live badge. |
+| `--color-feedback-live-glow` | `color.feedback.liveGlow` | `--color-feedback-info-soft` | The light a live mark casts, a shadow colour: `box-shadow: 0 0 8px var(--color-feedback-live-glow)`. |
+| `--color-feedback-neutral` | `color.feedback.neutral` | `--color-text-tertiary` | A state mark with no state in it: idle, queued, not started. |
+| `--color-surface-field` | `color.surface.field` | `--color-surface-subtle` | A text field's and a select's ground. |
+| `--color-surface-overlay` | `color.surface.overlay` | `--color-surface-subtle` | A dialog's, a menu's, a popover's and a list's ground. |
+| `--color-surface-disabled` | `color.surface.disabled` | `--color-surface-subtle` | The ground of a control that cannot be used. No component paints one today (a disabled control is dimmed by an opacity), so it is the ground a disabled field keeps. |
+| `--color-text-disabled` | `color.text.disabled` | `--color-text-tertiary` | The words of a control that cannot be used, which a disabled menu item is drawn in today. |
+| `--color-border-subtle` | `color.border.subtle` | `--color-border-default` | The hairline between rows, and beside the rail. |
+| `--color-brand-accent-line` | `color.brand.accentLine` | `--color-brand-accent` | The accent as a line at full strength: the current row's inset rule (Menu, List, DataGrid, TreeGrid), the selected ring (`--shadow-selection`) and the outline button's edge. A chosen option's edge stays `--color-border-selected`. |
+| `--color-brand-accent-ink-soft` | `color.brand.accentInkSoft` | `--color-brand-accent-ink` | A link's underline. |
+| `--color-control-on` | `color.control.on` | `--color-brand-accent` | A control that is on: a switch's track, a checked box. Its thumb and check are `--color-text-on-accent`. |
+| `--color-meter-track` | `color.meter.track` | `--color-surface-elevated` | A meter's and a progress bar's unfilled length. |
+| `--color-skeleton`, `--color-skeleton-sheen` | `color.skeleton`, `color.skeletonSheen` | `--color-surface-inset`, `--color-surface-hover` | A loading placeholder's block, and the band that sweeps it. |
+| `--shadow-overlay` | `shadow.overlay` | `--shadow-xl` | The lift under a dialog, a menu and a popover. |
+| `--font-size-body`, `--font-size-control`, `--font-size-label` | `font.size.body`, `.control`, `.label` | `var(--font-size-compact)`, `var(--font-size-compact)`, `var(--font-size-2xs)` | The roles of running text, of a control's words at the medium step, and of a field's label: 13px, 13px and 11px. |
+| `--font-line-height-control` | `font.lineHeight.control` | `var(--font-line-height-normal)` | The line a field's and a select's value stand on. |
+
+| What changed | What to change | Details |
+| --- | --- | --- |
+| The tokens above are new, in `css`, `css/themes`, every `css/themes/<id>` and the typed export. A role font size names its step (`var(--font-size-compact)`), so the build accepts a font size that names another one. | Nothing. A component reads the slot for its role in place of the step it stands for. | [Type](#type) |
+| `css/brand` and `css/brand-scope` drive `--color-brand-accent-line` and `--color-control-on` from the brand's accent, and `--color-brand-accent-ink-soft` from its ink, as they drive the accent and the ink. | Nothing. | `stylesheets/brand.css` |
+| In `@crewlethq/tokens/test/palette`, the rules `the live ink clears its floor on its own soft step and on every ground`, `a role mark clears 3:1 on every rung, field and overlay`, `a glyph clears 3:1 on a control that is on`, `a disabled control's words clear the text floor on its ground and on an overlay`, `a role tint is seen on every rung`, `a field boundary clears 3:1 on the field's own ground`, `the row hairline is seen on the sheet and the card` and `a meter's track is seen on the card` are new, with the exports `LIVE`, `ROLE_MARKS`, `CONTROL_ON`, `FIELD_GROUND`, `OVERLAY_GROUND`, `DISABLED`, `ROLE_TINTS`, `ROW_HAIRLINE`, `METER_TRACK` and `ROLE_SEEN_DE` (3). `SHADOW_STEPS` lists `--shadow-overlay`. The field and the overlay, the overlay with a hovered and a pressed row on it, are grounds of the text, ink, focus ring and control boundary rules too, standing over the sheet as a rung does. Every theme already clears them, at the floors the suite holds text (4.5:1, 7:1 in high contrast), marks and boundaries (3:1) and what a reader has to notice (dE 3) to. | Nothing, unless an application's own palette override moves a step a slot aliases under one of them. | [The palette suite](#the-palette-suite) |
+
 ## Added: the code host's colours
 
 Colours for code read in a code host: a diff's rows, gutters, words, signs and diffstat, syntax, a change's state, a branch, a search match and a file's status. Each is an alias of a step every palette already paints, declared once in `css` and resolved wherever a palette is painted, a brand scope's layer included.
@@ -520,6 +551,8 @@ The body is **13px on a 1.45 leading**, the approved design's dense base: a boar
 
 Sizes are authored in px and emitted in rem, so a reader who has set a larger default text size gets one; the typed export (`font.size`) carries the pixels. `compact` and `display` are named for their jobs rather than squeezed onto the ramp, so a component reads the role and the step can move without a rename.
 
+Three ROLES name a step rather than a size of their own, so an opt-in scale can move a role without moving the step: `--font-size-body` (the body and the words around a control, `compact`), `--font-size-control` (a button's label and a field's value at the medium step, `compact`) and `--font-size-label` (a field's label, `2xs`), with `--font-line-height-control` (a field's value, `normal`) beside the body's own `--font-line-height-body`.
+
 | Token | Value | What it is for |
 | --- | --- | --- |
 | `--font-line-height-tight` | 1.2 | Headings |
@@ -608,7 +641,7 @@ Three families, and the meanings never move:
 
 | Use | Meaning | Tokens |
 | --- | --- | --- |
-| State | what a piece of work is doing: `info` is working, `warning` needs a person, `danger` is stopped, `success` is done. The names stay generic, because a badge, a callout and a toast mean the same four things | `--color-feedback-{success,warning,danger,info}` and their `-ink`, `-soft` and `-line` steps, and `--color-feedback-danger-hover` |
+| State | what a piece of work is doing: `info` is working, `warning` needs a person, `danger` is stopped, `success` is done. The names stay generic, because a badge, a callout and a toast mean the same four things. `live` is work running right now, the one state that glows, drawn in the working state's steps unless a palette gives it its own | `--color-feedback-{success,warning,danger,info}` and their `-ink`, `-soft` and `-line` steps, `--color-feedback-danger-hover`, `--color-feedback-live-{ink,line,soft,glow}` and `--color-feedback-neutral` |
 | Accent | what to act on, and what is chosen: the primary action's fill, the focus ring, the selected row, the filter that is on, the count of what is waiting on the reader | `--color-brand-accent`, `-hover`, `-active`, `-ink`, `-soft`, `-soft-strong`, `-rgb`, and `--color-focus` |
 | Data | a series, and only inside a figure that names it: a legend for two series or more, the label for one | `--color-data-1` to `-4`, in that order, and `--color-data-other` for the rest |
 

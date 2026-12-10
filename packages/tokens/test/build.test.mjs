@@ -55,9 +55,11 @@ function resolvePx(value, density) {
 describe('the emitted units', () => {
   test('a font size is rem in the stylesheet and px in the typed export', () => {
     // rem so a reader's own browser setting still moves the page; px in the
-    // export so a layout can do arithmetic with it.
+    // export so a layout can do arithmetic with it. A role (body, control,
+    // label) names a step, so its rem is the step's.
     for (const [step, px] of Object.entries(font.size)) {
-      const value = tokens.get(`--font-size-${step}`);
+      const declared = tokens.get(`--font-size-${step}`);
+      const value = /^var\(--font-size-[a-z0-9]+\)$/.test(declared) ? tokens.get(declared.slice(4, -1)) : declared;
       assert.match(px, /^\d+px$/, `font.size.${step} is authored in px`);
       assert.equal(value, `${Number((parseInt(px, 10) / 16).toFixed(6))}rem`, `--font-size-${step}`);
     }
@@ -514,6 +516,85 @@ describe('the edge scale and the quiet fills', () => {
         assert.ok(toward('edge-strong') > toward('edge'), `${state} ${kind} edge-strong is a step further toward the ink`);
       }
     }
+  });
+});
+
+describe('the role slots', () => {
+  /**
+   * Every slot added for a palette to set, as [slot, the step it stands for
+   * today], by its path in the typed export. Each theme shipped with them
+   * writes each as an alias of that step, and the marketing root declares it
+   * as one, so every consumer draws exactly what it drew before. A theme
+   * added later is free to write its own.
+   */
+  const TODAY = [
+    ['color.feedback.liveInk', 'color.feedback.infoInk'],
+    ['color.feedback.liveLine', 'color.feedback.info'],
+    ['color.feedback.liveSoft', 'color.feedback.infoSoft'],
+    ['color.feedback.liveGlow', 'color.feedback.infoSoft'],
+    ['color.feedback.neutral', 'color.text.tertiary'],
+    ['color.surface.field', 'color.surface.subtle'],
+    ['color.surface.overlay', 'color.surface.subtle'],
+    ['color.surface.disabled', 'color.surface.subtle'],
+    ['color.text.disabled', 'color.text.tertiary'],
+    ['color.border.subtle', 'color.border.default'],
+    ['color.brand.accentLine', 'color.brand.accent'],
+    ['color.brand.accentInkSoft', 'color.brand.accentInk'],
+    ['color.control.on', 'color.brand.accent'],
+    ['color.meter.track', 'color.surface.elevated'],
+    ['color.skeleton', 'color.surface.inset'],
+    ['color.skeletonSheen', 'color.surface.hover'],
+    ['shadow.overlay', 'shadow.xl'],
+  ];
+  /** The themes the slots shipped with. */
+  const SHIPPED_WITH = ['crewlet', 'violet', 'origin', 'abyss', 'iris', 'dusk', 'nocturne', 'nightshade', 'ledger', 'high-contrast'];
+  const at = (tree, path) => path.split('.').reduce((node, key) => node?.[key], tree);
+  const property = (path) => `--${path.split('.').map((part) => part.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()).join('-')}`;
+  /** A declared value with any var() alias it is followed to the value it names. */
+  const resolved = (values, name) => {
+    let value = values.get(name);
+    for (let alias = /^var\((--[a-z0-9-]+)\)$/.exec(value ?? ''); alias !== null; alias = /^var\((--[a-z0-9-]+)\)$/.exec(value ?? '')) {
+      value = values.get(alias[1]);
+    }
+    return value;
+  };
+
+  test("each is the step it stands for today, in every state of every theme shipped with it", () => {
+    for (const id of SHIPPED_WITH) {
+      assert.ok(isThemeId(id), `${id} is in the registry`);
+      for (const [state, values] of Object.entries(paletteStates(sourcesOf(id)))) {
+        for (const [slot, today] of TODAY) {
+          const value = resolved(values, property(slot));
+          assert.ok(value, `${id} ${state}: ${property(slot)} is declared`);
+          assert.equal(value, resolved(values, property(today)), `${id} ${state}: ${property(slot)}`);
+        }
+      }
+    }
+  });
+
+  test('each is in the typed export and in both typed palettes, at the same value as its step', () => {
+    for (const [slot, today] of TODAY) {
+      assert.ok(at(exported, slot), `${slot} in the typed export`);
+      assert.equal(at(exported, slot), at(exported, today), slot);
+      for (const mode of ['dark', 'light']) assert.equal(at(themes[mode], slot), at(themes[mode], today), `${mode} ${slot}`);
+    }
+  });
+
+  test('the type roles are the steps the body, a control and a field label are set in today', () => {
+    // A role names its step, so the stylesheet follows the step and an
+    // opt-in scale can move the role alone.
+    for (const [role, step] of [
+      ['font.size.body', 'font.size.compact'],
+      ['font.size.control', 'font.size.compact'],
+      ['font.size.label', 'font.size.2xs'],
+      ['font.lineHeight.control', 'font.lineHeight.normal'],
+    ]) {
+      assert.equal(at(exported, role), at(exported, step), role);
+      assert.equal(tokens.get(property(role)), `var(${property(step)})`, property(role));
+    }
+    assert.equal(font.size.body, '13px');
+    assert.equal(font.size.label, '11px');
+    assert.equal(font.lineHeight.body, '1.45');
   });
 });
 
