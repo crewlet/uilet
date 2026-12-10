@@ -207,6 +207,26 @@
   opacity: 0.6;
 }
 
+/*
+ * LOCKED: fixed where it stands, with a lock after the label. The track is
+ * dimmed as a held control's is, and the words keep full ink, since they say
+ * a setting that is in force rather than one that is unavailable.
+ */
+.crewlet-switch--locked.is-disabled {
+  opacity: 1;
+}
+
+.crewlet-switch--locked .crewlet-switch__track {
+  opacity: 0.6;
+}
+
+.crewlet-switch__lock {
+  display: inline-flex;
+  margin-inline-start: var(--spacing-1);
+  vertical-align: -1px;
+  color: var(--color-text-tertiary);
+}
+
 /* THE SMALL SWITCH, for a compact bar: a smaller track, the thumb still
    concentric with its ends, and the bar's small type. */
 .crewlet-switch--sm {

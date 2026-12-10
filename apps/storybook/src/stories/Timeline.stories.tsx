@@ -164,3 +164,23 @@ export const EveryHueInBothThemes: Story = {
     </div>
   ),
 };
+
+/** A plain feed: a dot per entry and no numbers, since a feed's entries are not counted steps. */
+export const AFeed: Story = {
+  render: () => (
+    <Timeline marker="dot" density="compact" aria-label="Recent activity">
+      <Timeline.Item>
+        <Text>Signed in from a new browser</Text>
+        <Text variant="caption">Today, 09:12</Text>
+      </Timeline.Item>
+      <Timeline.Item state="danger">
+        <Text>A payment did not go through</Text>
+        <Text variant="caption">Yesterday, 18:40</Text>
+      </Timeline.Item>
+      <Timeline.Item>
+        <Text>A token was made</Text>
+        <Text variant="caption">Monday, 11:05</Text>
+      </Timeline.Item>
+    </Timeline>
+  ),
+};

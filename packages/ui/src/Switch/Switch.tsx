@@ -1,4 +1,5 @@
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { LockGlyph } from '@crewlethq/icons/glyphs';
 import { cx } from '../utils/cx.js';
 import { VisuallyHidden } from '../VisuallyHidden/index.js';
 
@@ -27,6 +28,12 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
    * pointer. Leave it out for a switch that can move.
    */
   disabledReason?: string | undefined;
+  /**
+   * The setting is fixed where it stands, for a choice that cannot be turned
+   * off (a security mail). Read with `disabledReason`, which it needs: a lock
+   * after the label, titled with the reason, and the label kept at full ink.
+   */
+  locked?: boolean | undefined;
 }
 
 /**
@@ -66,6 +73,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
     labelHidden = false,
     size = 'md',
     disabledReason,
+    locked = false,
     className = '',
     disabled,
     id,
@@ -81,10 +89,16 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   const reasonId = disabledReason ? `${inputId}-reason` : undefined;
   // SOFT, NEVER NATIVE, where there is a reason: see `disabledReason`.
   const inert = disabledReason !== undefined && disabledReason !== '';
+  const fixed = locked && inert;
   const text = (
     <span className="crewlet-switch__text">
       <span className="crewlet-switch__label" id={labelId}>
         {label}
+        {fixed ? (
+          <span className="crewlet-switch__lock" title={disabledReason} aria-hidden="true">
+            <LockGlyph size="xs" />
+          </span>
+        ) : null}
       </span>
       {description ? (
         <span className="crewlet-switch__description" id={descriptionId}>
@@ -101,6 +115,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
         framed && 'crewlet-switch--framed',
         labelHidden && 'crewlet-switch--label-hidden',
         size === 'sm' && 'crewlet-switch--sm',
+        fixed && 'crewlet-switch--locked',
         (disabled || inert) && 'is-disabled',
         className,
       )}

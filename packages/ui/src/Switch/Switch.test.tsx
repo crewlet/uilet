@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import axe from 'axe-core';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Switch } from './Switch.js';
 
@@ -123,4 +124,46 @@ test('a checked switch draws its focus ring off the filled track, so the two nev
   );
   // The ring of a switch that is off stays flush with its outlined track.
   expect(SHEET).toMatch(/\.crewlet-switch__track:has\(\.crewlet-switch__control:focus-visible\) \{[^}]*outline-offset: 0;/);
+});
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of a plain, a described and a held switch, so the lock cannot
+  // move a default.
+  const { container } = render(
+    <>
+      <Switch id="a" label="Deliver" checked onChange={() => {}} />
+      <Switch id="b" label="Catch up" description="Runs missed ticks." framed size="sm" />
+      <Switch id="c" label="Held" checked onChange={() => {}} disabledReason="Needs an admin" />
+    </>,
+  );
+  expect(container.innerHTML).toMatchSnapshot();
+});
+
+test('a locked switch stays where it is, shows a lock and says why', async () => {
+  const change = vi.fn();
+  const { container } = render(
+    <main>
+      <Switch label="Security mail" checked onCheckedChange={change} locked disabledReason="Always on for your account" />
+    </main>,
+  );
+  const control = screen.getByRole('switch', { name: 'Security mail' }) as HTMLInputElement;
+  expect(control.checked).toBe(true);
+  expect(control.getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('switch', { description: 'Always on for your account' })).toBe(control);
+  fireEvent.click(control);
+  expect(change).not.toHaveBeenCalled();
+  expect(control.checked).toBe(true);
+  const lock = container.querySelector('.crewlet-switch__lock')!;
+  expect(lock.getAttribute('title')).toBe('Always on for your account');
+  expect(lock.getAttribute('aria-hidden')).toBe('true');
+  expect(container.querySelector('.crewlet-switch')!.classList.contains('crewlet-switch--locked')).toBe(true);
+  expect(SHEET).toMatch(/\.crewlet-switch--locked\.is-disabled \{\s*opacity: 1;/);
+  const result = await axe.run(container);
+  expect(result.violations).toEqual([]);
+});
+
+test('locked without a reason locks nothing', () => {
+  const { container } = render(<Switch label="Digest" locked />);
+  expect(container.querySelector('.crewlet-switch__lock')).toBeNull();
+  expect(container.querySelector('.crewlet-switch--locked')).toBeNull();
 });

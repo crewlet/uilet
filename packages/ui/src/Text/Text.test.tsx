@@ -182,3 +182,42 @@ test('words that are not cut are never measured, and the caller’s pointer hand
   expect(cut.getAttribute('title')).toBe('Cut words');
   expect(entered).toHaveBeenCalledTimes(2);
 });
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of the default registers and tones, so the added tones and
+  // `dateTime` cannot move a default.
+  const { container } = render(
+    <>
+      <Text>Body</Text>
+      <Text as="p" variant="caption" tone="secondary" truncate>
+        Caption
+      </Text>
+      <Text as="time" variant="cell" numeric>
+        11:40
+      </Text>
+    </>,
+  );
+  expect(container.innerHTML).toMatchSnapshot();
+});
+
+test('a status tone draws the tone’s ink, and a time carries its machine-readable moment', () => {
+  const { container } = render(
+    <>
+      <Text tone="danger">Failed</Text>
+      <Text tone="warning">Expires soon</Text>
+      <Text tone="success">Paid</Text>
+      <Text as="time" dateTime="2026-12-10T11:40:00Z">
+        Today, 11:40
+      </Text>
+    </>,
+  );
+  expect(screen.getByText('Failed').className).toContain('crewlet-text--tone-danger');
+  expect(screen.getByText('Expires soon').className).toContain('crewlet-text--tone-warning');
+  expect(screen.getByText('Paid').className).toContain('crewlet-text--tone-success');
+  const time = container.querySelector('time')!;
+  expect(time.getAttribute('datetime')).toBe('2026-12-10T11:40:00Z');
+  const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Text.css'), 'utf8');
+  expect(sheet).toContain('.crewlet-text--tone-success {\n  color: var(--color-feedback-success-ink);');
+  expect(sheet).toContain('.crewlet-text--tone-warning {\n  color: var(--color-feedback-warning-ink);');
+  expect(sheet).toContain('.crewlet-text--tone-danger {\n  color: var(--color-feedback-danger-ink);');
+});

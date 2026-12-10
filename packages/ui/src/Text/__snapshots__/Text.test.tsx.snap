@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`existing usage renders exactly as before 1`] = `"<span class="crewlet-text crewlet-text--body">Body</span><p class="crewlet-text crewlet-text--caption crewlet-text--tone-secondary crewlet-text--truncate">Caption</p><time class="crewlet-text crewlet-text--cell crewlet-text--numeric">11:40</time>"`;

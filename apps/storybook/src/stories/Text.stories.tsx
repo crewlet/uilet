@@ -166,3 +166,17 @@ export const InheritInASentence: Story = {
     </div>
   ),
 };
+
+/** A status's own ink, for words that report one. The words still say the status. */
+export const StatusTones: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
+      <Text tone="success">Paid</Text>
+      <Text tone="warning">Expires in 3 days</Text>
+      <Text tone="danger">Payment failed</Text>
+      <Text as="time" dateTime="2026-03-03" variant="caption">
+        3 Mar 2026
+      </Text>
+    </div>
+  ),
+};
