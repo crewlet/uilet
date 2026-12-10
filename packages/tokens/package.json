@@ -37,6 +37,11 @@
     "./css/themes": "./dist/css/themes.css",
     "./css/themes/*": "./dist/css/themes/*.css",
     "./fonts/*": "./fonts/*",
+    "./mail": {
+      "types": "./dist/mail.d.ts",
+      "import": "./dist/mail.js"
+    },
+    "./mail/*": "./dist/mail/*",
     "./test/palette": {
       "types": "./test/palette.d.mts",
       "import": "./test/palette.mjs"
@@ -57,7 +62,7 @@
     "lint": "eslint scripts test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"test/*.test.mjs\"",
-    "clean": "rm -rf dist src/index.ts src/themes.ts src/palettes.ts"
+    "clean": "rm -rf dist src/index.ts src/themes.ts src/palettes.ts src/mail.ts"
   },
   "devDependencies": {
     "style-dictionary": "^5.8.0"

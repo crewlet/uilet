@@ -21,7 +21,9 @@
  *   resolves `@crewlethq/tokens/css` and `/css/themes`), and holds the four
  *   entry points a consumer calls to the shapes palette.d.mts declares;
  * - resolves every named theme's sheet the same way, from the registry the
- *   package exports, and measures each under the profile the registry gives.
+ *   package exports, and measures each under the profile the registry gives;
+ * - resolves the mail values by package name, the module and each palette's
+ *   JSON file, and holds the two to each other.
  *
  * It needs the build (dist/ is what is packed), npm and tar, and it stays out
  * of the tarball itself: it reads the package from outside.
@@ -255,6 +257,47 @@ process.stdout.write(JSON.stringify({
       'export function tightest(checks: readonly PaletteCheck[]): PaletteCheck[];',
     ]) {
       assert.ok(types.includes(signature), `palette.d.mts does not declare ${signature}`);
+    }
+  });
+});
+
+describe('the mail values, reached by package name', () => {
+  let report;
+
+  before(() => {
+    // A renderer outside JavaScript reads the JSON file by its path; a script
+    // imports the module. Both through the installed copy's exports map.
+    writeFileSync(
+      join(consumer, 'mail.mjs'),
+      `import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { themeRegistry } from '@crewlethq/tokens';
+import { mail } from '@crewlethq/tokens/mail';
+
+const require = createRequire(import.meta.url);
+const files = themeRegistry.map((theme) => {
+  const path = require.resolve('@crewlethq/tokens/mail/' + theme.id + '.json');
+  return { id: theme.id, path, values: JSON.parse(readFileSync(path, 'utf8')) };
+});
+process.stdout.write(JSON.stringify({
+  module: fileURLToPath(import.meta.resolve('@crewlethq/tokens/mail')),
+  registry: themeRegistry.map((theme) => theme.id),
+  mail,
+  files,
+}));
+`,
+    );
+    report = JSON.parse(run('node', ['mail.mjs'], consumer));
+  });
+
+  test('the module and one JSON file per palette resolve inside the installed copy, and agree', () => {
+    assert.equal(report.module, join(installed, 'dist', 'mail.js'));
+    assert.ok(existsSync(join(installed, 'dist', 'mail.d.ts')), 'the tarball ships the mail module without its types');
+    assert.deepEqual(Object.keys(report.mail), report.registry);
+    for (const { id, path, values } of report.files) {
+      assert.equal(path, join(installed, 'dist', 'mail', `${id}.json`));
+      assert.deepEqual(values, report.mail[id], id);
     }
   });
 });
