@@ -10,7 +10,8 @@ const panel: CSSProperties = {
 
 /**
  * The same content painted light over dark, each panel scoped by `themeScope`,
- * so one story shows a component in both palettes at once.
+ * so one story shows a component in both modes at once, in the theme the
+ * Theme toolbar picks (or a story pins with `globals: { palette }`).
  */
 export function BothThemes({ children, gap = 'var(--spacing-5)' }: { children: ReactNode; gap?: string }) {
   return (

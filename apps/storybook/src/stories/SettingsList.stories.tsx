@@ -144,3 +144,6 @@ export const TilesAndAFlag: Story = {
     </BothThemes>
   ),
 };
+
+/** The same rows in the amethyst theme, night and day. */
+export const TilesAndAFlagAmethyst: Story = { ...TilesAndAFlag, globals: { palette: 'amethyst' } };

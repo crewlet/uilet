@@ -90,6 +90,11 @@ export const Dark: Story = { render: () => <Row />, globals: { theme: 'dark' } }
 
 export const Amethyst: Story = { render: () => <Row />, globals: { palette: 'amethyst' } };
 
+export const AmethystLight: Story = { render: () => <Row />, globals: { palette: 'amethyst', theme: 'light' } };
+
+/** The comfortable control scale: each step's action grows with the medium control step. */
+export const Comfortable: Story = { render: () => <Row />, globals: { controlScale: 'comfortable' } };
+
 /** On a phone the steps stack in order and do not rise. */
 export const Phone: Story = {
   render: () => <Row />,

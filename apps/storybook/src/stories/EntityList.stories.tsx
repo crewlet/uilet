@@ -94,3 +94,6 @@ export const SessionsWithAPillAndAFlag: Story = {
     ],
   },
 };
+
+/** The same rows in the amethyst theme. */
+export const SessionsWithAPillAndAFlagAmethyst: Story = { ...SessionsWithAPillAndAFlag, globals: { palette: 'amethyst' } };

@@ -146,6 +146,11 @@ export const Dark: Story = { render: () => <Gallery />, globals: { theme: 'dark'
 
 export const Amethyst: Story = { render: () => <Gallery />, globals: { palette: 'amethyst' } };
 
+export const AmethystLight: Story = { render: () => <Gallery />, globals: { palette: 'amethyst', theme: 'light' } };
+
+/** The comfortable control scale: the choices grow with the medium control step. */
+export const Comfortable: Story = { render: () => <Gallery />, globals: { controlScale: 'comfortable' } };
+
 /** The card in an ask panel's proposal slot: focus lands on the primary, so Enter presses it, and Escape returns to the field. */
 function InDock() {
   const [value, setValue] = useState('raise the limit');

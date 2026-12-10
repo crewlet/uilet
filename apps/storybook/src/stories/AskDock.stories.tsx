@@ -250,6 +250,12 @@ export const ChangesHeld: Story = {
   ),
 };
 
+/** Changes held, by day. */
+export const ChangesHeldLight: Story = { ...ChangesHeld, globals: { theme: 'light' } };
+
+/** Changes held in the amethyst theme. */
+export const ChangesHeldAmethyst: Story = { ...ChangesHeld, globals: { palette: 'amethyst' } };
+
 function Rows(): ReactNode {
   return Array.from({ length: 24 }, (_, index) => (
     <Card key={index}>
@@ -275,6 +281,9 @@ export const InAppShellLight: Story = { ...InAppShell, globals: { theme: 'light'
 
 /** The same in the amethyst palette. */
 export const InAppShellAmethyst: Story = { ...InAppShell, globals: { palette: 'amethyst' } };
+
+/** The same in the amethyst theme by day. */
+export const InAppShellAmethystLight: Story = { ...InAppShell, globals: { palette: 'amethyst', theme: 'light' } };
 
 /** The comfortable control scale: the bar and the chips grow with it. */
 export const Comfortable: Story = {

@@ -812,6 +812,12 @@ export const TrackBothModes: Story = {
   ),
 };
 
+export const TrackBothModesAmethyst: Story = {
+  ...TrackBothModes,
+  name: 'ActivityTrack / Amethyst, light and dark',
+  globals: { palette: 'amethyst' },
+};
+
 export const TrackLight: Story = {
   name: 'ActivityTrack / Light',
   render: trackPage,
@@ -922,4 +928,10 @@ export const ForecastAmethyst: Story = {
   name: 'Forecast / Amethyst',
   render: forecastPage,
   globals: { palette: 'amethyst' },
+};
+
+export const ForecastAmethystLight: Story = {
+  name: 'Forecast / Amethyst light',
+  render: forecastPage,
+  globals: { palette: 'amethyst', theme: 'light' },
 };
