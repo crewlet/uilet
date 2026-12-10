@@ -1,9 +1,11 @@
 import { createElement, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { TriangleAlertGlyph } from '@crewlethq/icons/glyphs';
 import { Button } from '../Button/index.js';
 import { useEscapeWithin } from '../Layer/index.js';
 import { cx } from '../utils/cx.js';
 import { returnFocus } from '../utils/focusModality.js';
 import { headingTag, useHeadingLevel, type HeadingLevel } from '../utils/headingLevel.js';
+import { VisuallyHidden } from '../VisuallyHidden/index.js';
 
 export interface SettingsListProps extends HTMLAttributes<HTMLDivElement> {
   /** The settings: `SettingsList.Row` elements. */
@@ -80,6 +82,14 @@ export interface SettingsListRowProps extends Omit<HTMLAttributes<HTMLDivElement
   disabledReason?: string | undefined;
   /** The action's word: "Edit" by default; often "Add", "Expand" or "Set up". */
   labels?: Partial<SettingsListRowLabels> | undefined;
+  /** A tile before the text: an `IconTile` for a passkey, a device or a provider. Decoration. */
+  tile?: ReactNode;
+  /**
+   * Why the row wants a second look, as a few words ("New device"): the row
+   * is tinted, a warning glyph follows the name, and the words are read with
+   * it. Left out, the row is drawn as any other.
+   */
+  flagged?: string | undefined;
 }
 
 /**
@@ -108,6 +118,8 @@ export function SettingsListRow({
   onExpandedChange,
   disabledReason,
   labels: overrides,
+  tile,
+  flagged,
   className,
   ...rest
 }: SettingsListRowProps) {
@@ -139,22 +151,42 @@ export function SettingsListRow({
     label,
   );
 
+  const hasTile = tile !== undefined && tile !== null && tile !== false;
+  const text = (
+    <div className="crewlet-settings-list__text">
+      <div className="crewlet-settings-list__titles">
+        {heading}
+        {flagged ? (
+          <>
+            <TriangleAlertGlyph size="xs" className="crewlet-settings-list__flag" aria-hidden="true" />
+            <VisuallyHidden>{flagged}</VisuallyHidden>
+          </>
+        ) : null}
+        {status ? <span className="crewlet-settings-list__status">{status}</span> : null}
+      </div>
+      {description ? <p className="crewlet-settings-list__description">{description}</p> : null}
+      {value ? <div className="crewlet-settings-list__value">{value}</div> : null}
+    </div>
+  );
+
   return (
     <div
       {...rest}
       role="listitem"
       data-expanded={open ? '' : undefined}
-      className={cx('crewlet-settings-list__row', className)}
+      className={cx('crewlet-settings-list__row', flagged ? 'crewlet-settings-list__row--flagged' : undefined, className)}
     >
       <div className="crewlet-settings-list__main">
-        <div className="crewlet-settings-list__text">
-          <div className="crewlet-settings-list__titles">
-            {heading}
-            {status ? <span className="crewlet-settings-list__status">{status}</span> : null}
+        {hasTile ? (
+          <div className="crewlet-settings-list__lead">
+            <span className="crewlet-settings-list__tile" aria-hidden="true">
+              {tile}
+            </span>
+            {text}
           </div>
-          {description ? <p className="crewlet-settings-list__description">{description}</p> : null}
-          {value ? <div className="crewlet-settings-list__value">{value}</div> : null}
-        </div>
+        ) : (
+          text
+        )}
         {expandable || held || action ? (
           <div className="crewlet-settings-list__action">
             {action}

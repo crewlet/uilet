@@ -1,6 +1,8 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { TriangleAlertGlyph } from '@crewlethq/icons/glyphs';
 import { StatusCard, type StatusCardFoldProps } from '../StatusCard/index.js';
 import { cx } from '../utils/cx.js';
+import { VisuallyHidden } from '../VisuallyHidden/index.js';
 
 /** One person, seat or record in the list. */
 export interface EntityListItem {
@@ -18,6 +20,14 @@ export interface EntityListItem {
    * given only for something the person may open.
    */
   action?: ReactNode;
+  /** A short tag after the name, such as a `Tag` saying "This browser" or "Passkey". */
+  pill?: ReactNode;
+  /**
+   * Why the row wants a second look, as a few words ("New device"): the row
+   * is tinted, a warning glyph follows the name, and the words are read
+   * after it. Left out, the row is drawn as any other.
+   */
+  flagged?: string | undefined;
 }
 
 /**
@@ -60,14 +70,30 @@ export function EntityList({
     // eslint-disable-next-line jsx-a11y/no-redundant-roles
     <ul role="list" aria-label={title === undefined ? label : undefined} className="crewlet-entity-list__rows">
       {items.map((item) => (
-        <li key={item.id} className="crewlet-entity-list__row">
+        <li
+          key={item.id}
+          className={cx('crewlet-entity-list__row', item.flagged ? 'crewlet-entity-list__row--flagged' : undefined)}
+        >
           {item.avatar === undefined ? null : (
             <span className="crewlet-entity-list__avatar" aria-hidden="true">
               {item.avatar}
             </span>
           )}
           <span className="crewlet-entity-list__words">
-            <span className="crewlet-entity-list__name">{item.name}</span>
+            {item.flagged || (item.pill !== undefined && item.pill !== null) ? (
+              <span className="crewlet-entity-list__title">
+                <span className="crewlet-entity-list__name">{item.name}</span>
+                {item.flagged ? (
+                  <>
+                    <TriangleAlertGlyph size="xs" className="crewlet-entity-list__flag" aria-hidden="true" />
+                    <VisuallyHidden>, {item.flagged}</VisuallyHidden>
+                  </>
+                ) : null}
+                {item.pill}
+              </span>
+            ) : (
+              <span className="crewlet-entity-list__name">{item.name}</span>
+            )}
             {item.fact === undefined || item.fact === null ? null : (
               <span className="crewlet-entity-list__fact">{item.fact}</span>
             )}

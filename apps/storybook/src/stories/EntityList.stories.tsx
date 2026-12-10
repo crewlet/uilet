@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ListChecksGlyph } from '@crewlethq/icons/glyphs';
-import { Avatar, ButtonLink, EntityList } from '@crewlethq/ui';
+import { LaptopGlyph, ListChecksGlyph, MonitorGlyph, SmartphoneGlyph } from '@crewlethq/icons/glyphs';
+import { Avatar, Button, ButtonLink, EntityList, IconTile, Tag } from '@crewlethq/ui';
 
 /**
  * People, seats or records an answer names: the avatar or glyph, the name
@@ -60,6 +60,37 @@ export const Folded: Story = {
     items: [
       { id: 'jane', name: 'Jane Founder', fact: 'Owner', avatar: <Avatar name="Jane Founder" size="sm" />, action: open('#/people/jane', 'Profile') },
       { id: 'kai', name: 'Kai Rivera', fact: 'Admin', avatar: <Avatar name="Kai Rivera" size="sm" />, action: open('#/people/kai', 'Profile') },
+    ],
+  },
+};
+
+/** Rows with a tile, a pill after the name, and a flagged row that wants a second look. */
+export const SessionsWithAPillAndAFlag: Story = {
+  args: {
+    label: 'Where you are signed in',
+    items: [
+      {
+        id: 'here',
+        name: 'Desktop browser',
+        fact: 'Signed in today',
+        avatar: <IconTile size="sm"><MonitorGlyph /></IconTile>,
+        pill: <Tag size="sm">This browser</Tag>,
+      },
+      {
+        id: 'phone',
+        name: 'Phone browser',
+        fact: 'Signed in last week',
+        avatar: <IconTile size="sm"><SmartphoneGlyph /></IconTile>,
+        action: <Button size="small" variant="secondary">Sign out</Button>,
+      },
+      {
+        id: 'new',
+        name: 'Laptop browser',
+        fact: 'Signed in yesterday with an emailed code',
+        avatar: <IconTile size="sm"><LaptopGlyph /></IconTile>,
+        flagged: 'New device',
+        action: <Button size="small" variant="secondary">Sign out</Button>,
+      },
     ],
   },
 };

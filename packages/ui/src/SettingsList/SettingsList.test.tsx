@@ -299,3 +299,34 @@ test('a closed editor inside a dialog leaves Escape to the dialog', () => {
   fireEvent.keyDown(screen.getByRole('button', { name: 'Edit Display name' }), { key: 'Escape' });
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of a row with a status, a value and an action, so the tile and
+  // the flag cannot move a default.
+  const { container } = render(
+    <SettingsList>
+      <SettingsList.Row label="Address" description="Where mail goes." status={<span>On</span>} value="a@b.c" action={<a href="#m">Manage</a>} />
+      <SettingsList.Row label="Name">{() => <p>Editor</p>}</SettingsList.Row>
+    </SettingsList>,
+  );
+  expect(container.innerHTML.replace(/_r_[0-9a-z]+_/g, 'ID')).toMatchSnapshot();
+});
+
+test('a row draws a tile before its text, and a flagged row says why', async () => {
+  const { container } = render(
+    <main>
+      <SettingsList aria-label="Sessions">
+        <SettingsList.Row label="Desktop browser" tile={<span>D</span>} action={<button type="button">Sign out</button>} />
+        <SettingsList.Row label="Laptop browser" flagged="New device" description="Signed in with an emailed code." />
+      </SettingsList>
+    </main>,
+  );
+  const [first, second] = screen.getAllByRole('listitem');
+  const tile = first!.querySelector('.crewlet-settings-list__tile')!;
+  expect(tile.getAttribute('aria-hidden')).toBe('true');
+  expect(tile.nextElementSibling!.classList.contains('crewlet-settings-list__text')).toBe(true);
+  expect(second!.classList.contains('crewlet-settings-list__row--flagged')).toBe(true);
+  expect(within(second!).getByText('New device')).toBeTruthy();
+  const result = await axe.run(container);
+  expect(result.violations).toEqual([]);
+});

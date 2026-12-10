@@ -587,6 +587,16 @@ Everything here is additive: a component given none of the new props draws the m
 
 Already in the package, and unchanged: a failed step (`StepTimeline` `failed`, `StepList` `failed`, `Stepper` `tone="danger"`), a failed progress tone (`Meter` `tone="danger"`), counts in segmented controls (`SegmentedControl` option `count` and `capped`), status pills with a dot (`Tag` `dot`), and table folding on a phone (`DataGrid` `phoneRows`).
 
+## Added: list row, data grid and shell modifiers
+
+Everything here is additive: a component given none of the new props draws the markup it drew before, which a snapshot of its existing usage holds.
+
+- **`EntityList` items take `pill` and `flagged`**: `pill` is a tag after the name ("This browser"); `flagged` is why the row wants a second look ("New device"), drawn as the warning tint across the row and a warning glyph after the name, with the words read after it. Story: `EntityList` (Sessions With A Pill And A Flag).
+- **`SettingsList.Row` takes `tile` and `flagged`**: `tile` is a decorative tile before the text (an `IconTile`), and `flagged` as in `EntityList`, the tinted row inset so its text keeps its edge. Story: `SettingsList` (Tiles And A Flag).
+- **`DataGrid` takes `loadingMore`**: Load more spins, is `aria-busy` and takes no press while the next page is on its way, keeping focus. Story: `DataGrid` (Loading More Pages).
+- **`AppShell` takes `onFootReserveChange`**: the docked foot's measured height in pixels each time it changes (0 with no foot), the same `--crewlet-app-shell-foot-reserve` the page keeps. A toast stack is drawn over the window, outside the shell, so it reads the height as `ToastProvider`'s `inset.block` and its toasts stand above the dock. Story: `AppShell Topbar` (Toasts Above The Foot).
+- **`Callout`'s `action` holds several controls** (Accept and Decline in a fragment), drawn as one wrapping row a step apart and moved under the text in a narrow callout. This already held; it is now documented and tested.
+
 ## Changes in 0.208.0
 
 ### An organization admin layout: a dark rail, a page that names itself, settings rows and a search band

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Input, SettingForm, SettingsList, Tag } from '@crewlethq/ui';
+import { KeyGlyph, LaptopGlyph } from '@crewlethq/icons/glyphs';
+import { Button, IconTile, Input, SettingForm, SettingsList, Tag } from '@crewlethq/ui';
 import { BothThemes } from '../BothThemes';
 
 /*
@@ -100,6 +101,46 @@ export const InBothThemes: Story = {
   render: () => (
     <BothThemes>
       <Rows />
+    </BothThemes>
+  ),
+};
+
+/** Rows led by a tile, with a pill as their status, and a flagged row that wants a second look. */
+export const TilesAndAFlag: Story = {
+  render: () => (
+    <BothThemes>
+      <SettingsList aria-label="Ways in">
+        <SettingsList.Row
+          label="Work laptop"
+          tile={
+            <IconTile size="sm">
+              <KeyGlyph />
+            </IconTile>
+          }
+          status={<Tag size="sm">Passkey</Tag>}
+          description="Added in March."
+          action={
+            <Button variant="secondary" size="small">
+              Remove
+            </Button>
+          }
+        />
+        <SettingsList.Row
+          label="Laptop browser"
+          tile={
+            <IconTile size="sm">
+              <LaptopGlyph />
+            </IconTile>
+          }
+          flagged="New device"
+          description="Signed in yesterday with an emailed code."
+          action={
+            <Button variant="secondary" size="small">
+              Sign out
+            </Button>
+          }
+        />
+      </SettingsList>
     </BothThemes>
   ),
 };
