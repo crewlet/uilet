@@ -1,0 +1,308 @@
+/*
+ * The skyline: a row of towers, or a strip of chips in its narrow form.
+ *
+ * A TOWER IS DRAWN IN WHOLE FLOORS. Each floor is one row of two windows and
+ * the gap over it, so the height the component hands over (`data-floors`)
+ * always holds the windows it lights and nothing is clipped or measured.
+ * These are the measures of one mark rather than steps of a scale, so they
+ * are written out, as a status dot's are.
+ */
+
+.crewlet-skyline {
+  --crewlet-skyline-window: 3px;
+  --crewlet-skyline-floor: 5px;
+  --crewlet-skyline-width: 14px;
+  --crewlet-skyline-floors: 1;
+
+  display: flex;
+  min-width: 0;
+}
+
+/*
+ * Auto measures its own box, so it takes the room its place gives it rather
+ * than sizing to its content: a container has no width of its own to offer.
+ */
+.crewlet-skyline--auto {
+  flex: 1;
+  container: crewlet-skyline / inline-size;
+}
+
+.crewlet-skyline__row {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.crewlet-skyline__place {
+  display: flex;
+  min-width: 0;
+}
+
+/* ---- Towers ---- */
+
+/*
+ * The row stands on one ground line, centred in its box, and starts at its
+ * start edge when it is wider than the box rather than spilling past both.
+ */
+.crewlet-skyline__row--towers {
+  flex: 1;
+  justify-content: safe center;
+  align-items: flex-end;
+}
+
+/*
+ * THE TARGET IS THE WHOLE COLUMN: the row's full height, and 24px wide where
+ * there is room, narrowing to the tower and a hairline of air where there is
+ * not. The columns meet, so the pointer never falls between two.
+ */
+.crewlet-skyline__row--towers .crewlet-skyline__place {
+  flex: 0 1 auto;
+  width: var(--size-target-min);
+  min-width: calc(var(--crewlet-skyline-width) + var(--spacing-1));
+}
+
+.crewlet-skyline__tower {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  /* The tallest building (six floors), its ground mark and room over its roof. */
+  height: calc(var(--crewlet-skyline-floor) * 6 + var(--spacing-3));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.crewlet-skyline__tower:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.crewlet-skyline__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+/*
+ * THE BUILDING: a raised fill in the strong hairline, its windows two to a
+ * floor from the ground up. A building where work runs takes the live state's
+ * soft ground, so it reads as lit before a single window is counted.
+ */
+.crewlet-skyline__building {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: var(--crewlet-skyline-width);
+  height: calc(var(--crewlet-skyline-floors) * var(--crewlet-skyline-floor) + 4px);
+  padding: 0 2px 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: calc(var(--radius-xs) / 2) calc(var(--radius-xs) / 2) 0 0;
+  background: var(--color-surface-pressed);
+}
+
+.crewlet-skyline__building[data-floors='2'] {
+  --crewlet-skyline-floors: 2;
+}
+
+.crewlet-skyline__building[data-floors='3'] {
+  --crewlet-skyline-floors: 3;
+}
+
+.crewlet-skyline__building[data-floors='4'] {
+  --crewlet-skyline-floors: 4;
+}
+
+.crewlet-skyline__building[data-floors='5'] {
+  --crewlet-skyline-floors: 5;
+}
+
+.crewlet-skyline__building[data-floors='6'] {
+  --crewlet-skyline-floors: 6;
+}
+
+.crewlet-skyline__building.is-lit {
+  background: var(--color-feedback-live-soft);
+}
+
+.crewlet-skyline__tower:hover .crewlet-skyline__building {
+  border-color: var(--color-border-strong-hover);
+}
+
+.crewlet-skyline__windows {
+  display: grid;
+  grid-template-columns: repeat(2, var(--crewlet-skyline-window));
+  grid-auto-rows: var(--crewlet-skyline-window);
+  align-content: end;
+  justify-content: space-between;
+  gap: calc(var(--crewlet-skyline-floor) - var(--crewlet-skyline-window));
+}
+
+/*
+ * A LIT WINDOW is the live mark, and its glow is the only glow in the row. It
+ * is lit once, as it appears, a few windows a step apart so a tower does not
+ * switch on as one block; it never flickers on a loop.
+ */
+.crewlet-skyline__window {
+  background: var(--color-feedback-live-line);
+  box-shadow: 0 0 4px var(--color-feedback-live-glow);
+  animation: crewlet-skyline-light var(--motion-duration-slow) var(--motion-easing-out) backwards;
+}
+
+.crewlet-skyline__window:nth-child(3n + 2) {
+  animation-delay: var(--motion-duration-fast);
+}
+
+.crewlet-skyline__window:nth-child(3n) {
+  animation-delay: var(--motion-duration-moderate);
+}
+
+@keyframes crewlet-skyline-light {
+  from {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* The cap on the roof: a decision waits in the accent, a stop in danger. */
+.crewlet-skyline__cap {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  left: -1px;
+  height: 3px;
+  border-radius: calc(var(--radius-xs) / 2) calc(var(--radius-xs) / 2) 0 0;
+  background: var(--color-brand-accent);
+}
+
+.crewlet-skyline__cap.is-danger {
+  background: var(--color-feedback-danger);
+}
+
+/* The ground under every tower, drawn only under the current one. */
+.crewlet-skyline__ground {
+  width: var(--crewlet-skyline-width);
+  height: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.crewlet-skyline__tower[aria-current='page'] .crewlet-skyline__ground {
+  background: var(--color-brand-accent);
+}
+
+/* The current building's outline lifts a step, in no hue, so a cap on its roof still reads as the cap. */
+.crewlet-skyline__tower[aria-current='page'] .crewlet-skyline__building {
+  border-color: var(--color-border-strong-hover);
+}
+
+/* Quiet: no fill, a faint outline. */
+.crewlet-skyline__tower.is-quiet .crewlet-skyline__building {
+  border-color: var(--color-border-default);
+  background: transparent;
+}
+
+/* On its way out: hatched inside a broken outline. */
+.crewlet-skyline__tower.is-gone .crewlet-skyline__building {
+  border-style: dashed;
+  background: repeating-linear-gradient(-45deg, var(--color-border-hatch) 0 1px, transparent 1px var(--spacing-1));
+}
+
+/* ---- Chips ---- */
+
+.crewlet-skyline__row--chips {
+  flex: 1;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.crewlet-skyline__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--size-target-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The tag draws an edge, so the ring lies over it rather than a step outside it. */
+.crewlet-skyline__chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-inset-offset);
+}
+
+/* The tag fills its target, as a pressable tag does, so the ring and its edge are one line. */
+.crewlet-skyline__chip .crewlet-tag {
+  --crewlet-tag-floor: var(--size-target-min);
+}
+
+/* The tag's own hover line, as the pressable tag draws it. */
+.crewlet-skyline__chip:hover .crewlet-tag {
+  border-color: var(--crewlet-tag-line);
+}
+
+.crewlet-skyline__chip.is-gone .crewlet-tag {
+  border-style: dashed;
+}
+
+/* Work running: the live mark, in place of the neutral dot's step. */
+.crewlet-skyline__chip .crewlet-status-dot.crewlet-skyline__dot--live {
+  background: var(--color-feedback-live-line);
+}
+
+/* ---- The tooltip's second line ---- */
+
+.crewlet-skyline__tip-status {
+  color: var(--color-tooltip-meta);
+  font-weight: var(--font-weight-regular);
+}
+
+/* ---- Auto: one form at a time, by the width of its own box ---- */
+
+.crewlet-skyline--auto .crewlet-skyline__row--chips {
+  display: none;
+}
+
+@container crewlet-skyline (width < 24rem) {
+  .crewlet-skyline--auto .crewlet-skyline__row--towers {
+    display: none;
+  }
+
+  .crewlet-skyline--auto .crewlet-skyline__row--chips {
+    display: flex;
+  }
+}
+
+@media (forced-colors: active) {
+  .crewlet-skyline__window,
+  .crewlet-skyline__cap,
+  .crewlet-skyline__tower[aria-current='page'] .crewlet-skyline__ground {
+    background: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-skyline__window {
+    animation: none;
+  }
+}
