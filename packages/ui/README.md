@@ -46,7 +46,7 @@ import { Button } from '@crewlethq/ui/Button';  // 8 KB of CSS, not 182 KB
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `StepTimeline` (a process's steps, one plain line each with its state, with `STEP_TIMELINE_LABELS`), `RelativeTime`, `Note`, `Divider` |
 
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `RelativeTime`, `Note`, `Divider`, `VendorUI` (a name on a vendor's screen, a menu path with its levels, a link to the vendor's page with `href`), `StepLink` (the words of a step that name a vendor's page, linked) and `VendorText` (a vendor instruction drawn from its parts, with `VendorTextPart` and `vendorTextString`) |
-| Forms | `Input`, `Textarea`, `Label`, `FormField`, `FormRow`, `Checkbox`, `CheckboxGroup`, `ConfirmField`, `Select`, `Tag`, `TagsInput`, `DateTimePicker`, `TimeWindowPicker`, `TimeRangePicker`, `ImageUpload`, `CharacterPicker`, `HuePicker`, `AvatarPicker`, `FactList`, `ChoiceList`, `ChoiceCards`, `MemberPicker` (groups granted whole, with members left out or chosen on their own, and `chosenMembers`), `KeyValueRows` (keys and their values as rows under one column head, with `keyValueRowsLabels`), `ChipField` (chosen items as chips inside the field), `PersonRow` (a person or an agent as one row of a list), `Composer` (with `dictation`), `MarkdownEditor`, `RichEditor` (with `preloadRichEditor`, and the round trip `roundTripMarkdown` and `canonicalMarkdown` from `@crewlethq/ui/RichEditorMarkdown`), `MoneyField` (an amount typed as text, never a number, with `moneyFieldProblem`), `ScopeList` (what an agent may reach at a vendor, a row to tick each: the name first, its IDs quiet, grouped under what holds it, with `SCOPE_LIST_LABELS`), `AssignmentList` and `AssignmentPicker` (who is assigned what, the value right after the name, a name that links and a value split by part, with `ASSIGNMENT_LIST_LABELS`), `FieldSpotlight` (a ring and a pinned label round a control an assistant fills or points at, with `reveal`), `HumanCheck` (a human check before a public form is sent, with `HUMAN_CHECK_LABELS`, the error codes `HUMAN_CHECK_LOAD_FAILED`, `HUMAN_CHECK_SCRIPT_BLOCKED` and `HUMAN_CHECK_RENDER_FAILED`, and `HUMAN_CHECK_CSP_ORIGINS`: see [Human check](#human-check)) |
+| Forms | `Input`, `Textarea`, `Label`, `FormField`, `FormRow`, `Checkbox`, `CheckboxGroup`, `ConfirmField`, `Select`, `Tag`, `TagsInput`, `DateTimePicker`, `TimeWindowPicker`, `TimeRangePicker`, `ImageUpload`, `CharacterPicker`, `HuePicker`, `AvatarPicker`, `FactList`, `ChoiceList`, `ChoiceCards`, `MemberPicker` (groups granted whole, with members left out or chosen on their own, and `chosenMembers`), `KeyValueRows` (keys and their values as rows under one column head, with `keyValueRowsLabels`), `ChipField` (chosen items as chips inside the field), `PersonRow` (a person or an agent as one row of a list), `Composer` (with `dictation`), `MarkdownEditor`, `RichEditor` (with `preloadRichEditor`, and the round trip `roundTripMarkdown` and `canonicalMarkdown` from `@crewlethq/ui/RichEditorMarkdown`), `MoneyField` (an amount typed as text, never a number, with `moneyFieldProblem`), `ScopeList` (what an agent may reach at a vendor, a row to tick each: the name first, its IDs quiet, grouped under what holds it, with `SCOPE_LIST_LABELS`), `AssignmentList` and `AssignmentPicker` (who is assigned what, the value right after the name, a name that links and a value split by part, with `ASSIGNMENT_LIST_LABELS`), `FieldSpotlight` (a ring and a pinned label round a control an assistant fills or points at, with `reveal`), `CodeField` (a one-time code typed into six cells over one input, with `CODE_FIELD_LENGTH`, and static markup for a page with no script: see [One-time code field](#one-time-code-field)), `HumanCheck` (a human check before a public form is sent, with `HUMAN_CHECK_LABELS`, the error codes `HUMAN_CHECK_LOAD_FAILED`, `HUMAN_CHECK_SCRIPT_BLOCKED` and `HUMAN_CHECK_RENDER_FAILED`, and `HUMAN_CHECK_CSP_ORIGINS`: see [Human check](#human-check)) |
 | Data display | `DataGrid` (with `useDataGridDriving`, `useAnyDataGridDriving` and `countDataGridRows`), `DataTable`, `CopyableCell`, `Table`, the read-only table cells (`TableKeyCell`, `TableNumberCell`, `TableDateCell`, `TableEntityCell`, `TableStatusCell`, `TableTagsCell`, `TableTextCell`, `TableTwoLineCell`), `StatCard`, `Meter`, `SegmentedMeter`, `Stepper` (with a plan form, `STEPPER_PLAN_STATES` and `STEPPER_PLAN_LABELS`), `PricingCard`, `Avatar`, `AvatarStack`, `EntityChip`, `CodeBlock`, `QrCode`, `ObjectHeader`, `FactLine`, `SetByLine` (set, seen, observed or confirmed by, with `SET_BY_VERBS`), `GraphCanvas` (a layered map of clusters, groups and three families of line, with its legend, the card beside an entry, the selection dock and fullscreen, its pure layout `layoutGraph`, the trunks `graphTrunks`, the reach `graphReach` and the keyboard walk `graphStep`), `Skeleton`, `Eyebrow`, `StatGroup`, `PinTile`, `IconTile`, `SettingsTable` (with `SettingsTable.Row`), `SettingsList` (with `SettingsList.Row`, a page of settings whose editors open inline), `CatalogTile`, `Money` (an amount drawn from integer micros, with `formatMoney`, `parseMoney`, `moneyDecimal`, `minorUnits`, `sumByCurrency`, `toMicros` and `decimalOf`), `Rating` (stars, read only) |
 | List screens | `DataView`, and its parts on their own: `DataViewToolbar`, `FilterAxisBar`, `FilterAxisChip`, `FilterPill`, plus the filter model (`filterDefsFromColumns`, `applyColumnFilters`, `filterPredicate`, `blankFilterValue`) |
 | Agents at vendors | `AgentIdentity` (an agent's identity at a vendor, heading its box, with `AGENT_IDENTITY_CHIPS`, `AGENT_IDENTITY_WORDS`, `AGENT_IDENTITY_NEEDS_YOU`, `agentIdentityNeedsSetUp` and `agentIdentityNeedsYou`), `AgentIdentitySheet` (the one three-step sheet every vendor's identity is set up in, with a checklist of `entries` and `agentIdentityEntryChip`) |
@@ -458,6 +458,82 @@ Skyline Lit Dark, Skyline Phone and Skyline Lit Phone.
 ### A row of places drawn as towers, the switcher a top bar carries
 
 **`Skyline` is new**: a navigation landmark named by `label` holding one control per place in `items`, each a button, or a link with `href` (a modified press opens a tab). A tower's height is its `value` against the largest in the set, in whole floors (one at the least, six for the largest, on a square root so a small value still reads as a building); its lit windows are `live`, two to a floor, in the live state's mark with its glow, lit once as each appears and still under reduced motion; `attention` caps the roof in the accent, or in danger with `'danger'`; `state: 'quiet'` draws it dim and `'gone'` hatched; `currentId` stands it on a mark in the accent with `aria-current="page"`. Each place is named by its label and its state, in the item's own `status` or in words from `labels` (`SKYLINE_LABELS`), and a tooltip shows both. Tab reaches the row once, on the current place; the arrows, Home and End move without selecting; Enter, Space or a press calls `onSelect` with the id, and a link without `onSelect` is followed. `layout="chips"` draws the same places as a strip of tags with a dot for the state and `shortLabel` for the name; `auto`, the default, draws the towers and turns into the chips where its own box is under 24rem, so it needs a box whose width comes from its place. Which places stand in the row, and in what order, is the caller's. Types: `SkylineProps`, `SkylineItem`, `SkylineLabels`, `SkylineLayout`, `SkylineState`. Story: `Skyline`.
+
+## One-time code field
+
+`CodeField` takes a one-time code: six cells with a gap after the third, under
+one text input. A paste, the code a phone offers from a message or a mail, a
+password manager and a screen reader all meet one field holding one value.
+
+```tsx
+<CodeField name="code" label="Code" helper="The six digits from the email." autoFocus />
+<CodeField name="code" label="Code" error="That code does not match." />
+<CodeField name="code" label="Code" size="md" />
+```
+
+- **The input** is `type="text"` with `inputmode="numeric"`,
+  `autocomplete="one-time-code"`, `pattern="[0-9]{6}"`, `maxlength="6"` and
+  `required`. The pattern is a hint to the browser; the server checks the code.
+  Send it as six digits with no space or dash: the field holds six characters,
+  so a pasted separator cuts the last digit.
+- **The label names the field**, and the help and error lines are joined into
+  its `aria-describedby`, help first. An error sets `aria-invalid="true"`, and
+  the cells take the danger edge from that attribute, so what is drawn and what
+  is read cannot disagree.
+- **Focus rings every cell**, as a focused field rings its box (narrowed to a
+  hairline after a pointer press); the caret, in the focus colour, stands in the
+  cell being typed into.
+- **Sizes and colours are tokens.** `lg`, the default, is a sign-in form's
+  field: cells `--size-control-lg` tall, digits at `--font-size-xl`. `md` is a
+  form row's or a dialog's: cells `--size-control-md` tall, so it follows the
+  [comfortable control scale](../tokens/README.md#control-scale), digits at
+  `--font-size-md`. Cells are `--color-surface-field` on a
+  `--color-border-field` edge, `--color-feedback-danger` when refused and
+  `--color-surface-disabled` when disabled; the digits are
+  `--font-family-mono`. The row is as wide as six square cells and narrows
+  with its container, down to cells `--size-target-min` wide.
+- **One even pitch.** An input spaces its digits evenly, so the gap after the
+  third is shared out across the row: no digit stands more than a couple of
+  pixels off its cell's centre.
+
+### Without script
+
+A server-rendered page draws the same field with no React: the markup below,
+with no script, no inline style and nothing random, on a page that loads
+`@crewlethq/tokens/css`, `@crewlethq/tokens/css/themes`,
+`@crewlethq/tokens/css/fonts` and `@crewlethq/ui/styles.css`. Add `autofocus`
+to the input where the field is the page's one question. Tests hold both
+states to the component's output, element for element and attribute for
+attribute, and in a browser.
+
+```html
+<div class="crewlet-form-field">
+  <label class="crewlet-label" for="code">Code</label>
+  <div class="crewlet-code-field crewlet-code-field--lg">
+    <span class="crewlet-code-field__cells" aria-hidden="true"><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span></span>
+    <input class="crewlet-code-field__control" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required spellcheck="false" aria-describedby="code-helper">
+  </div>
+  <div id="code-helper" class="crewlet-form-field__helper">The six digits from the email.</div>
+</div>
+```
+
+Refused, the field takes `is-error`, the input `aria-invalid="true"` and the
+error line's id after the help's, and the error line follows the help:
+
+```html
+<div class="crewlet-form-field is-error">
+  <label class="crewlet-label" for="code">Code</label>
+  <div class="crewlet-code-field crewlet-code-field--lg">
+    <span class="crewlet-code-field__cells" aria-hidden="true"><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span><span class="crewlet-code-field__cell"></span></span>
+    <input class="crewlet-code-field__control" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required spellcheck="false" aria-invalid="true" aria-describedby="code-helper code-error">
+  </div>
+  <div id="code-helper" class="crewlet-form-field__helper">The six digits from the email.</div>
+  <div id="code-error" class="crewlet-form-field__error" role="alert">That code does not match.</div>
+</div>
+```
+
+`crewlet-code-field--md` draws the smaller field. Stories: `CodeField` States,
+Light, Dark, Comfortable and Phone.
 
 ## Changes in 0.208.0
 
