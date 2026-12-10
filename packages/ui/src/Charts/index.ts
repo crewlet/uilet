@@ -11,6 +11,13 @@ export { StackedRing } from './StackedRing.js';
 export type { StackedRingProps } from './StackedRing.js';
 export { ActivityStrip } from './ActivityStrip.js';
 export type { ActivityBucket, ActivityStripProps } from './ActivityStrip.js';
+export { ActivityTrack } from './ActivityTrack.js';
+export type {
+  ActivityTrackMark,
+  ActivityTrackMarkKind,
+  ActivityTrackProps,
+  ActivityTrackTickUnit,
+} from './ActivityTrack.js';
 export { Histogram, histogramTicks } from './Histogram.js';
 export type { HistogramBar, HistogramProps } from './Histogram.js';
 export { TimeSeries, Sparkline } from './TimeSeries.js';

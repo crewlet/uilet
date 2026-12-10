@@ -868,6 +868,223 @@
   box-shadow: 0 0 0 2px var(--color-surface-hover);
 }
 
+/* ─── Activity track, a fixed window with now at its right edge ─ */
+
+/*
+ * Time runs left to right in every writing direction, as on every chart, so
+ * the bars, grid, marks and labels are placed on physical sides.
+ */
+.crewlet-activity-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+  direction: ltr;
+}
+
+.crewlet-activity-track__frame {
+  position: relative;
+  min-width: 0;
+}
+
+/* The bars stand on the baseline, one slot per bucket. */
+.crewlet-activity-track__plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: var(--crewlet-activity-track-height, var(--size-row-sm));
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.crewlet-activity-track--full .crewlet-activity-track__plot {
+  height: var(--crewlet-activity-track-height, var(--spacing-10));
+}
+
+/* The grid is quiet: a hairline at each round hour or midnight the axis names. */
+.crewlet-activity-track__grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--color-border-subtle);
+  pointer-events: none;
+}
+
+/*
+ * A slot shares the width with every other one; only a busy one draws. An
+ * empty bucket draws nothing, because light means work and no work is dark.
+ * A busy one keeps a two-pixel floor, so a minute of work is still a mark.
+ */
+.crewlet-activity-track__bar {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 1px;
+  height: 0;
+  border-radius: calc(var(--radius-xs) / 4) calc(var(--radius-xs) / 4) 0 0;
+}
+
+.crewlet-activity-track__bar.is-busy {
+  height: var(--crewlet-activity-track-fill, 0%);
+  min-height: 2px;
+  background: var(--crewlet-activity-track-history, var(--color-data-other));
+  transform-origin: bottom;
+  animation: crewlet-activity-track-grow var(--motion-duration-slow) var(--motion-easing-out) backwards;
+}
+
+/* Now is the one mark that is lit, with the glow only the live state casts. */
+.crewlet-activity-track__bar.is-busy.is-now {
+  background: var(--color-feedback-live-line);
+  box-shadow: 0 0 var(--blur-sm) var(--color-feedback-live-glow);
+}
+
+/* Stale: nothing is known to be running, so now is drawn quiet: neutral, no glow. */
+.crewlet-activity-track.is-stale .crewlet-activity-track__bar.is-busy.is-now {
+  background: var(--color-feedback-neutral);
+  box-shadow: none;
+}
+
+@keyframes crewlet-activity-track-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The marks: a tick across the plot in its kind's tone, read by pointing at it. */
+.crewlet-activity-track__ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crewlet-activity-track__tick--default {
+  --crewlet-activity-track-mark: var(--color-text-secondary);
+}
+
+.crewlet-activity-track__tick--accent {
+  --crewlet-activity-track-mark: var(--color-brand-accent);
+}
+
+.crewlet-activity-track__tick--warning {
+  --crewlet-activity-track-mark: var(--color-feedback-warning);
+}
+
+.crewlet-activity-track__tick--danger {
+  --crewlet-activity-track-mark: var(--color-feedback-danger);
+}
+
+/* Two pixels drawn in a target the width of a fingertip's edge, for the pointer. */
+.crewlet-activity-track__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--spacing-2);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.crewlet-activity-track__tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px solid var(--crewlet-activity-track-mark);
+  transform: translateX(-50%);
+}
+
+.crewlet-activity-track__tick::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: var(--radius-circle);
+  background: var(--crewlet-activity-track-mark);
+  transform: translateX(-50%);
+}
+
+/* The axis under the full track: a few labels, each starting at its grid line. */
+.crewlet-activity-track__axis {
+  position: relative;
+  height: calc(var(--font-size-2xs) * var(--font-line-height-normal));
+}
+
+.crewlet-activity-track__label {
+  position: absolute;
+  top: 0;
+  padding-left: var(--spacing-1);
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * Compact with marks is one tab stop: its ring on the keyboard's focus, and
+ * the marks' list in a popover under the track while it has that focus.
+ */
+.crewlet-activity-track.is-focusable {
+  border-radius: var(--radius-xs);
+}
+
+.crewlet-activity-track.is-focusable:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.crewlet-activity-track__popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-index-raised);
+  margin-top: var(--spacing-1);
+  padding: var(--spacing-2);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+/* The marks' words, under the full track or in the popover: what happened and when. */
+.crewlet-activity-track__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+}
+
+.crewlet-activity-track__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.crewlet-activity-track__swatch {
+  width: 2px;
+  height: var(--spacing-3);
+  background: var(--crewlet-activity-track-mark);
+}
+
+.crewlet-activity-track__mark-label {
+  color: var(--color-text-primary);
+}
+
+.crewlet-activity-track__mark-time {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-activity-track__bar.is-busy {
+    animation: none;
+  }
+}
+
 /* ─── Time series, and the sparkline beside a number ──────────── */
 
 /*
