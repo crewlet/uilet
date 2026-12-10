@@ -65,3 +65,40 @@ test('a titled list folds as its card, and a bare list takes no fold props onto 
   expect(container.firstElementChild!.getAttribute('summary')).toBeNull();
   expect(container.firstElementChild!.getAttribute('collapsible')).toBeNull();
 });
+
+test('existing usage renders exactly as before', () => {
+  // A snapshot of rows with an avatar, a fact and an action, so the pill and
+  // the flag cannot move a default.
+  const { container } = render(
+    <EntityList
+      label="Seats"
+      items={[
+        { id: 'a', name: 'First seat', fact: 'Core', avatar: <span>A</span>, action: <a href="#a">Open</a> },
+        { id: 'b', name: 'Second seat' },
+      ]}
+    />,
+  );
+  expect(container.innerHTML).toMatchSnapshot();
+});
+
+test('a row carries a pill after its name, and a flagged row says why', async () => {
+  const { container } = render(
+    <main>
+      <EntityList
+        label="Where you are signed in"
+        items={[
+          { id: 'here', name: 'Desktop browser', fact: 'Signed in today', avatar: <span>D</span>, pill: <span>This browser</span> },
+          { id: 'new', name: 'Laptop browser', fact: 'Signed in with an emailed code', flagged: 'New device' },
+        ]}
+      />
+    </main>,
+  );
+  const [here, fresh] = screen.getAllByRole('listitem');
+  expect(within(here!).getByText('This browser')).toBeTruthy();
+  expect(here!.classList.contains('crewlet-entity-list__row--flagged')).toBe(false);
+  expect(fresh!.classList.contains('crewlet-entity-list__row--flagged')).toBe(true);
+  expect(fresh!.textContent).toContain('Laptop browser, New device');
+  expect(fresh!.querySelector('.crewlet-entity-list__flag')!.getAttribute('aria-hidden')).toBe('true');
+  const result = await axe.run(container);
+  expect(result.violations).toEqual([]);
+});

@@ -345,3 +345,29 @@ describe('Callout collapsible', () => {
     expect((await run()).violations.map((v) => v.id)).toEqual([]);
   });
 });
+
+test('several actions sit in one row at the trailing edge', async () => {
+  const { container } = render(
+    <main>
+      <Callout
+        variant="info"
+        layout="banner"
+        title="You are invited to a company"
+        action={
+          <>
+            <Button size="small">Accept</Button>
+            <Button size="small" variant="ghost">
+              Decline
+            </Button>
+          </>
+        }
+      >
+        Joining gives you the access the invitation names.
+      </Callout>
+    </main>,
+  );
+  const row = container.querySelector('.crewlet-callout__action')!;
+  expect([...row.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['Accept', 'Decline']);
+  const result = await axe.run(container);
+  expect(result.violations).toEqual([]);
+});

@@ -271,6 +271,8 @@ export interface GridFootProps {
   dropped: string;
   loadedNote?: string | undefined;
   onLoadMore?: (() => void) | undefined;
+  /** The next page is on its way: Load more spins and takes no press until it lands. */
+  loadingMore?: boolean | undefined;
   /** The way back from a column set; set only while one is in force. */
   onReset?: (() => void) | undefined;
   labels: GridFootLabels;
@@ -291,7 +293,16 @@ export interface GridFootProps {
  * was content the table did not allow. In a table it is now a row group of
  * rows of one cell across every column; under a treegrid it is outside it.
  */
-export function GridFoot({ footer, dropped, loadedNote, onLoadMore, onReset, labels, columns }: GridFootProps) {
+export function GridFoot({
+  footer,
+  dropped,
+  loadedNote,
+  onLoadMore,
+  loadingMore = false,
+  onReset,
+  labels,
+  columns,
+}: GridFootProps) {
   const shows = Boolean(footer) || Boolean(onLoadMore) || Boolean(loadedNote) || dropped !== '';
   if (!shows && !onReset) return null;
   const table = columns !== undefined;
@@ -316,7 +327,7 @@ export function GridFoot({ footer, dropped, loadedNote, onLoadMore, onReset, lab
               {dropped !== '' && <span className="crewlet-data-grid__note">{labels.hiddenToFit(dropped)}</span>}
               {loadedNote && <span className="crewlet-data-grid__note">{loadedNote}</span>}
               {onLoadMore && (
-                <Button size="small" variant="secondary" onClick={onLoadMore}>
+                <Button size="small" variant="secondary" loading={loadingMore || undefined} onClick={onLoadMore}>
                   {labels.loadMore}
                 </Button>
               )}

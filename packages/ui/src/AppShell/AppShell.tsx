@@ -155,6 +155,14 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
   foot?: ReactNode;
   /** Names the foot's region landmark: "Ask". Without one the foot is not a landmark. */
   footLabel?: string | undefined;
+  /**
+   * The foot's measured height in pixels each time it changes, and 0 when
+   * there is no foot: the `--crewlet-app-shell-foot-reserve` the page keeps.
+   * A toast stack drawn over the window reads it as its `inset.block`, so
+   * toasts sit above the dock. Pass a stable function (a state setter): a new
+   * one on every render is called again on every render.
+   */
+  onFootReserveChange?: ((height: number) => void) | undefined;
   /** The id of the `main` element, which the skip link points at. */
   mainId?: string | undefined;
   /** The scroll container itself, for a router restoring a position. */
@@ -274,6 +282,7 @@ export function AppShell({
   footer,
   foot,
   footLabel,
+  onFootReserveChange,
   mainId,
   mainRef,
   fill = false,
@@ -446,6 +455,11 @@ export function AppShell({
       held.delete(measure);
     };
   }, [hasFoot, unlessRailMoving]);
+
+  // Told to the host as it changes; a repeat of the same height is a state setter's no-op.
+  useEffect(() => {
+    onFootReserveChange?.(footHeight ?? 0);
+  }, [footHeight, onFootReserveChange]);
 
   // The top bar shell has no rail: its bar is the navigation.
   const hasRail = !topbarShell && sidebar !== undefined && sidebar !== null;

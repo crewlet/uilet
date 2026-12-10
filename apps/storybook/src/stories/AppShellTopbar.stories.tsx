@@ -12,6 +12,8 @@ import {
   Skyline,
   StatChip,
   Text,
+  ToastProvider,
+  useToast,
   type SkylineItem,
 } from '@crewlethq/ui';
 
@@ -193,3 +195,35 @@ export const PhoneComfortable: Story = {
   parameters: { viewport: { options: PHONE } },
   globals: { viewport: { value: 'phone' } },
 };
+
+/** A page whose toasts stand above the docked foot: the shell tells its reserve, the stack keeps it clear. */
+function ConsoleWithToasts() {
+  const [reserve, setReserve] = useState(0);
+  return (
+    <ToastProvider inset={{ block: reserve }}>
+      <AppShell
+        variant="topbar"
+        topbar={<AppShell.Topbar brand={<BrandLockup name="Crewlet" mark={<CrewletIcon />} href="#/" />} place="All places" />}
+        foot={<Dock />}
+        footLabel="Ask"
+        onFootReserveChange={setReserve}
+      >
+        <PageHeader title="All places" description="A toast raised here stands above the ask field." />
+        <ShowToast />
+        <Rows />
+      </AppShell>
+    </ToastProvider>
+  );
+}
+
+function ShowToast() {
+  const toast = useToast();
+  return (
+    <Button size="small" variant="secondary" onClick={() => toast.ok('Saved')}>
+      Show a toast
+    </Button>
+  );
+}
+
+/** Toasts above the dock: `onFootReserveChange` read into the toast stack's `inset.block`. */
+export const ToastsAboveTheFoot: Story = { render: () => <ConsoleWithToasts /> };

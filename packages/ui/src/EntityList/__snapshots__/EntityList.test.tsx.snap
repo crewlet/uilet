@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`existing usage renders exactly as before 1`] = `"<div class="crewlet-entity-list"><ul role="list" aria-label="Seats" class="crewlet-entity-list__rows"><li class="crewlet-entity-list__row"><span class="crewlet-entity-list__avatar" aria-hidden="true"><span>A</span></span><span class="crewlet-entity-list__words"><span class="crewlet-entity-list__name">First seat</span><span class="crewlet-entity-list__fact">Core</span></span><span class="crewlet-entity-list__action"><a href="#a">Open</a></span></li><li class="crewlet-entity-list__row"><span class="crewlet-entity-list__words"><span class="crewlet-entity-list__name">Second seat</span></span></li></ul></div>"`;

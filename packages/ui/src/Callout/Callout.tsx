@@ -55,7 +55,11 @@ export interface CalloutProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   icon?: ReactNode;
   layout?: CalloutLayout | undefined;
   appearance?: CalloutAppearance | undefined;
-  /** The one control at the trailing edge: "Reconnect", "Open Schedules". */
+  /**
+   * The controls at the trailing edge: "Reconnect", or several in a fragment
+   * (Accept and Decline), drawn as one row a step apart that wraps, and moved
+   * under the text in a narrow callout.
+   */
   action?: ReactNode;
   /** Puts the callout away: an X after the action. Only where the reader may. */
   onDismiss?: (() => void) | undefined;

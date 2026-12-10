@@ -67,3 +67,36 @@
   flex: none;
   margin-inline-end: calc(-1 * (var(--spacing-2) + 1px));
 }
+
+/* A NAME WITH A PILL OR A FLAG: one line, the name cut first. */
+.crewlet-entity-list__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.crewlet-entity-list__title > * {
+  flex: none;
+}
+
+.crewlet-entity-list__title > .crewlet-entity-list__name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/*
+ * FLAGGED: a row that wants a second look (a sign-in from a new device). The
+ * warning tint across the row and the glyph after the name, so the hue is
+ * never the only carrier; the reason is read after the name.
+ */
+.crewlet-entity-list__row--flagged {
+  margin-inline: var(--spacing-1);
+  padding-inline: calc(var(--spacing-4) - var(--spacing-1));
+  border-radius: var(--radius-md);
+  background: var(--color-feedback-warning-soft);
+}
+
+.crewlet-entity-list__flag {
+  color: var(--color-feedback-warning-ink);
+}
