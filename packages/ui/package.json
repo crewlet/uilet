@@ -36,7 +36,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "node scripts/write-barrel.mjs && tsup && tsc -p tsconfig.build.json && node scripts/bundle-css.mjs",
+    "build": "node scripts/write-barrel.mjs && tsup && tsc -p tsconfig.build.json && node scripts/bundle-css.mjs && node scripts/copy-markup.mjs",
     "dev": "node scripts/write-barrel.mjs && tsup --watch --onSuccess \"node scripts/bundle-css.mjs\"",
     "lint": "node scripts/write-barrel.mjs && eslint src scripts && node scripts/check-css-variables.mjs && node scripts/check-css-literals.mjs src",
     "typecheck": "node scripts/write-barrel.mjs && tsc -p tsconfig.json --noEmit",
