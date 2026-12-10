@@ -140,6 +140,24 @@
       "hover": { "value": "rgba(255, 255, 255, 0.16)", "comment": "A control under the pointer on the projection ground." },
       "rule": { "value": "rgba(255, 255, 255, 0.24)", "comment": "The hairline that sets the show's own controls (full screen) apart from Previous and Next on the projection ground." }
     },
+    "provider": {
+      "google": {
+        "light": {
+          "fill": { "value": "#ffffff", "comment": "The ground of Google's light sign-in button, for a light page: Fill #FFFFFF in Google's Sign in with Google Branding Guidelines (developers.google.com/identity/branding-guidelines, last updated 2026-07-07, read 2026-12-10). Google's brand value rather than a colour of the palette, so it is the same in every palette and never spent on anything else; the branded ProviderButton draws it." },
+          "edge": { "value": "#747775", "comment": "The light button's stroke, 1px inside its edge: Stroke #747775 in the same guidelines." },
+          "text": { "value": "#1f1f1f", "comment": "The light button's label: Font #1F1F1F, Google Sans Medium 14/20, in the same guidelines." }
+        },
+        "dark": {
+          "fill": { "value": "#131314", "comment": "The ground of Google's dark sign-in button, for a dark page: Fill #131314 in Google's Sign in with Google Branding Guidelines (developers.google.com/identity/branding-guidelines, last updated 2026-07-07, read 2026-12-10). Fixed for the same reason as the light fill." },
+          "edge": { "value": "#8e918f", "comment": "The dark button's stroke, 1px inside its edge: Stroke #8E918F in the same guidelines." },
+          "text": { "value": "#e3e3e3", "comment": "The dark button's label: Font #E3E3E3, Google Sans Medium 14/20, in the same guidelines." }
+        }
+      },
+      "github": {
+        "light": { "value": "#000000", "comment": "GitHub's mark on a light ground: black, the colour of GitHub's own GitHub_Invertocat_Black.svg. GitHub's logo guidelines (brand.github.com/foundations/logo, read 2026-12-10) say the Invertocat \"should only appear in white, black, or in few cases grey or green\", to \"use the highest contrast option\", and not to modify the logo, \"including changing the color\". GitHub publishes no sign-in button, so only the mark takes a colour of GitHub's." },
+        "dark": { "value": "#ffffff", "comment": "GitHub's mark on a dark ground: white, the colour of GitHub's own GitHub_Invertocat_White.svg, as the same guidelines allow." }
+      }
+    },
     "diff": {
       "added": {
         "row": { "value": "{color.feedback.successSoft}", "comment": "Code read in a code host (README): every token of the family aliases a step every palette already paints." },

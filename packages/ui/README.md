@@ -42,7 +42,7 @@ import { Button } from '@crewlethq/ui/Button';  // 8 KB of CSS, not 182 KB
 
 | Area | Components |
 | ---- | ---------- |
-| Actions | `Button` and `ButtonLink` (variants `primary`, `secondary`, `outline`, `ghost`, `accent`, `danger`; sizes `small`, `medium`, `large`; shapes `square`, `pill`; a `Button`'s `shortcut`, its keys drawn after the label in its own ink and named in `aria-keyshortcuts`), `IconButton`, `ProviderButton` (start a sign-in with Google or GitHub, the provider's own mark before its name, with `providerButtonLabel`), `Menu`, `Link`, `Copyable`, `CopyButton`, `DownloadButton`, `Kbd` (a keycap, or the keys as text in the ink around them with `tone="inherit"`) |
+| Actions | `Button` and `ButtonLink` (variants `primary`, `secondary`, `outline`, `ghost`, `accent`, `danger`; sizes `small`, `medium`, `large`; shapes `square`, `pill`; a `Button`'s `shortcut`, its keys drawn after the label in its own ink and named in `aria-keyshortcuts`), `IconButton`, `ProviderButton` (start a sign-in with Google or GitHub, the provider's own mark before its name, with `providerButtonLabel`, and `brand="provider"` for each provider's own sign-in branding: see [Provider sign-in buttons](#provider-sign-in-buttons)), `Menu`, `Link`, `Copyable`, `CopyButton`, `DownloadButton`, `Kbd` (a keycap, or the keys as text in the ink around them with `tone="inherit"`) |
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `StepTimeline` (a process's steps, one plain line each with its state, with `STEP_TIMELINE_LABELS`), `RelativeTime`, `Note`, `Divider` |
 
 | Content and text | `Text` (the eight registers and `inherit`; a line cut by `truncate` or `clamp` shows its whole words on hover), `Prose`, `Statement`, `Document`, `DocumentTitle` and `DocumentTitleField`, the Markdown grammar (`parseMarkdown`, `parseMarkdownSpans`, `markdownInline`, `safeHref` and the line readers, with no React in it), `Highlight`, `InlineCode`, `List` and `ListItem`, `DescriptionList`, `Timeline`, `RelativeTime`, `Note`, `Divider`, `VendorUI` (a name on a vendor's screen, a menu path with its levels, a link to the vendor's page with `href`), `StepLink` (the words of a step that name a vendor's page, linked) and `VendorText` (a vendor instruction drawn from its parts, with `VendorTextPart` and `vendorTextString`) |
@@ -341,6 +341,66 @@ reports `script-blocked` and shows the "could not load" state.
 Stories: `HumanCheck` (Cloudflare's test keys that always pass, always block
 and force an interactive challenge; a form that holds its submit until a token
 arrives; phone width).
+
+## Provider sign-in buttons
+
+`ProviderButton` starts a sign-in with Google or GitHub. By default it is the
+kit's outline button with the kit's marks. `brand="provider"` follows each
+provider's current sign-in guidance instead (read on 2026-12-10, recorded with
+its sources in [TRADEMARKS.md](../../TRADEMARKS.md#provider-sign-in-buttons)):
+
+```tsx
+<ProviderButton provider="google" brand="provider" />
+<ProviderButton provider="github" brand="provider" />
+```
+
+- **Google** is Google's own button: its fill, 1px stroke and label colour
+  for a light page and for a dark one, the standard colour gradient G at 20px
+  (`VendorMark`'s `google-sign-in`), 40px high, 12px before the G and after the
+  label and 10px between them, 4px corners (or a pill, with `shape="pill"`),
+  and its label in Google Sans Medium at 14/20 where the page serves Google
+  Sans. The kit neither ships nor fetches that font.
+- **GitHub** publishes no button, so its button is the kit's neutral one at
+  the same size, which keeps the two at one prominence as Google asks, with
+  GitHub's current Invertocat (`github-sign-in`) in black on a light page and
+  white on a dark one, the colours of GitHub's own files.
+- **The page's theme picks the provider's theme**: dark unless the document
+  (`data-theme="light"`) or the system asks for light, as the tokens choose.
+  The colours and sizes are tokens (`--color-provider-*`,
+  `--size-provider-button-*`, `--font-family-provider-google`). `size` does
+  not apply.
+- **Google's G is a PNG inside an SVG**, as Google publishes it, so a page
+  with a Content-Security-Policy allows `img-src data:`.
+
+The default treatment is unchanged. Its GitHub mark takes the outline
+button's accent label colour, which GitHub's guidance does not list, so a
+sign-in page that names GitHub should take `brand="provider"`.
+
+### Without script
+
+A server-rendered page draws the same button with no React: a link (or a
+`<button>` in a form) carrying the classes the component renders, and in place
+of each comment the drawing inside the mark's file from `@crewlethq/icons`
+(`svg/vendor/google-sign-in.svg`, `svg/vendor/github-sign-in.svg`), whose own
+`viewBox` and `fill` the `<svg>` below repeats. The page loads
+`@crewlethq/tokens/css`, `@crewlethq/tokens/css/themes` and
+`@crewlethq/ui/styles.css`. Tests hold this markup to the component's, class
+for class and in a browser.
+
+```html
+<a class="crewlet-btn crewlet-btn--secondary crewlet-btn--medium crewlet-btn--square crewlet-btn--block crewlet-provider-button crewlet-provider-button--google crewlet-provider-button--branded" href="/sign-in/google">
+  <span class="crewlet-btn__icon"><svg class="crewlet-vendor-mark crewlet-vendor-mark--google-sign-in crewlet-provider-button__mark" viewBox="2 2 44 44" fill="none" width="20px" height="20px" aria-hidden="true" focusable="false"><!-- svg/vendor/google-sign-in.svg --></svg></span>
+  <span class="crewlet-btn__label">Continue with Google</span>
+</a>
+<a class="crewlet-btn crewlet-btn--secondary crewlet-btn--medium crewlet-btn--square crewlet-btn--block crewlet-provider-button crewlet-provider-button--github crewlet-provider-button--branded" href="/sign-in/github">
+  <span class="crewlet-btn__icon"><svg class="crewlet-vendor-mark crewlet-vendor-mark--github-sign-in crewlet-provider-button__mark" viewBox="0 0 98 96" fill="currentColor" width="20px" height="20px" aria-hidden="true" focusable="false"><!-- svg/vendor/github-sign-in.svg --></svg></span>
+  <span class="crewlet-btn__label">Continue with GitHub</span>
+</a>
+```
+
+The label is the one `providerButtonLabel` returns ("Sign in with Google" and
+"Sign up with Google" are the other two). Stories: `ProviderButton` Branded
+Light and Branded Dark.
 
 ## Changes in 0.208.0
 

@@ -45,6 +45,7 @@ const RASTERS = {
   'app-store-connect.svg': 'a9318edad15c7797dda912c3b015a355222b53ddab10e77f06afb3311bbea0d8',
   'dark/app-store-connect.svg': '2aef6ad79239e4e2511be3d72bdbcdd0d022588274028f4e66efd7274c9c8325',
   'meta-ads.svg': 'f10dd0c7ae1dd1317e552d18cebd474785ddc2f25955f345ef0d301d50d9ce82',
+  'google-sign-in.svg': 'a5bce49255c13aaf0e5000e194a78999458436c635da21f6c23e33f9bb99da24',
 };
 
 /** Every shape a drawing paints, with the attributes that place it, in order. */
@@ -185,7 +186,7 @@ describe('the store, ads and analytics marks', () => {
   });
 
   it("embed the owner's PNG byte for byte only where the owner publishes no vector", async () => {
-    // App Store Connect's icon and Meta Ads Manager's app icon ship only as PNG.
+    // App Store Connect's icon, Meta Ads Manager's app icon and Google's gradient G ship only as PNG.
     for (const file of await vendorFiles()) {
       const source = await readFile(resolve(PACKAGE, 'svg/vendor', file), 'utf8');
       const images = [...source.matchAll(/<image\b[^>]*>/g)].map(([tag]) => tag);
@@ -217,6 +218,46 @@ describe('the store, ads and analytics marks', () => {
         assert.match(href, /^(#[\w-]+|data:image\/png;base64,[A-Za-z0-9+/=]+)$/, `${file} links to ${href.slice(0, 40)}`);
       }
     }
+  });
+});
+
+describe('the sign-in marks', () => {
+  /** The frame, and the box of every end point the drawing or its clip draws. */
+  const measure = async (vendor) => {
+    const source = await readFile(resolve(PACKAGE, 'svg/vendor', `${vendor}.svg`), 'utf8');
+    const frame = attribute(/<svg\b[^>]*>/.exec(source)[0], 'viewBox').split(/\s+/).map(Number);
+    const points = markPaths(source).flatMap((d) => anchors(d));
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const round = (value) => Math.round(value * 1000) / 1000;
+    return { source, frame, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(round) };
+  };
+
+  it("draws Google's gradient G as Google's sign-in button does: the PNG through the G, the G's height its square, set at its start", async () => {
+    // Google's guidelines ask for the standard colour gradient G at a fixed size,
+    // which Google publishes as a PNG clipped to the G's outline.
+    const { source, frame, box } = await measure('google-sign-in');
+    assert.equal((source.match(/<image\b/g) ?? []).length, 1);
+    assert.match(/<image\b[^>]*>/.exec(source)[0], /clip-path="url\(#google-sign-in-g\)"/);
+    const [x, y, width, height] = frame;
+    assert.equal(width, height, 'the frame is square');
+    assert.equal(box[0], x, 'the G starts at the frame');
+    assert.equal(box[1], y, 'the G meets the top');
+    assert.equal(box[3], y + height, 'the G meets the foot');
+    assert.ok(box[2] <= x + width, 'the G runs past the frame');
+    const mark = render(VendorMark, { vendor: 'google-sign-in', size: 20 });
+    assert.match(mark, /<image\b/);
+    assert.doesNotMatch(mark, /crewlet-vendor-mark__plate|crewlet-glyph/);
+  });
+
+  it("draws GitHub's current Invertocat in one colour, apart from the drawing GitHub retired in 2025", () => {
+    const paths = (markup) => [...markup.matchAll(/\sd="([^"]+)"/g)].map((match) => match[1]);
+    const mark = render(VendorMark, { vendor: 'github-sign-in' });
+    assert.equal(paths(mark).length, 1);
+    assert.notDeepEqual(paths(mark), paths(render(VendorMark, { vendor: 'github' })));
+    assert.equal(attribute(mark, 'fill'), 'currentColor');
+    assert.doesNotMatch(mark, /fill="#/);
+    assert.equal(attribute(mark, 'viewBox'), '0 0 98 96');
   });
 });
 
@@ -305,7 +346,7 @@ describe('a vendor mark', () => {
      * sanctioned exception to colour carrying state rather than identity, and
      * a mark quietly joining this list is a mark that has lost them.
      */
-    const monochrome = ['apple', 'apple-ads', 'copilot', 'cursor', 'digitalocean', 'expo', 'github', 'notion', 'openai', 'opencode'];
+    const monochrome = ['apple', 'apple-ads', 'copilot', 'cursor', 'digitalocean', 'expo', 'github', 'github-sign-in', 'notion', 'openai', 'opencode'];
     // Monochrome is the current text colour AND no colour of the mark's own
     // beneath it: Crewlet's drawing is rooted in currentColor, as every
     // illustration is, and paints its brand violet on the group inside. SSH's
@@ -470,6 +511,15 @@ async function vendorFiles() {
 function clipBox(clip) {
   const rect = /^\s*<rect\b[^>]*\/>\s*$/.exec(clip)?.[0];
   if (rect) return ['x', 'y', 'width', 'height'].map((name) => Number(attribute(rect, name) ?? 0));
+  // A clip drawn as a path (Google's G) is measured by its own end points.
+  const path = /^\s*<path\b[^>]*\/>\s*$/.exec(clip)?.[0];
+  if (path) {
+    // Rounded to a thousandth of a unit, the sum of relative steps' float error.
+    const points = anchors(attribute(path, 'd') ?? '').map((point) => point.map((value) => Math.round(value * 1000) / 1000));
+    const xs = points.map(([px]) => px);
+    const ys = points.map(([, py]) => py);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+  }
   const circle = /^\s*<circle\b[^>]*\/>\s*$/.exec(clip)?.[0];
   if (!circle) return null;
   const [cx, cy, r] = ['cx', 'cy', 'r'].map((name) => Number(attribute(circle, name) ?? 0));
@@ -546,7 +596,7 @@ describe('a vendor mark in its square', () => {
       const clips = new Map();
       for (const [tag, clip] of source.matchAll(/<clipPath\b[^>]*>([\s\S]*?)<\/clipPath>/g)) {
         const box = clipBox(clip);
-        assert.ok(box, `${file} clips to a shape other than a rectangle or a circle, which this test cannot measure`);
+        assert.ok(box, `${file} clips to a shape other than a rectangle, a circle or a path, which this test cannot measure`);
         const [cx, cy, cw, ch] = box;
         assert.ok(cx >= x && cy >= y && cx + cw <= x + width && cy + ch <= y + height, `${file} clips to a box outside its frame`);
         clips.set(attribute(tag, 'id'), box);

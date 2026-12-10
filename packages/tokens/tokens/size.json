@@ -35,6 +35,13 @@
     "focusRingInsetOffset": {
       "value": "-2px",
       "comment": "The outline offset for a ring drawn INSIDE its own box. Two kinds of focusable take it. A row inside a clipping scroller (a tree row, a grid row, a card header), because an outset ring there is clipped by the scroller on the first and last rows and painted over by the next row. And any control that draws a visible boundary of its own (a field, a bordered button, a chip, a card, a panel), because a ring standing off a drawn border is two edges with a gap between them, which reads as a second outline rather than as focus: at -2px the 2px ring covers a 1px border and one pixel inside it, so focus is one edge."
+    },
+    "providerButton": {
+      "height": { "value": "40px", "comment": "A provider's sign-in button in its branded treatment (ProviderButton brand=\"provider\"): the height of Google's own button, which its HTML button and its downloadable buttons draw at 40px with the G at 20px. Not density-scaled, because Google's Sign in with Google Branding Guidelines (developers.google.com/identity/branding-guidelines, read 2026-12-10) fix the G's size and padding." },
+      "inset": { "value": "12px", "comment": "The padding before the mark and after the label, on Android and the web: 12px in the same guidelines." },
+      "gap": { "value": "10px", "comment": "The space between the mark and the label: 10px after the logo in the same guidelines." },
+      "mark": { "value": "20px", "comment": "The mark's square. Google's G is 20px in its 40px button and may not be resized; GitHub's Invertocat stands at the same size beside it, and the inset and the gap keep the quarter of its size GitHub's logo guidelines ask for round it." },
+      "line": { "value": "20px", "comment": "The label's line: Google Sans Medium 14/20 in the same guidelines." }
     }
   }
 }

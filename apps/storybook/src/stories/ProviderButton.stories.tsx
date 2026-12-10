@@ -2,17 +2,20 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ProviderButton } from '@crewlethq/ui';
 
 /**
- * Starts a sign-in with an identity provider. The provider's own mark,
- * unchanged, before its name: Google's "G" in its four colours, GitHub's mark
- * in the text colour. Switch the theme in the toolbar: both read on either.
+ * Starts a sign-in with an identity provider. By default the kit's outline
+ * button with the provider's mark before its name. `brand="provider"` follows
+ * each provider's own sign-in guidance: Google's button colours for the
+ * page's theme and its gradient G, and GitHub's current mark in black or
+ * white for the page's theme on a neutral button of the same size.
  */
 const meta: Meta<typeof ProviderButton> = {
   title: 'UI/ProviderButton',
   component: ProviderButton,
-  args: { provider: 'google', action: 'continue' },
+  args: { provider: 'google', action: 'continue', brand: 'kit' },
   argTypes: {
     provider: { control: 'inline-radio', options: ['google', 'github'] },
     action: { control: 'inline-radio', options: ['continue', 'sign-in', 'sign-up'] },
+    brand: { control: 'inline-radio', options: ['kit', 'provider'] },
   },
 };
 
@@ -44,3 +47,22 @@ export const States: Story = {
     </div>
   ),
 };
+
+const branded = () => (
+  <div style={stack}>
+    <ProviderButton provider="google" brand="provider" />
+    <ProviderButton provider="github" brand="provider" />
+    <ProviderButton provider="google" brand="provider" action="sign-in" shape="pill" />
+    <ProviderButton provider="github" brand="provider" action="sign-in" shape="pill" />
+    <div style={{ display: 'flex', gap: 12 }}>
+      <ProviderButton provider="google" brand="provider" action="sign-up" block={false} />
+      <ProviderButton provider="github" brand="provider" disabledReason="Agree to the terms first." block={false} />
+    </div>
+  </div>
+);
+
+/** Each provider's own sign-in branding on a light page: Google's light button. */
+export const BrandedLight: Story = { render: branded, globals: { theme: 'light' } };
+
+/** On a dark page: Google's dark button, and GitHub's mark in white (black on a light page). */
+export const BrandedDark: Story = { render: branded, globals: { theme: 'dark' } };
