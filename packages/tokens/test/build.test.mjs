@@ -14,7 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { cascade, contrast, flatten, fromOklab, hex, oklabHex, parseBlocks, parseHex, parseRgba, toOklab, withAlpha } from './color.mjs';
+import { cascade, contrast, flatten, fromOklab, hex, hue, oklabHex, parseBlocks, parseHex, parseRgba, toOklab, withAlpha } from './color.mjs';
 import * as palette from './palette.mjs';
 import { ARTIFACT_KINDS, ARTIFACT_KIND_FILL_ALPHA, SOFT_ALPHA, paletteSelectors, paletteStates } from './palette.mjs';
 import * as exported from '../dist/index.js';
@@ -577,6 +577,30 @@ describe('the role slots', () => {
       assert.ok(at(exported, slot), `${slot} in the typed export`);
       assert.equal(at(exported, slot), at(exported, today), slot);
       for (const mode of ['dark', 'light']) assert.equal(at(themes[mode], slot), at(themes[mode], today), `${mode} ${slot}`);
+    }
+  });
+
+  test('Amethyst, added after them, writes its own: an amber live state, and its own field, overlay and disabled grounds', () => {
+    assert.ok(isThemeId('amethyst'), 'amethyst is in the registry');
+    assert.ok(!SHIPPED_WITH.includes('amethyst'));
+    const own = [
+      ['color.feedback.liveInk', 'color.feedback.infoInk'],
+      ['color.feedback.liveLine', 'color.feedback.info'],
+      ['color.feedback.liveGlow', 'color.feedback.infoSoft'],
+      ['color.surface.field', 'color.surface.subtle'],
+      ['color.surface.overlay', 'color.surface.subtle'],
+      ['color.surface.disabled', 'color.surface.subtle'],
+      ['color.border.subtle', 'color.border.default'],
+    ];
+    const states = Object.entries(paletteStates(sourcesOf('amethyst'))).filter(([state]) => state !== 'base');
+    assert.equal(states.length, 3);
+    for (const [state, values] of states) {
+      for (const [slot, today] of own) {
+        assert.notEqual(resolved(values, property(slot)), resolved(values, property(today)), `amethyst ${state}: ${property(slot)}`);
+      }
+      // Amber: an OKLCh hue between the orange and the yellow.
+      const live = hue(parseHex(resolved(values, '--color-feedback-live-line')));
+      assert.ok(live > 55 && live < 95, `amethyst ${state}: the live line's hue is ${live.toFixed(1)}`);
     }
   });
 

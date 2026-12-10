@@ -191,7 +191,7 @@ The build refuses a kit over any budget, and the suite holds the built files to 
 | File | Gzipped budget |
 | ---- | -------------- |
 | `theme.js` | 2 KB |
-| `kit.css` | 40 KB |
+| `kit.css` | 42 KB |
 | `content.css` | 6 KB |
 | `kit.js` | 160 KB |
 

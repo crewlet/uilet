@@ -27,13 +27,12 @@
  *
  * WHAT IT FITS. A ROLE is a written token and its ANCHOR, the value it would
  * take if no floor were in the way: the design's value for it, or, for a token
- * the design never drew or whose drawing the kit replaced, the value ANCHORS
- * derives. A hex role moves in OKLCh: along lightness alone for a neutral step
- * and for the accent's family, which is how every move before this tool was
- * made, and along lightness, chroma and HUE_FAMILY degrees of hue for a state
- * or a chart series, whose identity is a hue range rather than one hue. A
- * translucent role (an overlay, a written soft tint) moves its alpha and keeps
- * its channels.
+ * the design never drew, the value ANCHORS derives. A hex role moves in OKLCh:
+ * along lightness alone for a neutral step and for the accent's family, which
+ * is how every move before this tool was made, and along lightness, chroma
+ * and HUE_FAMILY degrees of hue for a state or a chart series, whose identity
+ * is a hue range rather than one hue. A translucent role (an overlay, a
+ * written soft tint) moves its alpha and keeps its channels.
  *
  * THE OBJECTIVE is the total dE the design moves, the principle every moved
  * token states: a hex role costs its distance from its anchor, and a
@@ -250,11 +249,11 @@ const ALPHA_STEP = 0.001;
 // ---------------------------------------------------------------------------
 
 /**
- * The anchors the kit decides rather than the design: for a token the design
- * never drew, and for one whose drawing the kit replaced. `of` anchors a role
- * to another role's CURRENT value, so it follows that role as the fit moves
- * it; `design` to one of the design's declarations; `beyond` keeps a
- * translucent role at least as strong as its anchor.
+ * The anchors the kit decides rather than the design, for a token the design
+ * never drew; a design that draws one anchors it at its own value. `of`
+ * anchors a role to another role's CURRENT value, so it follows that role as
+ * the fit moves it; `design` to one of the design's declarations; `beyond`
+ * keeps a translucent role at least as strong as its anchor.
  */
 const ANCHORS = {
   '--color-focus': { of: '--color-brand-accent', why: 'the ring is drawn in the accent' },
@@ -388,8 +387,11 @@ function rolesOf(name, theme, intent, built, written) {
     ...Object.entries(intent[name]).map(([variable, entry]) => ({ ...entry, label: variable })),
     ...intent.literals.map((entry) => ({ ...entry, label: entry.where })),
   ];
+  // A design that draws one of the kit's anchored steps itself anchors it at
+  // its own value: ANCHORS stand in only for what the design never drew.
+  const drawn = new Set(declared.map((entry) => entry.token));
   for (const entry of declared) {
-    if (entry.token === null || ANCHORS[entry.token] !== undefined) continue;
+    if (entry.token === null) continue;
     if (TIES[entry.token] !== undefined || !written.has(entry.token)) {
       followers.push({ token: entry.token, design: entry.value, why: TIES[entry.token] ? `follows ${TIES[entry.token]}` : 'derived by the build from its fill' });
       continue;
@@ -398,8 +400,8 @@ function rolesOf(name, theme, intent, built, written) {
     add(entry.token, { design: entry.value, label: entry.label });
   }
   for (const [token, anchor] of Object.entries(ANCHORS)) {
-    const replaced = declared.find((entry) => entry.token === token);
-    const label = replaced ? `${anchor.why} (the design: ${replaced.value})` : anchor.why;
+    if (drawn.has(token)) continue;
+    const label = anchor.why;
     if (anchor.design !== undefined) add(token, { design: intent[name][anchor.design].value, kit: true, label });
     else add(token, { of: anchor.of, beyond: anchor.beyond === true, kit: true, label });
   }
@@ -551,10 +553,20 @@ function fitPalette(name, { theme, sources, intent, palettes }) {
     const rungs = ladder.map((token) => roles.get(token)).filter((role) => role !== undefined && role.of === undefined);
     for (const a of rungs) for (const b of rungs) if (lch(a.design).L > lch(b.design).L + 1e-6) above.push([a.token, b.token]);
   }
-  const disorder = (values) =>
-    above
+  // A step the design draws itself (a pressed row) stays at least as strong as
+  // the one ANCHORS would have drawn it beyond (the hovered row).
+  const stronger = Object.entries(ANCHORS)
+    .filter(([token, anchor]) => anchor.beyond && roles.has(token) && roles.get(token).of === undefined && roles.has(anchor.of))
+    .map(([token, anchor]) => [token, anchor.of]);
+  const alpha = (value) => parseRgba(value)?.a ?? 1;
+  const disorder = (values) => [
+    ...above
       .filter(([hi, lo]) => lch(values.get(hi)).L <= lch(values.get(lo)).L)
-      .map(([hi, lo]) => ({ state: name, rule: DISORDER, subject: `${hi} above ${lo}`, detail: `${values.get(hi)} is no lighter than ${values.get(lo)}` }));
+      .map(([hi, lo]) => ({ state: name, rule: DISORDER, subject: `${hi} above ${lo}`, detail: `${values.get(hi)} is no lighter than ${values.get(lo)}` })),
+    ...stronger
+      .filter(([hi, lo]) => alpha(values.get(hi)) < alpha(values.get(lo)))
+      .map(([hi, lo]) => ({ state: name, rule: DISORDER, subject: `${hi} beyond ${lo}`, detail: `${values.get(hi)} is weaker than ${values.get(lo)}` })),
+  ];
 
   // --- measuring --------------------------------------------------------------
 

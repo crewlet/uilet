@@ -88,6 +88,20 @@ nearestContrastShade('#00baba', '#f6f7fb', WCAG_CONTRAST.aaLarge); // '#00a0a0',
 
 Show the ratio of the value it returns, measured with `contrast`, rather than the floor it was asked for.
 
+## Added: the Amethyst theme
+
+A named theme, `amethyst`, in `css/themes/amethyst`, in `css/themes/all` and in `themeRegistry` (the Crewlet group). It paints only a root that sets `data-palette="amethyst"`, so the default and every other theme are unchanged.
+
+- One violet ground for the shell: the frame sits one step under the sheet and the card on it, and the row hairline (`--color-border-subtle`) divides them.
+- Violet marks what a person does: the primary action, the focus ring, a selection and a decision waiting. At night the accent is a light violet that carries a deep violet label (`--color-text-on-accent`); by day it is a deep violet under white.
+- Amber is the live state, work running now, and the only state that glows (`--color-feedback-live-*`); the working state keeps its blue.
+- It writes its own values for the role slots: a field sits on a ground below the card, an overlay on a lighter one, and a disabled control on its own.
+
+| What changed | What to change | Details |
+| --- | --- | --- |
+| The theme is new. Its design record is `tokens/themes/amethyst/intent.json`, and each value the palette suite moved from it says so in its comment. | Nothing, unless the application offers it: set `data-palette="amethyst"` on the root, or list `themeRegistry` in a picker. | [Named themes](#named-themes) |
+| `scripts/fit-palette.mjs` anchors a step the kit otherwise derives (the focus ring, a pressed row, a control's and a field's edge, the destructive hover) at the design's own value when the design draws it, and keeps a drawn pressed row at least as strong as the hover. | Nothing: no other theme's record draws one, so every other fit is unchanged. | [The approved palette, and the fit](#the-approved-palette-and-the-fit) |
+
 ## Added: the comfortable control scale
 
 An opt-in scale for an interface that wants taller controls and larger words than the dense default: 36px controls and 14px body, control and label text, set on the document root or on one region. Nothing changes for an application that does not ask for it.
@@ -362,11 +376,11 @@ An application that overrides a themed token for one palette mirrors the same th
 
 ### Named themes
 
-The default theme, Crewlet, is the one `themes.css` paints on the bare root. Nine more ship beside it, each in a sheet of its own under `dist/css/themes/`, and all of them together in `all.css`:
+The default theme, Crewlet, is the one `themes.css` paints on the bare root. Ten more ship beside it, each in a sheet of its own under `dist/css/themes/`, and all of them together in `all.css`:
 
 | Group | Themes, by their `data-palette` value |
 | --- | --- |
-| Crewlet | `crewlet` (the default, painted with no attribute), `violet`, `origin` |
+| Crewlet | `crewlet` (the default, painted with no attribute), `violet`, `origin`, `amethyst` |
 | Purple | `abyss`, `iris`, `dusk` |
 | Cool | `nocturne`, `nightshade` |
 | Warm | `ledger` |
@@ -386,7 +400,7 @@ A named theme paints the same three blocks the default does, under its own attri
 - Every block outranks the default's by its attribute, and a theme's light blocks outrank its own dark one, so source order never decides which palette paints. Import the sheet after `css/themes` all the same, as the header of each sheet says.
 - A theme declares every slot the default declares, key for key, so nothing of the default shows through it. The palette suite holds that, and holds every theme to every rule in every state.
 - Set the attribute before the first paint, from the stored choice, so the page never flashes the default: in a blocking script in `<head>`, or in the application's boot module before it renders. Read a stored value back through `isThemeId()` and drop one it rejects.
-- `all.css` is 124,561 bytes, 9,072 gzipped; one theme's sheet is about 14 KB, 2.5 KB gzipped. One sheet switches every theme with no request at the moment of the switch, which is what a picker that previews a theme under the pointer needs.
+- `all.css` is 276,115 bytes, 25,119 gzipped; one theme's sheet is about 28 KB, 4.7 KB gzipped. One sheet switches every theme with no request at the moment of the switch, which is what a picker that previews a theme under the pointer needs.
 
 ### The theme registry
 
@@ -942,7 +956,7 @@ It is seeded (mulberry32 at seed 1). The search spends a fixed budget of palette
 
 The fit is a development tool. It is not published, and no test runs it or reads what it prints: the gate is the palette suite, and the fit is how a value that passes it is chosen.
 
-The fit is held to every rule in the table. Run over this release's stylesheets, it reports that every dark value it fits ships its fitted value. Light is the exception: within its budget the search leaves two light floors failing (the warning fill as a mark on the frame, and raised against the card), so the shipped light values were placed by a walk from a passing palette back toward the approved values, each step kept only while every rule holds. Each moved light token states its move in its comment like any other, and the palette suite, which is the gate, passes in every state. The named themes were placed the same way: by the fit, except Origin's two palettes and High contrast's dark one, which were walked back from a passing palette.
+The fit is held to every rule in the table. Run over this release's stylesheets, it reports that every dark value it fits ships its fitted value. Light is the exception: within its budget the search leaves two light floors failing (the warning fill as a mark on the frame, and raised against the card), so the shipped light values were placed by a walk from a passing palette back toward the approved values, each step kept only while every rule holds. Each moved light token states its move in its comment like any other, and the palette suite, which is the gate, passes in every state. The named themes were placed the same way: by the fit, except Origin's two palettes and High contrast's dark one, which were walked back from a passing palette. Amethyst's were fitted too, with three placements the fit does not make: its frame, one step under the sheet where the design draws one ground (the fit moves only the value a check is about, here the sheet); its night glass's alpha, which the fit ties to the card; and its chart series, which the design does not draw and which start from Iris's.
 
 The Storybook shows both halves under **Foundations / Palette**. `Tightest Per Rule` is `tightest()` over the whole table: under each rule, the pair that would break first. `The Fit` is every colour the default's record, `tokens/themes/crewlet/intent.json`, declares, per palette, with what ships for it, the dE between them, and what fails when that value alone goes back to the design: the suite run again over the built `themes.css` with that one declaration put back (an overlay the design drew opaque at the alpha nearest it, and the steps the build derives from a fill following it), reduced to the tightest failure under each rule it breaks. It is measured every time the story renders rather than copied from a comment, so a move that stopped being forced says so there first. Its logic is `apps/storybook/src/paletteFit.ts`, and `apps/storybook/test/paletteFit.test.mjs` holds it.
 

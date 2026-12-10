@@ -1,0 +1,11 @@
+{
+  "name": "Amethyst",
+  "group": "crewlet",
+  "tag": "Violet and amber",
+  "description": "Violet night and day grounds, a violet accent for what a person does, and an amber live state, the one that glows.",
+  "order": 4,
+  "tint": {
+    "hue": 291,
+    "chroma": 4
+  }
+}

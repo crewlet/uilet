@@ -1,0 +1,332 @@
+{
+  "color": {
+    "surface": {
+      "frame": {
+        "value": "#090813",
+        "comment": "The design draws the frame and the sheet as one ground, #100e1a; the frame is moved dE 3.03 under it, and the row hairline still divides them. At the design value: the sheet lifts off the frame, measured dE 0.00 >= 3."
+      },
+      "background": {
+        "value": "#100e1a"
+      },
+      "subtle": {
+        "value": "#151223"
+      },
+      "elevated": {
+        "value": "#1b192c",
+        "comment": "The design's #171427, moved dE 2.05. At the design value: raised separates from the card, measured dE 1.07 >= 3."
+      },
+      "hover": {
+        "value": "rgba(206, 198, 255, 0.06)"
+      },
+      "pressed": {
+        "value": "rgba(206, 198, 255, 0.102)",
+        "comment": "The design's rgba(206, 198, 255, 0.1), moved dE 0.17. At the design value: a pressed row is visible over a hovered one, measured dE 2.91 >= 3 on raised."
+      },
+      "inset": {
+        "value": "rgba(206, 198, 255, 0.028)",
+        "comment": "The design draws its inset only as a field's ground, which ships as surface-field. The kit's well is the design's overlay tint at the well's alpha."
+      },
+      "glass": {
+        "value": "rgba(20, 17, 33, 0.87)",
+        "comment": "The design's rgba(20, 17, 33, 0.84), at 0.87: the least alpha at which tertiary text clears 4.5:1 on glass over the inverse ground, measured 4.13:1 at the design value."
+      },
+      "scrim": {
+        "value": "rgba(7, 5, 14, 0.66)"
+      },
+      "veil": {
+        "value": "rgba(9, 8, 19, 0.65)"
+      },
+      "inverse": {
+        "value": "#f6f5fb",
+        "comment": "The day ground: the design draws no inverse surface, and the inverse of the night is the day."
+      },
+      "field": {
+        "value": "#0c0a15",
+        "comment": "The design's inset: the ground it draws a text field and a select on."
+      },
+      "overlay": {
+        "value": "#1d1a2e"
+      },
+      "disabled": {
+        "value": "#201c33"
+      }
+    },
+    "text": {
+      "primary": {
+        "value": "#f1eff8"
+      },
+      "secondary": {
+        "value": "#b9b4cd"
+      },
+      "linkQuiet": {
+        "value": "#b7acee"
+      },
+      "tertiary": {
+        "value": "#9a95b2"
+      },
+      "muted": {
+        "value": "#797490",
+        "comment": "The design's #9a95b2 (its tertiary step), moved dE 11.04. At the design value: text-muted is decoration, measured 6.93:1 on the frame, over the 4.5:1 ceiling."
+      },
+      "onAccent": {
+        "value": "#120e24"
+      },
+      "onDanger": {
+        "value": "#ffffff"
+      },
+      "onScrim": {
+        "value": "#ffffff"
+      },
+      "inverse": {
+        "value": "#100e1a"
+      },
+      "disabled": {
+        "value": "#9792af",
+        "comment": "The design's #827d9a, moved dE 6.97. At the design value: a disabled control's words clear 4.5:1 on its ground and on an overlay, measured 3.44:1, worst on a pressed row on an overlay."
+      }
+    },
+    "brand": {
+      "accent": {
+        "value": "#a08bff"
+      },
+      "accentHover": {
+        "value": "#b7a7ff"
+      },
+      "accentActive": {
+        "value": "#bbb3ff",
+        "comment": "The design's #8f78f5, moved dE 16.54. At the design value: a pressed primary action is a visible step past a hovered one, measured with text-on-accent falling 8.96:1 -> 5.54:1 where it must rise. The accent carries a dark label, so a press lightens past the hover."
+      },
+      "accentInk": {
+        "value": "#b7a7ff"
+      },
+      "accentSoft": {
+        "value": "rgba(160, 139, 255, 0.14)"
+      },
+      "accentLine": {
+        "value": "#a08bff"
+      },
+      "accentInkSoft": {
+        "value": "rgba(183, 167, 255, 0.55)"
+      }
+    },
+    "border": {
+      "default": {
+        "value": "#2b283a"
+      },
+      "hover": {
+        "value": "#3e3a51",
+        "comment": "The strong step: the kit draws this hairline at rest (a grid's edge), not under the pointer."
+      },
+      "strong": {
+        "value": "#3e3a51"
+      },
+      "strongHover": {
+        "value": "#a29db8",
+        "comment": "The design's hover edge (#a29db8): the edge of a control or an option under the pointer."
+      },
+      "hatch": {
+        "value": "#2c283b",
+        "comment": "The arranging hatch's line: strong at 60% over the sheet."
+      },
+      "control": {
+        "value": "#7f7a98"
+      },
+      "field": {
+        "value": "#7f7a98"
+      },
+      "subtle": {
+        "value": "#1f1d2c"
+      }
+    },
+    "focus": {
+      "value": "#a08bff"
+    },
+    "feedback": {
+      "success": {
+        "value": "#158159",
+        "comment": "The design's #1c7f55, moved dE 0.68. At the design value: status hues stay separable, success from danger measured dE n26.5/p9.3/d10.7 >= 10."
+      },
+      "successInk": {
+        "value": "#6fd8a8"
+      },
+      "warning": {
+        "value": "#d27316",
+        "comment": "The design's #a85a0a, moved dE 10.34. At the design value: status hues stay separable, success from warning measured dE n19.2/p8.1/d10.5 >= 10."
+      },
+      "warningInk": {
+        "value": "#f5b25e"
+      },
+      "danger": {
+        "value": "#c3340c",
+        "comment": "The design's #c8402c, moved dE 2.72. At the design value: status hues stay separable, success from danger measured dE n26.4/p6.8/d11.4 >= 10."
+      },
+      "dangerHover": {
+        "value": "#b72b00",
+        "comment": "A step the kit draws from feedback-danger, dE 3.04 darker: the design draws no hover for the destructive action, and at the fill itself a hover is no visible step."
+      },
+      "dangerInk": {
+        "value": "#ff8a7a"
+      },
+      "info": {
+        "value": "#2f72ba"
+      },
+      "infoInk": {
+        "value": "#8fb4ff"
+      },
+      "neutral": {
+        "value": "#6f6d7e"
+      },
+      "liveInk": {
+        "value": "#ffd27a"
+      },
+      "liveLine": {
+        "value": "#ffd27a"
+      },
+      "liveSoft": {
+        "value": "rgba(255, 210, 122, 0.13)"
+      },
+      "liveGlow": {
+        "value": "rgba(255, 210, 122, 0.36)"
+      }
+    },
+    "data": {
+      "1": {
+        "value": "#4a7bc8",
+        "comment": "The design draws no chart: the four series are the ones the violet-ground themes draw."
+      },
+      "2": {
+        "value": "#ee8a54"
+      },
+      "3": {
+        "value": "#1cc8cc"
+      },
+      "4": {
+        "value": "#b876a2"
+      },
+      "other": {
+        "value": "#6f6d7e",
+        "comment": "The design's neutral mark."
+      }
+    },
+    "node": {
+      "purple": {
+        "value": "#8e6ed4"
+      },
+      "purpleInk": {
+        "value": "#cabae0"
+      },
+      "cyan": {
+        "value": "#5ca8be"
+      },
+      "cyanInk": {
+        "value": "#b3d7e0"
+      },
+      "green": {
+        "value": "#62a578"
+      },
+      "greenInk": {
+        "value": "#b8d8c0"
+      },
+      "amber": {
+        "value": "#c89866"
+      },
+      "amberInk": {
+        "value": "#e0c89e"
+      },
+      "rose": {
+        "value": "#c8757f"
+      },
+      "roseInk": {
+        "value": "#e0bfc4"
+      },
+      "blue": {
+        "value": "#5b7fc7"
+      },
+      "blueInk": {
+        "value": "#b9c5e0"
+      }
+    },
+    "presence": {
+      "flagText": {
+        "value": "#100e1a"
+      }
+    },
+    "artifact": {
+      "kind": {
+        "brand": {
+          "value": "#cc7bd1"
+        },
+        "brandInk": {
+          "value": "#dabcdb"
+        }
+      }
+    },
+    "scrollbar": {
+      "value": "rgba(206, 198, 255, 0.16)"
+    },
+    "scrollbarHover": {
+      "value": "rgba(206, 198, 255, 0.26)"
+    },
+    "control": {
+      "on": {
+        "value": "{color.brand.accent}"
+      }
+    },
+    "meter": {
+      "track": {
+        "value": "#2b283a"
+      }
+    },
+    "skeleton": {
+      "value": "#1d1a2e"
+    },
+    "skeletonSheen": {
+      "value": "#262238"
+    }
+  },
+  "shadow": {
+    "xs": {
+      "value": "0 1px 2px rgba(3, 1, 10, 0.2)"
+    },
+    "sm": {
+      "value": "0 2px 8px rgba(3, 1, 10, 0.15)"
+    },
+    "md": {
+      "value": "0 4px 12px rgba(3, 1, 10, 0.25)"
+    },
+    "lg": {
+      "value": "0 8px 24px rgba(3, 1, 10, 0.3)"
+    },
+    "xl": {
+      "value": "0 12px 32px rgba(3, 1, 10, 0.4)"
+    },
+    "sheet": {
+      "value": "-8px 0 32px rgba(3, 1, 10, 0.4)"
+    },
+    "2xl": {
+      "value": "0 16px 64px rgba(3, 1, 10, 0.6)"
+    },
+    "card": {
+      "value": "0 8px 24px rgba(3, 1, 10, 0.1)"
+    },
+    "rimLit": {
+      "value": "0 4px 24px rgba(3, 1, 10, 0.3), inset 0 1px 0 rgba(206, 198, 255, 0.04)"
+    },
+    "hairline": {
+      "value": "inset 0 1px 0 rgba(206, 198, 255, 0.04)"
+    },
+    "focus": {
+      "value": "0 0 0 2px var(--color-surface-background), 0 0 0 4px var(--color-focus)"
+    },
+    "selection": {
+      "value": "inset 0 0 0 2px var(--color-brand-accent)"
+    },
+    "glow": {
+      "value": "0 4px 24px rgba(var(--color-brand-accent-rgb), 0.3)"
+    },
+    "overlay": {
+      "value": "0 0 0 1px rgba(206, 198, 255, 0.06), 0 30px 80px -12px rgba(3, 1, 10, 0.62), 0 6px 18px -6px rgba(3, 1, 10, 0.45)",
+      "comment": "The design's lift under a dialog, a menu and a popover."
+    }
+  }
+}
