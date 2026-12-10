@@ -310,7 +310,12 @@ const FIELD_SHEETS = [
   // because they were outside this table, so nothing asked them.
   'DateTimePicker/DateTimePicker.css',
   'TimeWindowPicker/TimeWindowPicker.css',
+  // One input drawn over six cells, each a box that rings.
+  'CodeField/CodeField.css',
 ];
+
+/** A rule for a refused field: a class on the box, or the control's own aria-invalid. */
+const refusal = (selector: string) => selector.includes('.is-error') || selector.includes("[aria-invalid='true']");
 
 /**
  * Everything about a rule that can paint an edge a reader sees, plus the one
@@ -408,6 +413,7 @@ const FAMILY_EDGE = [
   ['Button/Button.css', '.crewlet-btn--danger'],
   ['IconButton/IconButton.css', '.crewlet-icon-btn--secondary'],
   ['SegmentedControl/SegmentedControl.css', '.crewlet-tabs.crewlet-tabs--pill.crewlet-segmented'],
+  ['CodeField/CodeField.css', '.crewlet-code-field__cell'],
 ] as const;
 
 test('every bordered control in a row draws the field edge at rest', () => {
@@ -537,6 +543,9 @@ test('one element draws the ring, and it is the one a reader reads as the field'
       '.crewlet-datetime__time-input:focus-visible',
       '.crewlet-time-window__preset:focus-visible',
       '.crewlet-time-window__masked:has(.crewlet-time-window__masked-input:focus-visible)',
+      // A code field's cells, keyed on its one input: the input draws no box.
+      '.crewlet-code-field:has(.crewlet-code-field__control:focus-visible) .crewlet-code-field__cell',
+      ".crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']:focus-visible) .crewlet-code-field__cell",
     ].sort(),
   );
 
@@ -558,6 +567,7 @@ test('one element draws the ring, and it is the one a reader reads as the field'
     '.crewlet-select__native',
     '.crewlet-select__trigger',
     '.crewlet-time-window__masked-input',
+    '.crewlet-code-field__control',
   ];
   const silent = sheetRules().filter(
     (rule) => !rule.selector.includes(':focus') && rule.declared.get('outline') === 'none',
@@ -618,7 +628,7 @@ test('a boxed ring narrows to a tinted hairline where a pointer put the caret, a
       .map((part) => part.trim().slice(pointer.length))
       .join(', ');
   const narrowed = under
-    .filter((rule) => !rule.selector.includes('.is-error'))
+    .filter((rule) => !refusal(rule.selector))
     .map((rule) => {
       expect([...rule.declared.keys()], rule.selector).toEqual(['outline-width', 'outline-color']);
       expect(rule.declared.get('outline-width'), rule.selector).toBe('1px');
@@ -633,12 +643,13 @@ test('a boxed ring narrows to a tinted hairline where a pointer put the caret, a
     .sort();
   expect(boxed.length).toBeGreaterThan(5);
   expect(narrowed).toEqual(boxed);
-  const refused = under.filter((rule) => rule.selector.includes('.is-error'));
+  const refused = under.filter((rule) => refusal(rule.selector));
   expect(refused.map(strip).sort()).toEqual(
     [
       '.crewlet-input.is-error:has(.crewlet-input__control:focus-visible)',
       '.crewlet-select.is-error:focus-within',
       '.crewlet-textarea.is-error:focus-visible',
+      ".crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']:focus-visible) .crewlet-code-field__cell",
     ].sort(),
   );
   for (const rule of refused) {
@@ -689,6 +700,7 @@ test('every field rings on one geometry, and a boxed one rings on its own bounda
         // lands in, so it rings as the package's chips do, inside itself.
         ['.crewlet-time-window__preset:focus-visible', inset],
         ['.crewlet-time-window__masked:has(.crewlet-time-window__masked-input:focus-visible)', onBoundary],
+        ['.crewlet-code-field:has(.crewlet-code-field__control:focus-visible) .crewlet-code-field__cell', onBoundary],
       ] as const
     )
       .map(([selector, [width, offset]]) => `${selector} | ${width} solid var(--color-focus) | ${offset}`)
@@ -703,7 +715,7 @@ test('every field rings on one geometry, and a boxed one rings on its own bounda
    * same place, so "here" and "refused" stay one edge rather than two.
    */
   const refused = focusRules()
-    .filter((rule) => rule.selector.includes('.is-error') && !rule.selector.startsWith(':where(:root'))
+    .filter((rule) => refusal(rule.selector) && !rule.selector.startsWith(':where(:root'))
     .map((rule) => `${rule.selector} | ${rule.declared.get('outline-color')}`)
     .sort();
   expect(refused).toEqual(
@@ -711,6 +723,7 @@ test('every field rings on one geometry, and a boxed one rings on its own bounda
       '.crewlet-input.is-error:has(.crewlet-input__control:focus-visible)',
       '.crewlet-textarea.is-error:focus-visible',
       '.crewlet-select.is-error:focus-within',
+      ".crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']:focus-visible) .crewlet-code-field__cell",
     ]
       .map((selector) => `${selector} | var(--color-feedback-danger)`)
       .sort(),

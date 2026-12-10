@@ -3,6 +3,8 @@ import '@crewlethq/tokens/css';
 import '@crewlethq/tokens/css/themes';
 import '@crewlethq/tokens/css/themes/all';
 import '@crewlethq/tokens/css/density';
+// Opt-in only: a story asks for the comfortable control scale with its class or attribute.
+import '@crewlethq/tokens/css/control-scale';
 import '@crewlethq/tokens/css/fonts';
 import '@crewlethq/tokens/css/base';
 import '@crewlethq/ui/styles.css';

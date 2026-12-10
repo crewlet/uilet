@@ -1,0 +1,141 @@
+/*
+ * CodeField: one text input drawn over six cells, with a gap after the third.
+ * No script: the digits land in the cells by a fixed pitch, so a server-rendered
+ * page draws the same field from the static markup in the README.
+ */
+.crewlet-code-field {
+  /* The cell's height, and its widest; the room around a cell for its focus ring. */
+  --crewlet-code-field-cell-height: var(--size-control-lg);
+  --crewlet-code-field-font-size: var(--font-size-xl);
+  --crewlet-code-field-gap: var(--spacing-2);
+  --crewlet-code-field-split: var(--spacing-1);
+  --crewlet-code-field-ring-room: 1px;
+  --crewlet-code-field-width: calc(
+    6 * var(--crewlet-code-field-cell-height) + 5 * var(--crewlet-code-field-gap) + var(--crewlet-code-field-split)
+  );
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  min-width: calc(6 * var(--size-target-min) + 5 * var(--crewlet-code-field-gap) + var(--crewlet-code-field-split));
+  max-width: var(--crewlet-code-field-width);
+  height: var(--crewlet-code-field-cell-height);
+  /* The ring stands a pixel outside a cell, so the clip below leaves it that pixel. */
+  padding: var(--crewlet-code-field-ring-room);
+  /* The input runs a cell past the last one so its text never scrolls; this hides that run. */
+  overflow: clip;
+  /* The cells take their width from the field's, and a shrink-to-fit parent sizes it whole. */
+  container-type: inline-size;
+  contain-intrinsic-inline-size: var(--crewlet-code-field-width);
+  direction: ltr;
+}
+
+.crewlet-code-field--md {
+  --crewlet-code-field-cell-height: var(--size-control-md);
+  --crewlet-code-field-font-size: var(--font-size-md);
+}
+
+/*
+ * One cell's width, and the step from one digit to the next. A single input
+ * spaces its digits evenly, so the gap after the third is shared out: one
+ * fifth of it widens every step, and no digit sits more than 0.4 of it off centre.
+ */
+.crewlet-code-field__cells,
+.crewlet-code-field__control {
+  --crewlet-code-field-cell: calc((100cqi - 5 * var(--crewlet-code-field-gap) - var(--crewlet-code-field-split)) / 6);
+  --crewlet-code-field-pitch: calc(
+    var(--crewlet-code-field-cell) + var(--crewlet-code-field-gap) + var(--crewlet-code-field-split) / 5
+  );
+}
+
+.crewlet-code-field__cells {
+  display: flex;
+  gap: var(--crewlet-code-field-gap);
+  height: 100%;
+  pointer-events: none;
+}
+
+.crewlet-code-field__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: var(--color-surface-field);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-md);
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-default);
+}
+
+.crewlet-code-field__cell:nth-child(4) {
+  margin-left: var(--crewlet-code-field-split);
+}
+
+/* The field's one control, over the cells. Its own box is drawn by them. */
+.crewlet-code-field__control {
+  position: absolute;
+  top: var(--crewlet-code-field-ring-room);
+  left: var(--crewlet-code-field-ring-room);
+  box-sizing: border-box;
+  width: calc(100cqi + var(--crewlet-code-field-pitch));
+  height: var(--crewlet-code-field-cell-height);
+  margin: 0;
+  /* The first digit centred in the first cell; each next one a pitch along. */
+  padding: 0 0 0 calc((var(--crewlet-code-field-cell) - 1ch) / 2);
+  border: none;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  caret-color: var(--color-focus);
+  font-family: var(--font-family-mono);
+  font-size: var(--crewlet-code-field-font-size);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+  line-height: var(--font-line-height-control);
+  letter-spacing: calc(var(--crewlet-code-field-pitch) - 1ch);
+}
+
+.crewlet-code-field:hover .crewlet-code-field__cell {
+  border-color: var(--color-border-control);
+}
+
+/* Every cell rings while the field has focus: the caret marks the cell being typed into. */
+.crewlet-code-field:has(.crewlet-code-field__control:focus-visible) .crewlet-code-field__cell {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+:where(:root[data-crewlet-focus='pointer']) .crewlet-code-field:has(.crewlet-code-field__control:focus-visible) .crewlet-code-field__cell {
+  outline-width: 1px;
+  outline-color: var(--color-border-selected);
+}
+
+/* Refused: keyed on the control's own aria-invalid, so the drawing and what is read cannot disagree. */
+.crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']) .crewlet-code-field__cell {
+  border-color: var(--color-feedback-danger);
+}
+
+.crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']:focus-visible) .crewlet-code-field__cell {
+  outline-color: var(--color-feedback-danger);
+}
+
+:where(:root[data-crewlet-focus='pointer']) .crewlet-code-field:has(.crewlet-code-field__control[aria-invalid='true']:focus-visible) .crewlet-code-field__cell {
+  outline-color: var(--color-feedback-danger);
+}
+
+.crewlet-code-field:has(.crewlet-code-field__control:disabled) {
+  opacity: 0.6;
+}
+
+.crewlet-code-field:has(.crewlet-code-field__control:disabled) .crewlet-code-field__cell {
+  background-color: var(--color-surface-disabled);
+}
+
+.crewlet-code-field__control:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-code-field__cell {
+    transition: none;
+  }
+}
