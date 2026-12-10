@@ -276,6 +276,72 @@ describe('AskDock', () => {
     expect(field().getAttribute('aria-expanded')).toBe('false');
   });
 
+  describe('changes held', () => {
+    const HELD: AskDockSection[] = [
+      {
+        id: 'do',
+        label: 'Do',
+        items: [
+          { id: 'look', title: 'Show the plan', kind: 'Look' },
+          { id: 'change', title: 'Change the plan', kind: 'Plan', held: true },
+          { id: 'more', title: 'Look further', kind: 'Look' },
+        ],
+      },
+    ];
+    const REASON = 'Changes are paused for now.';
+
+    test('keeps the field editable and the panel listing every row, under the reason', () => {
+      const onValueChange = vi.fn();
+      render(<Harness sections={HELD} suggestions={[]} held={{ reason: REASON }} onValueChange={onValueChange} />);
+      expect(field().hasAttribute('aria-disabled')).toBe(false);
+      expect(field().hasAttribute('readonly')).toBe(false);
+      fireEvent.change(field(), { target: { value: 'plan' } });
+      expect(onValueChange).toHaveBeenCalledWith('plan');
+      fireEvent.focus(field());
+      expect(field().getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getAllByRole('option')).toHaveLength(3);
+      expect(screen.getByText(REASON, { selector: '.crewlet-ask-dock__held' })).toBeTruthy();
+      const described = field().getAttribute('aria-describedby') ?? '';
+      expect(document.getElementById(described)?.textContent).toBe(REASON);
+    });
+
+    test('a held row is skipped by the arrows, refused by Enter and a press, and reads the reason', () => {
+      const onChoose = vi.fn();
+      render(<Harness startOpen sections={HELD} suggestions={[]} held={{ reason: REASON }} onChoose={onChoose} />);
+      const row = screen.getByRole('option', { name: /Change the plan/ });
+      expect(row.getAttribute('aria-disabled')).toBe('true');
+      expect(document.getElementById(row.getAttribute('aria-describedby') ?? '')?.textContent).toBe(REASON);
+      expect(activeText()).toContain('Show the plan');
+      fireEvent.keyDown(field(), { key: 'ArrowDown' });
+      expect(activeText()).toContain('Look further');
+      fireEvent.click(row);
+      expect(onChoose).not.toHaveBeenCalled();
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(onChoose).toHaveBeenCalledWith('more');
+    });
+
+    test('opens on the reason alone when no row is listed', () => {
+      render(<Harness startOpen sections={[]} suggestions={[]} held={{ reason: REASON }} />);
+      expect(field().getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByText(REASON, { selector: '.crewlet-ask-dock__held' })).toBeTruthy();
+    });
+
+    test('without the dock-level hold a row marked held is an ordinary row, drawn the same', () => {
+      const onChoose = vi.fn();
+      const plain: AskDockSection[] = [{ ...HELD[0]!, items: HELD[0]!.items.map(({ held: _held, ...item }) => item) }];
+      const { container: marked } = render(<Harness startOpen sections={HELD} suggestions={[]} onChoose={onChoose} />);
+      const { container: unmarked } = render(<Harness startOpen sections={plain} suggestions={[]} label="Ask too" />);
+      // Each dock has its own generated ids; everything else must match.
+      const markup = (root: HTMLElement) =>
+        root.querySelector('.crewlet-ask-dock__panel')?.outerHTML.replace(/ (id|aria-labelledby|aria-describedby)="[^"]*"/g, '');
+      expect(markup(marked)).toBe(markup(unmarked));
+      expect(marked.querySelector('.crewlet-ask-dock__held')).toBeNull();
+      expect(field().hasAttribute('aria-describedby')).toBe(false);
+      fireEvent.click(screen.getAllByRole('option', { name: /Change the plan/ })[0]!);
+      expect(onChoose).toHaveBeenCalledWith('change');
+    });
+  });
+
   test('a page shortcut focuses the field and opens the panel, and is named on it', () => {
     render(
       <>
@@ -316,7 +382,7 @@ describe('AskDock', () => {
     expect(field().getAttribute('aria-expanded')).toBe('false');
   });
 
-  test('carries no axe violation open, empty, with a proposal and disabled', async () => {
+  test('carries no axe violation open, empty, with a proposal, disabled and held', async () => {
     const { container } = render(
       <main>
         <h1>Page</h1>
@@ -324,6 +390,7 @@ describe('AskDock', () => {
         <Harness startOpen sections={[]} suggestions={[]} emptyLabel="Nothing yet." label="Ask again" />
         <Harness startOpen proposal={<button type="button">Approve</button>} label="Ask a third" />
         <Harness disabled disabledReason="Changes wait." label="Ask later" />
+        <Harness startOpen held={{ reason: 'Changes are paused.' }} label="Ask while held" />
       </main>,
     );
     const results = await axe.run(container);

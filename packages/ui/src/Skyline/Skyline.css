@@ -258,16 +258,11 @@
 
 /* The tag's own hover line, as the pressable tag draws it. */
 .crewlet-skyline__chip:hover .crewlet-tag {
-  border-color: var(--crewlet-tag-line);
+  border-color: var(--crewlet-tag-hover-line);
 }
 
 .crewlet-skyline__chip.is-gone .crewlet-tag {
   border-style: dashed;
-}
-
-/* Work running: the live mark, in place of the neutral dot's step. */
-.crewlet-skyline__chip .crewlet-status-dot.crewlet-skyline__dot--live {
-  background: var(--color-feedback-live-line);
 }
 
 /* ---- The tooltip's second line ---- */

@@ -204,7 +204,7 @@ describe('Skyline', () => {
     expect(chips.map((chip) => chip.tabIndex)).toEqual([0, -1, -1, -1]);
     // The current place on the accent's pair; a running one with the live mark.
     expect(chips[0]!.querySelector('.crewlet-tag--brand')).not.toBeNull();
-    expect(chips[0]!.querySelector('.crewlet-status-dot.crewlet-skyline__dot--live')).not.toBeNull();
+    expect(chips[0]!.querySelector('.crewlet-status-dot--live')).not.toBeNull();
     expect(chips[1]!.querySelector('.crewlet-status-dot--brand')).not.toBeNull();
     expect(chips[2]!.querySelector('.crewlet-tag--outline')).not.toBeNull();
     expect(chips[3]!.querySelector('.crewlet-status-dot--danger')).not.toBeNull();
@@ -223,6 +223,15 @@ describe('Skyline', () => {
     const sheet = css();
     expect(sheet).toMatch(/\.crewlet-skyline--auto \{[^}]*\bflex: 1;[^}]*container: crewlet-skyline \/ inline-size;/);
     expect(sheet).toMatch(/@container crewlet-skyline \(width < 24rem\)/);
+  });
+
+  test("the chips draw from the kit's own parts: the dot's live tone and the tag's public hover line", () => {
+    const sheet = css();
+    expect(sheet).not.toMatch(/\.crewlet-status-dot/);
+    expect(sheet).not.toMatch(/--crewlet-tag-line\b/);
+    expect(sheet).toMatch(/\.crewlet-skyline__chip:hover \.crewlet-tag \{\s*border-color: var\(--crewlet-tag-hover-line\);/);
+    const tag = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../Tag/Tag.css'), 'utf8');
+    expect(tag).toMatch(/--crewlet-tag-hover-line: var\(--crewlet-tag-line\);/);
   });
 
   test('the windows light once, and not at all under reduced motion', () => {

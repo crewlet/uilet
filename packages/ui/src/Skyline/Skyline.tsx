@@ -39,12 +39,11 @@
  */
 
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { StatusDot } from '../StatusDot/index.js';
+import { StatusDot, type StatusDotTone } from '../StatusDot/index.js';
 import { useRoving } from '../Tabs/roving.js';
 import { Tag } from '../Tag/index.js';
 import { Tooltip } from '../Tooltip/index.js';
 import { cx } from '../utils/cx.js';
-import type { Tone } from '../utils/tone.js';
 
 /** A place that is still there but not working (paused, waiting), or one on its way out. */
 export type SkylineState = 'quiet' | 'gone';
@@ -145,10 +144,10 @@ function statusOf(item: SkylineItem, live: number, labels: SkylineLabels): strin
 }
 
 /** The chip's dot: the cap's tone where there is one, then work running, then nothing in particular. */
-function dotOf(item: SkylineItem, live: number): { tone: Tone; live: boolean } {
-  if (item.attention === 'danger') return { tone: 'danger', live: false };
-  if (item.attention) return { tone: 'brand', live: false };
-  return { tone: 'neutral', live: live > 0 };
+function dotOf(item: SkylineItem, live: number): StatusDotTone {
+  if (item.attention === 'danger') return 'danger';
+  if (item.attention) return 'brand';
+  return live > 0 ? 'live' : 'neutral';
 }
 
 interface Place {
@@ -327,7 +326,7 @@ function Chip({ place }: { place: Place }) {
     <Tag
       variant={current ? 'brand' : 'neutral'}
       appearance={item.state && !current ? 'outline' : 'soft'}
-      leadingIcon={<StatusDot tone={dot.tone} className={cx(dot.live && 'crewlet-skyline__dot--live')} />}
+      leadingIcon={<StatusDot tone={dot} />}
     >
       {item.shortLabel ?? item.label}
     </Tag>

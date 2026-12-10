@@ -155,6 +155,11 @@ type TagAll = TagLook &
  * 22px whatever it does, which is a pointer target under the 24px WCAG 2.2
  * accepts; everything else about the two, the tint, the ink, the radius, the
  * type and the padding, is identical, so a row still reads as one set.
+ *
+ * A CONTROL WRAPPED ROUND A STATIC TAG (a link whose face is a tag) draws the
+ * pressable tag's hover line itself from `--crewlet-tag-hover-line`, which every
+ * tag sets to the line its tone and look take on hover:
+ * `.my-link:hover .crewlet-tag { border-color: var(--crewlet-tag-hover-line); }`.
  */
 export function Tag(props: TagProps) {
   const {

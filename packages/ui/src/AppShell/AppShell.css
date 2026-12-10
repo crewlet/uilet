@@ -1630,7 +1630,8 @@ button.crewlet-account-row__who:focus-visible {
   /*
    * A bar with a title or children of its own (`:not` the bar's slots): the
    * first row takes them in document order between the place and the chips.
-   * The extra tracks stay empty and gapless, so the gap is each item's margin.
+   * The extra tracks stay empty and gapless, so the gap is the margin of each
+   * item after another; the place keeps the first track and no leading gap.
    */
   .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar:has(> :not(.crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start, .crewlet-app-shell__nav, .crewlet-app-shell__actions, .crewlet-app-shell__account)) {
     grid-template-columns: minmax(0, 1fr) repeat(6, auto);
@@ -1638,8 +1639,12 @@ button.crewlet-account-row__who:focus-visible {
   }
 
   .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar:has(> :not(.crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start, .crewlet-app-shell__nav, .crewlet-app-shell__actions, .crewlet-app-shell__account))
-    > :not(.crewlet-app-shell__nav, :first-child) {
+    > :not(.crewlet-app-shell__nav, .crewlet-app-shell__topbar-start) {
     grid-column: auto;
+  }
+
+  .crewlet-app-shell[data-variant='topbar'] .crewlet-app-shell__topbar:has(> :not(.crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start, .crewlet-app-shell__nav, .crewlet-app-shell__actions, .crewlet-app-shell__account))
+    > * + :not(.crewlet-app-shell__nav, .crewlet-app-shell__toggle, .crewlet-app-shell__topbar-start) {
     margin-inline-start: var(--spacing-2);
   }
 
