@@ -368,9 +368,9 @@ describe('a vendor mark', () => {
     }
   });
 
-  it('draws Mattermost, Qwen, Scaleway and Sentry reversed on the dark themes, as each publishes its mark for a dark ground', async () => {
-    // Mattermost's blue under 3:1, Qwen's under 2.5:1, and Scaleway's purple and Sentry's violet
-    // under 2:1, on the dark ground; reversed, each is the text's ink. The dark themes are chosen as
+  it('draws Qwen, Scaleway and Sentry reversed on the dark themes, as each publishes its mark for a dark ground', async () => {
+    // Qwen's blue under 2.5:1, and Scaleway's purple and Sentry's violet under 2:1, on the dark
+    // ground; reversed, each is the text's ink. The dark themes are chosen as
     // the tokens choose them: dark is the default, unless the document or the
     // system asks for light.
     const sheet = await readFile(resolve(PACKAGE, 'src/VendorMark.css'), 'utf8');
@@ -381,19 +381,18 @@ describe('a vendor mark', () => {
       for (const selector of selectors) assert.ok(block.includes(selector), `${selector} is not in the rule`);
       assert.match(block, /\{\s*fill: currentColor;/);
     };
-    for (const vendor of ['mattermost', 'qwen', 'scaleway', 'sentry']) {
+    for (const vendor of ['qwen', 'scaleway', 'sentry']) {
       rule([`:root[data-theme='dark'] .crewlet-vendor-mark--${vendor}`]);
     }
     const media = sheet.slice(sheet.indexOf('@media not (prefers-color-scheme: light)'));
     assert.ok(media.length < sheet.length, 'the system-dark rule is missing');
-    for (const vendor of ['mattermost', 'qwen', 'scaleway', 'sentry']) {
+    for (const vendor of ['qwen', 'scaleway', 'sentry']) {
       assert.ok(
         media.slice(0, media.indexOf('}')).includes(`:root:not([data-theme='light']) .crewlet-vendor-mark--${vendor}`),
         `${vendor} is not reversed on a system dark ground`,
       );
     }
     rule([
-      `:root:not([data-theme='light']) .crewlet-vendor-mark--mattermost`,
       `:root:not([data-theme='light']) .crewlet-vendor-mark--qwen`,
       `:root:not([data-theme='light']) .crewlet-vendor-mark--scaleway`,
       `:root:not([data-theme='light']) .crewlet-vendor-mark--sentry`,

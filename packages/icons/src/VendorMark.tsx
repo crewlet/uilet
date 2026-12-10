@@ -16,16 +16,10 @@
  * ground and light on a dark one, and a fixed hex would be wrong in one theme
  * whichever one was picked.
  *
- * Mattermost's blue is its mark on a light ground, and Mattermost publishes
- * the same drawing reversed (white) for a dark one, which is what the dark
- * themes draw: its blue on the dark ground fell under 3:1 and the mark next
- * to its channel's name all but disappeared. The reversed mark takes the
- * current text colour, as GitHub's does (`VendorMark.css`).
- *
- * Sentry's dark violet is the same case: its mark on a light ground, and on a
- * dark one a hue under 2:1 that left the glyph a smudge. Sentry's branding
- * page offers the glyph in white for a dark ground, so the dark themes draw it
- * in the current text colour, by the same rule as Mattermost's.
+ * Sentry's dark violet is its mark on a light ground, and on a dark one a hue
+ * under 2:1 that left the glyph a smudge. Sentry's branding page offers the
+ * glyph in white for a dark ground, so the dark themes draw it in the current
+ * text colour, as GitHub's is drawn (`VendorMark.css`).
  *
  * Scaleway's purple is the same case again: its mark on a light ground, and
  * under 2:1 on a dark one. Scaleway draws the same mark in white on a dark
@@ -56,7 +50,7 @@
  * the slot's full width. Its colour is the brand mark's violet, read from
  * --color-brand-mark with the mark's own value behind it, as the Crewlet
  * figure reads it (VendorMark.css): that token clears 3:1 on every theme's
- * grounds, which the tokens' palette suite holds, so unlike Mattermost's it
+ * grounds, which the tokens' palette suite holds, so unlike Sentry's it
  * needs no reversed drawing for a dark one.
  *
  * OpenCode publishes its mark twice, near-black on a light ground and
@@ -65,8 +59,8 @@
  * would be wrong in one theme. Its drawing is a 240 by 300 upright that fills
  * its own viewBox, as every vendor's does; the mark's square slot centres it.
  *
- * The Mattermost, Datadog, Notion, Discord, ClickUp, Telegram and Microsoft
- * Teams drawings are Simple Icons' renderings (CC0 1.0), and so are the
+ * The Datadog, Notion, Discord, ClickUp, Telegram and Microsoft Teams
+ * drawings are Simple Icons' renderings (CC0 1.0), and so are the
  * Cloudflare, Google Cloud, Linear, PostgreSQL, Scaleway, Sentry and Stripe
  * drawings, taken from simple-icons 16.35.0 (its icons/<slug>.svg, path
  * unchanged) in the hex that release records for each brand. Scaleway's is its
@@ -159,7 +153,6 @@ export const VENDORS = [
   'hermes',
   'kimi',
   'linear',
-  'mattermost',
   'meta',
   'meta-ads',
   'microsoft-teams',
@@ -237,7 +230,6 @@ const drawings: Record<Exclude<Vendor, Unmarked>, ComponentType<SVGProps<SVGSVGE
   hermes: marks.Hermes,
   kimi: marks.Kimi,
   linear: marks.Linear,
-  mattermost: marks.Mattermost,
   meta: marks.Meta,
   'meta-ads': marks.MetaAds,
   'microsoft-teams': marks.MicrosoftTeams,

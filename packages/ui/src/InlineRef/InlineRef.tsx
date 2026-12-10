@@ -103,7 +103,7 @@ function splitHead(children: ReactNode): { head: ReactNode; rest: ReactNode[] } 
  *
  * WHY IT EXISTS. Operator-facing text is full of things a reader has to stop
  * and decode: `acme/backend#14` is a pull request on GitHub, `#ffe100` a
- * yellow, `~design-review` a Mattermost channel. A mark a little below the
+ * yellow, `#design-review` a Discord channel. A mark a little below the
  * text's size says which before the words are read, and costs the line no
  * height.
  *
