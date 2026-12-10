@@ -30,5 +30,8 @@ export const States: Story = {
   ),
 };
 
+/** The same three in the amethyst theme, night and day. */
+export const StatesAmethyst: Story = { ...States, globals: { palette: 'amethyst' } };
+
 /** Without pips, for a row too narrow to carry them. */
 export const WordsAlone: Story = { args: { pips: false } };

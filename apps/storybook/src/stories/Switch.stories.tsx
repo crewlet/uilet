@@ -123,3 +123,9 @@ export const Locked: Story = {
     </BothThemes>
   ),
 };
+
+/** Locked, in the amethyst theme, night and day: the on track is its violet. */
+export const LockedAmethyst: Story = { ...Locked, globals: { palette: 'amethyst' } };
+
+/** Locked, at the comfortable control scale. */
+export const LockedComfortable: Story = { ...Locked, globals: { controlScale: 'comfortable' } };

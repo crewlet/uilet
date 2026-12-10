@@ -40,6 +40,10 @@ export const Light: Story = { render: states, globals: { theme: 'light' } };
 
 export const Dark: Story = { render: states, globals: { theme: 'dark' } };
 
+export const Amethyst: Story = { render: states, globals: { palette: 'amethyst' } };
+
+export const AmethystLight: Story = { render: states, globals: { palette: 'amethyst', theme: 'light' } };
+
 /**
  * Both sizes on the default control scale, then in a region on the
  * comfortable one: the medium field grows with it, the large one is kept.

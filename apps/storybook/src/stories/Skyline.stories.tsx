@@ -59,6 +59,9 @@ export const States: Story = {
   ),
 };
 
+/** The six places in the amethyst theme, night and day: the lit windows take its amber live state. */
+export const Amethyst: Story = { ...States, globals: { palette: 'amethyst' } };
+
 /** Forty places, the most a top bar is meant to carry. */
 export const ManyTowers: Story = {
   render: () => (
@@ -78,6 +81,9 @@ export const Chips: Story = {
     </BothThemes>
   ),
 };
+
+/** The chips at the comfortable control scale: each chip is a control step tall, so it grows with it. */
+export const ChipsComfortable: Story = { ...Chips, globals: { controlScale: 'comfortable' } };
 
 /** Auto in two boxes: towers where there is room, chips under 24rem. */
 export const Auto: Story = {

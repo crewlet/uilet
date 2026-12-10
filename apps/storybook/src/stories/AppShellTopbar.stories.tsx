@@ -152,6 +152,12 @@ export const Desktop: Story = { render: () => <Console /> };
 /** The light palette. */
 export const DesktopLight: Story = { ...Desktop, globals: { theme: 'light' } };
 
+/** The amethyst theme: one violet ground, and the live chip's dot and the lit windows in its amber. */
+export const DesktopAmethyst: Story = { ...Desktop, globals: { palette: 'amethyst' } };
+
+/** The amethyst theme by day. */
+export const DesktopAmethystLight: Story = { ...Desktop, globals: { palette: 'amethyst', theme: 'light' } };
+
 /** A place's page: a strip under the bar, and an ask field docked at the foot that the page keeps room for. */
 export const WithStripAndFoot: Story = { render: () => <Console place="birch" strip foot /> };
 
@@ -183,6 +189,13 @@ export const PhoneLight: Story = {
   render: () => <Console place="birch" strip foot />,
   parameters: { viewport: { options: PHONE } },
   globals: { viewport: { value: 'phone' }, theme: 'light' },
+};
+
+/** A phone in the amethyst theme. */
+export const PhoneAmethyst: Story = {
+  render: () => <Console foot />,
+  parameters: { viewport: { options: PHONE } },
+  globals: { viewport: { value: 'phone' }, palette: 'amethyst' },
 };
 
 /** A phone at the comfortable scale. */

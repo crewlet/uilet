@@ -148,3 +148,15 @@ export const SkylineLitPhone: Story = {
   parameters: { viewport: { options: PHONE } },
   globals: { viewport: { value: 'phone' } },
 };
+
+/** The unlit city in the amethyst theme. */
+export const SkylineAmethyst: Story = { ...Skyline, globals: { palette: 'amethyst' } };
+
+/** The lit city in the amethyst theme: its live state is amber, so the windows light in amber. */
+export const SkylineLitAmethyst: Story = { ...SkylineLit, globals: { palette: 'amethyst' } };
+
+/** The lit city in the amethyst theme by day. */
+export const SkylineLitAmethystLight: Story = { ...SkylineLit, globals: { palette: 'amethyst', theme: 'light' } };
+
+/** The sign-in form at the comfortable control scale, over the unlit city. */
+export const SkylineComfortable: Story = { ...Skyline, globals: { controlScale: 'comfortable' } };

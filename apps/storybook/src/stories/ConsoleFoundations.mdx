@@ -1,0 +1,157 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Foundations from './ConsoleFoundations.stories';
+
+<Meta of={Foundations} name="Overview" />
+
+# Console and sign-in foundations
+
+What a console or a sign-in page opts into: a named palette, a comfortable control scale, a live state and role slots, values for mail, a script that applies the stored mode before the first paint, and the primitives and modifiers those pages are drawn with. Everything here is additive. An application that sets none of it draws exactly what it drew before.
+
+## See a story in each mode, theme and scale
+
+Every story can be seen in each combination from the toolbar, with no story of its own:
+
+- **Mode** pins light or dark, or follows the system (`data-theme` on the root).
+- **Theme** picks a named palette, Amethyst among them (`data-palette` on the root).
+- **Control scale** switches between the default steps and the comfortable scale (`data-control-scale` on the root).
+- **Density** scales spacing and sizes, as before.
+
+A story that draws light and dark side by side draws both in the theme the toolbar picks. Stories named Light, Dark, Amethyst or Comfortable pin one of these, so a link to them always opens the same way.
+
+## The amethyst palette
+
+`amethyst` is a named palette for consoles and sign-in pages. The kit's default and every other theme are unchanged: a page is painted in amethyst only when its root asks for it.
+
+- Violet night and day grounds. The frame sits a step under the sheet and the card on it, and the row hairline divides them.
+- Violet marks what a person does: the primary action, the focus ring, a selection and a decision that waits on them.
+- Amber is the live state (below). The working state keeps its blue.
+- Its own field, overlay and disabled grounds, through the role slots.
+
+Import its sheet after the default palettes (or `css/themes/all` for every theme), and set the attribute on the document root. `data-theme` keeps choosing light or dark, and removing `data-palette` returns to the default.
+
+```ts
+import '@crewlethq/tokens/css';
+import '@crewlethq/tokens/css/themes';
+import '@crewlethq/tokens/css/themes/amethyst';
+```
+
+```html
+<html data-palette="amethyst">
+```
+
+It is listed in `themeRegistry`, so a picker built on the registry, such as [ThemeGallery](?path=/story/ui-themegallery--with-preview), offers it. The tokens package's palette suite holds it to the same contrast floors as every theme, in both modes and every state.
+
+## The control scale
+
+The comfortable scale gives controls more height and their words more size, for an interface that is read more than it is scanned. Nothing changes until a page opts in.
+
+- The small control step goes from 26px to 28px and the medium one from 30px to 36px. The large step, a sign-in form's fields and buttons, stays at 44px.
+- The body, a control's words and a field's label go to 14px (from 13px, 13px and 11px).
+- Gaps, padding and rows stay where the density puts them. Section labels, eyebrows, column heads and keycaps keep their small size.
+- A provider's branded sign-in button keeps the height its provider fixes.
+
+Import `@crewlethq/tokens/css/control-scale` after `@crewlethq/tokens/css`, then opt in on the whole document or on one region:
+
+```html
+<html data-control-scale="comfortable">
+<section class="crewlet-control-scale-comfortable">
+```
+
+The root attribute also moves the body's size. A region moves only what reads a role, so give it `font-size: var(--font-size-body)` if the text it inherits should follow.
+
+<Canvas of={Foundations.ControlScale} />
+
+## The live state
+
+The live state means work running right now. It is the one state that glows, so a reader finds what is moving on a page at a glance. Keep it for that: a count of running work, the present moment of an activity track, a place with work under way. Something that waits on the reader takes the accent, and the kit's other states (success, warning, danger, info) keep their own colours.
+
+- `--color-feedback-live-ink`: its words.
+- `--color-feedback-live-line`: its mark, a dot, a bar or an edge.
+- `--color-feedback-live-soft`: the ground behind a live badge.
+- `--color-feedback-live-glow`: the light a live mark casts, as a shadow colour (`box-shadow: 0 0 8px var(--color-feedback-live-glow)`).
+
+The default theme draws it as the working blue, so nothing changes there; amethyst draws it amber. The primitives that draw it are `StatusDot tone="live"`, `StatChip dot="live"`, the present bar of `ActivityTrack`, the lit windows of `Skyline` and the lit sign-in backdrop. Whatever moves with it, a pulse or windows coming on, is still under reduced motion.
+
+## The role slots
+
+Slots a palette can set apart from the step a component used to read, so a theme can repaint a field, an overlay or a control that is on without any component changing. The default theme, and every theme that shipped before them, writes each slot as an alias of that step.
+
+- `--color-surface-field`: a text field's and a select's ground.
+- `--color-surface-overlay` and `--shadow-overlay`: a dialog's, a menu's and a popover's ground, and its lift.
+- `--color-surface-disabled` and `--color-text-disabled`: the ground and the words of a control that cannot be used.
+- `--color-feedback-neutral`: a state mark with no state in it, such as idle or queued.
+- `--color-border-subtle`: the hairline between rows.
+- `--color-brand-accent-line`: the accent as a line (a current row, a selected ring, an outline button's edge), and `--color-brand-accent-ink-soft`: a link's underline.
+- `--color-control-on`: a switch that is on, a checked box.
+- `--color-meter-track`: a meter's unfilled length; `--color-skeleton` and `--color-skeleton-sheen`: a loading placeholder.
+- `--font-size-body`, `--font-size-control`, `--font-size-label` and `--font-line-height-control`: the type roles the control scale moves.
+
+<Canvas of={Foundations.LiveStateAndRoleSlots} />
+
+## The mail values
+
+HTML mail cannot read a custom property or the page's theme, so every palette's values for mail ship as plain opaque colours, light and dark:
+
+- `@crewlethq/tokens/mail` exports them typed, as `mail[id].light` and `mail[id].dark`.
+- `@crewlethq/tokens/mail/<id>.json` carries the same values for a renderer in any language, one file per palette, named by its `data-palette` value (`crewlet` for the default).
+
+Each mode has twelve keys: `ground`, `card`, `panel`, `text`, `text_secondary`, `text_tertiary`, `rule`, `accent`, `button_label`, `link`, `track` and `mark`. The button's label and the link are held to the same contrast floors as the page's text.
+
+The product mark ships as a PNG for mail, at 1x and 2x on a transparent ground (`@crewlethq/icons/mail/crewlet-mark@2x.png`, drawn at 32 by 32). Serve it from the sending application's own host.
+
+```ts
+import { mail } from '@crewlethq/tokens/mail';
+
+const { accent, button_label } = mail.amethyst.light;
+```
+
+<Canvas of={Foundations.MailValues} />
+
+## The theme boot script
+
+`@crewlethq/tokens/boot/theme` applies the reader's stored mode to the root before the first paint, so a reader who chose light or dark never sees a frame of the other. Serve the file as one of the application's own assets and load it as a classic, blocking script in the head, before the stylesheets, naming the key the application stores the choice under:
+
+```html
+<script src="/theme-boot.js" data-storage-key="my-app-theme"></script>
+```
+
+- It writes a stored `light` or `dark` as `data-theme` and removes the attribute for `system`. With nothing stored, or storage refused, it leaves the document as it was served.
+- It sets nothing but `data-theme`: a page in a named palette writes `data-palette` in the markup it serves.
+- It makes no request, and as an external file it runs under a Content-Security-Policy that allows the page's own scripts, with no hash or nonce.
+
+## The primitives
+
+Each is additive, and every story follows the toolbar.
+
+### Sign-in
+
+- **`ProviderButton brand="provider"`**: each provider's own sign-in branding, in the page's mode. Stories: [branded light](?path=/story/ui-providerbutton--branded-light), [branded dark](?path=/story/ui-providerbutton--branded-dark), [amethyst](?path=/story/ui-providerbutton--amethyst), [amethyst by day](?path=/story/ui-providerbutton--amethyst-light), [comfortable](?path=/story/ui-providerbutton--comfortable).
+- **`AuthLayout backdrop="skyline"`** and **`lit`**: a decorative row of towers along the foot of a sign-in page, static markup with no script, hidden from assistive technology; its lit windows take the live state. Stories: [unlit](?path=/story/ui-authlayout--skyline), [lit](?path=/story/ui-authlayout--skyline-lit), [lit, amethyst](?path=/story/ui-authlayout--skyline-lit-amethyst), [lit, amethyst by day](?path=/story/ui-authlayout--skyline-lit-amethyst-light), [comfortable](?path=/story/ui-authlayout--skyline-comfortable), [phone](?path=/story/ui-authlayout--skyline-phone).
+- **`CodeField`**: a one-time code, six cells under one text input, with markup that works without script. Stories: [states](?path=/story/ui-codefield--states), [amethyst](?path=/story/ui-codefield--amethyst), [amethyst by day](?path=/story/ui-codefield--amethyst-light), [comfortable](?path=/story/ui-codefield--comfortable), [phone](?path=/story/ui-codefield--phone).
+
+### The console's shell
+
+- **`AppShell variant="topbar"`**, **`AppShell.Topbar`**'s slots and **`AppShell.AccountButton`**: a shell whose bar is the navigation, with a strip under it, one ground and a docked `foot` (`onFootReserveChange` tells a toast stack its height). Stories: [desktop](?path=/story/ui-appshelltopbar--desktop), [amethyst](?path=/story/ui-appshelltopbar--desktop-amethyst), [amethyst by day](?path=/story/ui-appshelltopbar--desktop-amethyst-light), [comfortable](?path=/story/ui-appshelltopbar--comfortable), [phone](?path=/story/ui-appshelltopbar--phone), [phone, amethyst](?path=/story/ui-appshelltopbar--phone-amethyst), [toasts above the foot](?path=/story/ui-appshelltopbar--toasts-above-the-foot).
+- **`Skyline`**: places drawn as towers, lit by their live work, with a chip strip as its narrow form. Stories: [states](?path=/story/ui-skyline--states), [amethyst](?path=/story/ui-skyline--amethyst), [chips](?path=/story/ui-skyline--chips), [chips, comfortable](?path=/story/ui-skyline--chips-comfortable).
+- **`StatChip`** and **`StatusDot tone="live"`**: a count and its word, with a dot, that filters or navigates. Stories: [states](?path=/story/ui-statchip--states), [amethyst](?path=/story/ui-statchip--amethyst), [comfortable](?path=/story/ui-statchip--comfortable).
+- **`AskDock`**: an ask bar docked at the foot of the page, with a panel of results, suggestions or a proposal, and a mode that holds changes (`held`) while the field still asks. Stories: [open](?path=/story/ui-askdock--open-with-sections), [with a proposal](?path=/story/ui-askdock--with-proposal), [changes held](?path=/story/ui-askdock--changes-held), [changes held, amethyst](?path=/story/ui-askdock--changes-held-amethyst), [in the shell, amethyst](?path=/story/ui-askdock--in-app-shell-amethyst), [in the shell, amethyst by day](?path=/story/ui-askdock--in-app-shell-amethyst-light), [comfortable](?path=/story/ui-askdock--comfortable).
+
+### Charts
+
+- **`ActivityTrack`**: work over a fixed window, its present bar in the live state. Stories: [a day and a week](?path=/story/ui-charts--track), [light and dark](?path=/story/ui-charts--track-both-modes), [amethyst, light and dark](?path=/story/ui-charts--track-both-modes-amethyst).
+- **`TimeSeries`** forecasts (`threshold`, `projection`, `today`, `crossing`) and **`Histogram`** bar states (`today`, `future`). Stories: [forecast](?path=/story/ui-charts--forecast), [amethyst](?path=/story/ui-charts--forecast-amethyst), [amethyst by day](?path=/story/ui-charts--forecast-amethyst-light).
+
+### Decisions and plans
+
+- **`ApprovalCard`**: a change that waits for approval, with its rows, choices and waiting state. Stories: [ready](?path=/story/ui-approvalcard--limit-raise), [waiting](?path=/story/ui-approvalcard--waiting-on-payment-page), [amethyst](?path=/story/ui-approvalcard--amethyst), [amethyst by day](?path=/story/ui-approvalcard--amethyst-light), [comfortable](?path=/story/ui-approvalcard--comfortable), [inside an ask dock](?path=/story/ui-approvalcard--inside-ask-dock).
+- **`PricingSteps`**: plans as steps that rise, the current one marked and a wanted feature highlighted. Stories: [both modes](?path=/story/ui-pricingsteps--default), [amethyst](?path=/story/ui-pricingsteps--amethyst), [amethyst by day](?path=/story/ui-pricingsteps--amethyst-light), [comfortable](?path=/story/ui-pricingsteps--comfortable), [phone](?path=/story/ui-pricingsteps--phone).
+- **`SecretReveal`**: a secret shown once, with Copy and Done. Stories: [basic](?path=/story/ui-secretreveal--basic), [both modes](?path=/story/ui-secretreveal--in-both-themes-narrow), [amethyst](?path=/story/ui-secretreveal--in-amethyst-narrow), [comfortable](?path=/story/ui-secretreveal--comfortable).
+- **`StepCount`**: where a run stands, inline in a row. Stories: [states](?path=/story/ui-stepcount--states), [amethyst](?path=/story/ui-stepcount--states-amethyst).
+
+### Modifiers
+
+- **`EntityList`** items take `pill` and `flagged`, and **`SettingsList.Row`** takes `tile` and `flagged`. Stories: [list rows](?path=/story/ui-entitylist--sessions-with-a-pill-and-a-flag), [list rows, amethyst](?path=/story/ui-entitylist--sessions-with-a-pill-and-a-flag-amethyst), [settings rows](?path=/story/ui-settingslist--tiles-and-a-flag), [settings rows, amethyst](?path=/story/ui-settingslist--tiles-and-a-flag-amethyst).
+- **`Switch locked`**: a setting fixed where it stands, with its reason. Stories: [locked](?path=/story/ui-switch--locked), [amethyst](?path=/story/ui-switch--locked-amethyst), [comfortable](?path=/story/ui-switch--locked-comfortable).
+- **`Timeline marker="dot"`**: a plain feed. Stories: [a feed](?path=/story/ui-timeline--a-feed), [amethyst](?path=/story/ui-timeline--a-feed-amethyst).
+- **`Text`** status tones and `dateTime`. Stories: [status tones](?path=/story/ui-text--status-tones), [amethyst](?path=/story/ui-text--status-tones-amethyst).
+- **`DataGrid`** and **`TreeGrid`** take `loadingMore`: Load more spins and takes no press while the next page is on its way. Story: [loading more pages](?path=/story/ui-datagrid--loading-more-pages).

@@ -3,7 +3,7 @@ import '@crewlethq/tokens/css';
 import '@crewlethq/tokens/css/themes';
 import '@crewlethq/tokens/css/themes/all';
 import '@crewlethq/tokens/css/density';
-// Opt-in only: a story asks for the comfortable control scale with its class or attribute.
+// Opt-in only: the Control scale toolbar sets its attribute, and a story may scope it to a region with its class.
 import '@crewlethq/tokens/css/control-scale';
 import '@crewlethq/tokens/css/fonts';
 import '@crewlethq/tokens/css/base';
@@ -21,6 +21,7 @@ import { defaultCrewletDark } from './themes';
 
 type ThemeName = 'system' | 'dark' | 'light';
 type DensityName = 'normal' | 'compact' | 'comfortable';
+type ControlScaleName = 'default' | 'comfortable';
 
 /**
  * Paints the chosen palette on <html>, which is the contract
@@ -51,6 +52,16 @@ function applyPalette(palette: unknown) {
 function applyDensity(density: DensityName) {
   if (density === 'normal') document.documentElement.removeAttribute('data-density');
   else document.documentElement.setAttribute('data-density', density);
+}
+
+/**
+ * And for the control scale, which is opt-in: the default steps are the
+ * absence of data-control-scale, and comfortable is the attribute an
+ * application sets on its root (@crewlethq/tokens/css/control-scale).
+ */
+function applyControlScale(scale: ControlScaleName) {
+  if (scale === 'comfortable') document.documentElement.setAttribute('data-control-scale', 'comfortable');
+  else document.documentElement.removeAttribute('data-control-scale');
 }
 
 const preview: Preview = {
@@ -90,17 +101,31 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    controlScale: {
+      name: 'Control scale',
+      description: 'The opt-in comfortable scale: taller controls and larger words, set on the root as an application sets it.',
+      toolbar: {
+        icon: 'ruler',
+        items: [
+          { value: 'default', title: 'Default scale' },
+          { value: 'comfortable', title: 'Comfortable scale' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: 'dark',
     palette: DEFAULT_THEME_ID,
     density: 'normal',
+    controlScale: 'default',
   },
   decorators: [
     (Story, context) => {
       applyTheme((context.globals.theme as ThemeName) ?? 'dark');
       applyPalette(context.globals.palette);
       applyDensity((context.globals.density as DensityName) ?? 'normal');
+      applyControlScale((context.globals.controlScale as ControlScaleName) ?? 'default');
       return Story(context);
     },
   ],

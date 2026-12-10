@@ -39,6 +39,9 @@ export const States: Story = {
   ),
 };
 
+/** The amethyst theme, night and day: the live dot in its amber, the pressed ground and the attention count in its violet. */
+export const Amethyst: Story = { ...States, globals: { palette: 'amethyst' } };
+
 /** The small step, for a toolbar or a row. */
 export const Small: Story = {
   render: () => (

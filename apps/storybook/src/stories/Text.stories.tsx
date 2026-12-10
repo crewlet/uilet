@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tag, Text, type TextVariant } from '@crewlethq/ui';
+import { BothThemes } from '../BothThemes';
 
 const meta: Meta<typeof Text> = {
   title: 'UI/Text',
@@ -167,16 +168,21 @@ export const InheritInASentence: Story = {
   ),
 };
 
-/** A status's own ink, for words that report one. The words still say the status. */
+/** A status's own ink, for words that report one, in both modes. The words still say the status. */
 export const StatusTones: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
-      <Text tone="success">Paid</Text>
-      <Text tone="warning">Expires in 3 days</Text>
-      <Text tone="danger">Payment failed</Text>
-      <Text as="time" dateTime="2026-03-03" variant="caption">
-        3 Mar 2026
-      </Text>
-    </div>
+    <BothThemes>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
+        <Text tone="success">Paid</Text>
+        <Text tone="warning">Expires in 3 days</Text>
+        <Text tone="danger">Payment failed</Text>
+        <Text as="time" dateTime="2026-03-03" variant="caption">
+          3 Mar 2026
+        </Text>
+      </div>
+    </BothThemes>
   ),
 };
+
+/** The status tones in the amethyst theme, night and day. */
+export const StatusTonesAmethyst: Story = { ...StatusTones, globals: { palette: 'amethyst' } };

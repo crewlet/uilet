@@ -48,3 +48,9 @@ export const InBothThemesNarrow: Story = {
     </BothThemes>
   ),
 };
+
+/** The same in the amethyst theme, night and day. */
+export const InAmethystNarrow: Story = { ...InBothThemesNarrow, globals: { palette: 'amethyst' } };
+
+/** The comfortable control scale: Copy and Done grow with the control steps. */
+export const Comfortable: Story = { ...Basic, globals: { controlScale: 'comfortable' } };

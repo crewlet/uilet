@@ -66,3 +66,29 @@ export const BrandedLight: Story = { render: branded, globals: { theme: 'light' 
 
 /** On a dark page: Google's dark button, and GitHub's mark in white (black on a light page). */
 export const BrandedDark: Story = { render: branded, globals: { theme: 'dark' } };
+
+const kitAndBranded = () => (
+  <div style={stack}>
+    <ProviderButton provider="google" />
+    <ProviderButton provider="github" />
+    <ProviderButton provider="google" brand="provider" />
+    <ProviderButton provider="github" brand="provider" />
+  </div>
+);
+
+/**
+ * The amethyst theme: the kit's buttons take its accent and edges, and the
+ * branded ones keep each provider's own colours. Those follow the page's mode
+ * on the root, so each mode is a story of its own rather than a side-by-side
+ * panel.
+ */
+export const Amethyst: Story = { render: kitAndBranded, globals: { palette: 'amethyst', theme: 'dark' } };
+
+/** The amethyst theme by day: Google's light button, and GitHub's mark in black. */
+export const AmethystLight: Story = { render: kitAndBranded, globals: { palette: 'amethyst', theme: 'light' } };
+
+/**
+ * The comfortable control scale: the kit's buttons grow with the medium
+ * control step, and the branded ones keep the height each provider fixes.
+ */
+export const Comfortable: Story = { render: kitAndBranded, globals: { controlScale: 'comfortable' } };
