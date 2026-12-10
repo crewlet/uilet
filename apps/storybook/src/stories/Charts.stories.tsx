@@ -829,3 +829,97 @@ export const TrackAmethyst: Story = {
   render: trackPage,
   globals: { palette: 'amethyst' },
 };
+
+/*
+ * THE FORECAST. A month's spend against a limit: the line is what was spent,
+ * the dash where it is expected to go from today, and the point where that
+ * reaches the limit. Money is the caller's to format; the chart never does.
+ */
+const forecastStart = Date.UTC(2026, 3, 1);
+const forecastEnd = forecastStart + 29 * day;
+const forecastToday = forecastStart + 12 * day;
+const money = (value: number) =>
+  value.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const monthDay = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const spentSoFar = (rate: number) =>
+  Array.from({ length: 13 }, (_, index) => ({ t: forecastStart + index * day, v: Math.round(index * rate * (1 + (index % 3) * 0.04)) }));
+
+const ForecastMonth = ({ rate, limit }: { rate: number; limit: number }) => {
+  const points = spentSoFar(rate);
+  const last = points[points.length - 1]!;
+  return (
+    <TimeSeries
+      label="Spend this month"
+      from={forecastStart}
+      to={forecastEnd}
+      series={[{ id: 'spend', name: 'Spend', points }]}
+      legend="none"
+      format={money}
+      formatTime={monthDay}
+      threshold={{ value: limit, label: 'Limit' }}
+      projection={{ from: last.t, points: [{ t: forecastEnd, v: Math.round((last.v / 12) * 29) }], label: 'Expected' }}
+      today={{ at: forecastToday, label: 'Today' }}
+      crossing={{ label: (at) => `Reaches the limit on ${monthDay(at)}` }}
+    />
+  );
+};
+
+/* Hours each day of a month, recorded up to today and still to come after it. */
+const hoursDays = Array.from({ length: 30 }, (_, index) => ({
+  t: forecastStart + index * day,
+  v: index > 12 ? 0 : [6, 8, 3, 0, 7, 9, 5, 6, 2, 0, 8, 7, 4][index]!,
+  state: index === 12 ? ('today' as const) : index > 12 ? ('future' as const) : ('default' as const),
+}));
+
+const forecastPage = () => (
+  <div style={{ padding: 20, display: 'grid', gap: 'var(--spacing-5)' }}>
+    <Frame
+      title="Over the limit by the end of the month"
+      hint="The limit is a labelled line in the warning tone, the dash is where spend is expected to go from today, and the point marks where it reaches the limit. The plot's name says all four."
+    >
+      <ForecastMonth rate={18} limit={400} />
+    </Frame>
+    <Frame title="Under the limit" hint="The projection stays under the line, so no crossing is drawn or said.">
+      <ForecastMonth rate={6} limit={400} />
+    </Frame>
+    <Frame
+      title="Hours each day"
+      hint="Today, still filling, is drawn in the accent; the days still to come are quiet floors that leave the scale. Each bar's name says which, in the caller's words."
+    >
+      <Histogram
+        bars={hoursDays}
+        label="Hours each day this month"
+        summary={`${hoursDays.reduce((sum, bar) => sum + bar.v, 0)} hours so far this month`}
+        formatTitle={(bar) =>
+          bar.state === 'future'
+            ? `${monthDay(bar.t)}: still to come`
+            : `${monthDay(bar.t)}: ${bar.v} hours${bar.state === 'today' ? ' so far' : ''}`
+        }
+        formatTick={(bar) => (bar.state === 'today' ? 'Today' : monthDay(bar.t))}
+      />
+    </Frame>
+  </div>
+);
+
+export const Forecast: Story = {
+  name: 'Forecast / Limit, projection and days to come',
+  render: forecastPage,
+};
+
+export const ForecastLight: Story = {
+  name: 'Forecast / Light',
+  render: forecastPage,
+  globals: { theme: 'light' },
+};
+
+export const ForecastDark: Story = {
+  name: 'Forecast / Dark',
+  render: forecastPage,
+  globals: { theme: 'dark' },
+};
+
+export const ForecastAmethyst: Story = {
+  name: 'Forecast / Amethyst',
+  render: forecastPage,
+  globals: { palette: 'amethyst' },
+};

@@ -21,7 +21,16 @@ export type {
 export { Histogram, histogramTicks } from './Histogram.js';
 export type { HistogramBar, HistogramProps } from './Histogram.js';
 export { TimeSeries, Sparkline } from './TimeSeries.js';
-export type { Series, SeriesPoint, SparklineProps, TimeSeriesProps } from './TimeSeries.js';
+export type {
+  Series,
+  SeriesPoint,
+  SparklineProps,
+  TimeSeriesCrossing,
+  TimeSeriesProjection,
+  TimeSeriesProps,
+  TimeSeriesRule,
+  TimeSeriesThreshold,
+} from './TimeSeries.js';
 export { StackedColumns, niceScale } from './StackedColumns.js';
 export type {
   StackedColumnsBucket,

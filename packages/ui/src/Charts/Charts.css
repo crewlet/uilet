@@ -1164,6 +1164,83 @@
 }
 
 /*
+ * THE FORECAST. A threshold is a solid hairline in the warning tone, a level
+ * read against rather than data; the projection is the dash, in a quiet ink,
+ * because it is expected rather than recorded; a rule for today is a hairline
+ * in the strong border; the crossing is a point in the danger tone, cut out of
+ * the ground as the series' points are.
+ */
+.crewlet-time-series__threshold {
+  stroke: var(--color-feedback-warning);
+  stroke-width: 1;
+}
+
+.crewlet-time-series__projection {
+  fill: none;
+  stroke: var(--color-text-tertiary);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: butt;
+}
+
+.crewlet-time-series__today {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.crewlet-time-series__crossing {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-feedback-danger);
+  box-shadow: 0 0 0 2px var(--crewlet-spark-ground, var(--color-surface-subtle));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/*
+ * The forecast's words stand over the plot, beside the mark they name: a
+ * step off it, above or below a level, after or before an instant.
+ */
+.crewlet-time-series__word {
+  position: absolute;
+  font-size: var(--font-size-2xs);
+  line-height: var(--font-line-height-normal);
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  --crewlet-time-series-word-x: 0%;
+  --crewlet-time-series-word-y: 0%;
+  transform: translate(var(--crewlet-time-series-word-x), var(--crewlet-time-series-word-y));
+}
+
+.crewlet-time-series__word--above {
+  --crewlet-time-series-word-y: calc(-100% - var(--spacing-1));
+}
+
+.crewlet-time-series__word--below {
+  --crewlet-time-series-word-y: var(--spacing-1);
+}
+
+.crewlet-time-series__word--after {
+  --crewlet-time-series-word-x: var(--spacing-1);
+}
+
+.crewlet-time-series__word--before {
+  --crewlet-time-series-word-x: calc(-100% - var(--spacing-1));
+}
+
+.crewlet-time-series__word--threshold {
+  color: var(--color-feedback-warning-ink);
+}
+
+.crewlet-time-series__word--crossing {
+  color: var(--color-feedback-danger-ink);
+}
+
+/*
  * The window's two ends and its peak, under the plot: the scale, as words.
  * The ends hold their words whole and the range between them gives way, so a
  * narrow chart never runs one into another; under 18rem the range leaves the
@@ -1395,6 +1472,19 @@ button.crewlet-histogram__bar:focus-visible > .crewlet-histogram__fill {
 button.crewlet-histogram__bar[data-empty]:hover > .crewlet-histogram__fill,
 button.crewlet-histogram__bar[data-empty]:focus-visible > .crewlet-histogram__fill {
   background: var(--color-border-strong-hover);
+}
+
+/*
+ * A BUCKET AGAINST NOW. Today, still filling, is drawn in the accent, which
+ * means where the reader is; a bucket still to come is a floor in the default
+ * border, a step quieter than a recorded zero, because nothing is recorded yet.
+ */
+.crewlet-histogram__bar[data-state='today'] > .crewlet-histogram__fill {
+  background: var(--color-brand-accent);
+}
+
+.crewlet-histogram__bar[data-state='future'] > .crewlet-histogram__fill {
+  background: var(--color-border-default);
 }
 
 /*

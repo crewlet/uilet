@@ -553,6 +553,16 @@ Everything here is additive: a shell with no new prop draws the markup and the l
 
 Stories: `AppShellTopbar` (Desktop, Desktop Light, With Strip And Foot, With Strip And Foot Light, Comfortable, Phone, Phone Light, Phone Comfortable) and `StatChip` (States, Small, Comfortable).
 
+## Added: forecasts on the charts
+
+### A level, a projection, a rule for today and a crossing on a time series, and days still to come on a histogram
+
+Everything here is additive: a chart given none of the new props draws the markup it drew before.
+
+**`TimeSeries` takes a forecast**, each part optional: `threshold` (`{ value, label }`) is a solid hairline in the warning tone with its words and value at the plot's end; `projection` (`{ from?, points, label }`) is a dashed line in a quiet ink, leaving from the first series' point at `from` where it has one; `today` (`{ at, label }`) is a hairline rule in the strong border with its words at the top; `crossing` (`{ at?, label }`) is a point in the danger tone on the threshold's line, at `at` or, left out, where the projection first reaches the threshold from under it, and `label` may be a function of that instant. The plot stretches to hold a threshold or projection outside the data while the scale under it still reads the data's peak. Every part adds a clause to the plot's accessible name, and the words drawn over the plot are hidden from assistive technology so nothing is said twice; a caller's `summary` receives the same facts (`threshold`, `projection` with its end point, `today` and the resolved `crossing`). Values are read out by `format` and instants by `formatTime`, so money stays the caller's to format. Types: `TimeSeriesThreshold`, `TimeSeriesProjection`, `TimeSeriesRule`, `TimeSeriesCrossing`.
+
+**`HistogramBar` takes `state`**: `today` draws the bar in the accent, and `future` draws a floor in the default border with no height of its own, leaving the scale; `default` unless named. The bar's own sentence (`formatTitle`) says which, in the caller's words. Stories: `Charts` Forecast (Light, Dark, Amethyst).
+
 ## Changes in 0.208.0
 
 ### An organization admin layout: a dark rail, a page that names itself, settings rows and a search band

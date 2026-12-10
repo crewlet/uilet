@@ -23,6 +23,43 @@ export interface Series {
   color?: string;
 }
 
+/** A level the series is read against, such as a limit: a line across the plot under its own words. */
+export interface TimeSeriesThreshold {
+  value: number;
+  /** The level's name, the caller's words: "Limit". Its value is read out by `format` beside it. */
+  label: string;
+}
+
+/** Where a series is expected to go: a dashed line from a point on it to the points given. */
+export interface TimeSeriesProjection {
+  /**
+   * The instant it leaves from, read off the first series: its point there is
+   * the projection's first. Left out, the projection starts at its own first point.
+   */
+  from?: number;
+  /** The projected points, oldest first. */
+  points: readonly SeriesPoint[];
+  /** What the projection is, the caller's words: "Expected by the end of the month". */
+  label: string;
+}
+
+/** An instant marked by a rule across the plot, such as now. */
+export interface TimeSeriesRule {
+  at: number;
+  /** The rule's words, drawn at its top: "Today". */
+  label: string;
+}
+
+/**
+ * Where the projection reaches the threshold, marked by a point on the
+ * threshold's line. Left without `at`, the instant is found on the projection.
+ */
+export interface TimeSeriesCrossing {
+  at?: number;
+  /** Its words, given the instant: (at) => `Reaches the limit on ${day(at)}`. */
+  label: string | ((at: number) => string);
+}
+
 export interface TimeSeriesProps {
   series: readonly Series[];
   /** The window the chart draws, epoch milliseconds. */
@@ -45,7 +82,28 @@ export interface TimeSeriesProps {
    * default names the window and each series' peak, which is what the shape
    * shows.
    */
-  summary?: (facts: { from: number; to: number; peak: number; series: { name: string; peak: number }[] }) => string;
+  summary?: (facts: {
+    from: number;
+    to: number;
+    peak: number;
+    series: { name: string; peak: number }[];
+    /** The forecast's facts, where the chart was given them; the crossing's instant is resolved. */
+    threshold?: TimeSeriesThreshold;
+    projection?: { label: string; end: SeriesPoint };
+    today?: TimeSeriesRule;
+    crossing?: { at: number; label: string };
+  }) => string;
+  /**
+   * A level to read the series against, drawn as a line in the warning tone
+   * with its words and value at the plot's end. The scale stretches to hold it.
+   */
+  threshold?: TimeSeriesThreshold;
+  /** Where a series is expected to go, drawn dashed in a quiet tone. The scale stretches to hold it. */
+  projection?: TimeSeriesProjection;
+  /** A rule across the plot at one instant, such as today, with its words at the top. */
+  today?: TimeSeriesRule;
+  /** The point where the projection reaches the threshold: see the type. Drawn only with a threshold. */
+  crossing?: TimeSeriesCrossing;
   /**
    * Where the legend goes: `below`, the default, under the scale, or `none`
    * for a screen that names the series somewhere the chart cannot reach, such
@@ -106,6 +164,10 @@ export function TimeSeries({
   emptyLabel = 'Nothing recorded in this window',
   loading = false,
   loadingLabel,
+  threshold,
+  projection,
+  today,
+  crossing,
   className,
 }: TimeSeriesProps) {
   const id = useId();
@@ -138,11 +200,19 @@ export function TimeSeries({
    */
   const low = Math.min(0, ...series.flatMap((one) => one.points.map((point) => point.v)));
   /*
+   * A THRESHOLD OR A PROJECTION OUTSIDE THE DATA STRETCHES THE PLOT, never
+   * the words: the scale under it still reads the data's own peak and low.
+   */
+  const projected = projectionPoints(projection, series[0]);
+  const marks = [...projected.map((point) => point.v), ...(threshold ? [threshold.value] : [])];
+  const top = Math.max(peak, ...marks);
+  const bottom = Math.min(low, ...marks);
+  /*
    * A WINDOW OF ONE INSTANT is drawn at the middle of the plot. Over a span
    * of nothing, every point stood on the plot's left edge, half outside it.
    */
   const x = (at: number) => (span > 0 ? ((at - from) / span) * width : width / 2);
-  const y = (value: number) => head + ((peak - value) / (peak - low)) * (plot - head - footer);
+  const y = (value: number) => head + ((top - value) / (top - bottom)) * (plot - head - footer);
   const zero = y(0);
 
   /*
@@ -165,9 +235,38 @@ export function TimeSeries({
     hover.point(nearest);
   };
 
+  /*
+   * THE FORECAST IS SAID AS WELL AS DRAWN: the threshold, where the projection
+   * ends, the rule and the crossing each add a clause to the plot's name, so a
+   * reader who cannot see a dash or a point is told what it marks.
+   */
+  const end = projected[projected.length - 1];
+  const crossAt = threshold && crossing ? (crossing.at ?? crossingOf(projected, threshold.value)) : undefined;
+  const crossed =
+    crossing && crossAt != null
+      ? { at: crossAt, label: typeof crossing.label === 'function' ? crossing.label(crossAt) : crossing.label }
+      : undefined;
+  const forecast = {
+    ...(threshold ? { threshold } : {}),
+    ...(projection && end ? { projection: { label: projection.label, end } } : {}),
+    ...(today ? { today } : {}),
+    ...(crossed ? { crossing: crossed } : {}),
+  };
   const sentence = summary
-    ? summary({ from, to, peak, series: series.map((one, index) => ({ name: one.name, peak: peaks[index] ?? 0 })) })
-    : `${label}. ${formatTime(from)} to ${formatTime(to)}, peak ${format(peak)}${low < 0 ? `, low ${format(low)}` : ''}.`;
+    ? summary({
+        from,
+        to,
+        peak,
+        series: series.map((one, index) => ({ name: one.name, peak: peaks[index] ?? 0 })),
+        ...forecast,
+      })
+    : [
+        `${label}. ${formatTime(from)} to ${formatTime(to)}, peak ${format(peak)}${low < 0 ? `, low ${format(low)}` : ''}.`,
+        ...(threshold ? [`${threshold.label}: ${format(threshold.value)}.`] : []),
+        ...(projection && end ? [`${projection.label}: ${format(end.v)}.`] : []),
+        ...(today ? [`${today.label}: ${formatTime(today.at)}.`] : []),
+        ...(crossed ? [`${crossed.label}.`] : []),
+      ].join(' ');
 
   /*
    * NOTHING TO DRAW IS SAID, NOT DRAWN. A plot of no points was an empty grid
@@ -238,7 +337,7 @@ export function TimeSeries({
           onPointerMove={onPointerMove}
         >
           {[0.25, 0.5, 0.75, 1].map((fraction) => {
-            const at = y(low + (peak - low) * fraction);
+            const at = y(bottom + (top - bottom) * fraction);
             return (
               <line
                 key={fraction}
@@ -251,7 +350,7 @@ export function TimeSeries({
               />
             );
           })}
-          {low < 0 ? (
+          {bottom < 0 ? (
             <line
               className="crewlet-chart__grid-line"
               x1={0}
@@ -262,6 +361,26 @@ export function TimeSeries({
             />
           ) : null}
           <line className="crewlet-chart__axis-line" x1={0} x2={width} y1={zero} y2={zero} vectorEffect="non-scaling-stroke" />
+          {today ? (
+            <line
+              className="crewlet-time-series__today"
+              x1={x(today.at)}
+              x2={x(today.at)}
+              y1={0}
+              y2={plot - footer}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
+          {threshold ? (
+            <line
+              className="crewlet-time-series__threshold"
+              x1={0}
+              x2={width}
+              y1={y(threshold.value)}
+              y2={y(threshold.value)}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
           {series.map((one, index) => {
             const color = colorOf(one, index);
             const points = [...one.points].sort((a, b) => a.t - b.t);
@@ -292,6 +411,13 @@ export function TimeSeries({
               </g>
             );
           })}
+          {projected.length > 1 ? (
+            <polyline
+              className="crewlet-time-series__projection"
+              points={projected.map((point) => `${x(point.t).toFixed(2)},${y(point.v).toFixed(2)}`).join(' ')}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
           {reading != null && (
             <line
               className="crewlet-chart__crosshair"
@@ -317,6 +443,7 @@ export function TimeSeries({
             }
           />
         ))}
+        {forecastWords({ x: (at) => x(at) / width, y: (value) => y(value) / plot, format, threshold, end, projection, today, crossed })}
         <ChartTooltip
           open={reading != null}
           anchor={reading == null ? undefined : { start: x(reading) / width }}
@@ -348,6 +475,127 @@ export function TimeSeries({
         />
       ) : null}
     </figure>
+  );
+}
+
+/**
+ * The projection's points: the first series' point at `from`, where it has
+ * one, then the projected points after it, in order.
+ */
+function projectionPoints(projection: TimeSeriesProjection | undefined, first: Series | undefined): SeriesPoint[] {
+  if (!projection) return [];
+  const points = [...projection.points].sort((a, b) => a.t - b.t);
+  const start = projection.from == null ? undefined : first?.points.find((point) => point.t === projection.from);
+  return start ? [start, ...points.filter((point) => point.t > start.t)] : points;
+}
+
+/**
+ * The first instant a projection reaches a level from under it, between the
+ * two points either side; none where it never does or starts at or over it.
+ */
+function crossingOf(points: readonly SeriesPoint[], level: number): number | undefined {
+  for (let index = 1; index < points.length; index += 1) {
+    const a = points[index - 1]!;
+    const b = points[index]!;
+    if (a.v < level && b.v >= level) return a.t + ((level - a.v) / (b.v - a.v)) * (b.t - a.t);
+  }
+  return undefined;
+}
+
+/** A fraction of the plot as a CSS percentage. */
+const percent = (fraction: number) => `${(fraction * 100).toFixed(3)}%`;
+
+/**
+ * The forecast's words over the plot, and the crossing's point. They are its
+ * own elements rather than SVG text, which the stretched plot would distort,
+ * and hidden from assistive technology: the plot's name says each of them.
+ *
+ * THE THRESHOLD'S WORDS AND THE PROJECTION'S END STAND ON OPPOSITE SIDES of
+ * the threshold's line, so the two never cover each other at the plot's end;
+ * a rule or crossing past 70% of the width carries its words on its left.
+ */
+function forecastWords({
+  x,
+  y,
+  format,
+  threshold,
+  end,
+  projection,
+  today,
+  crossed,
+}: {
+  x: (at: number) => number;
+  y: (value: number) => number;
+  format: (value: number) => string;
+  threshold: TimeSeriesThreshold | undefined;
+  end: SeriesPoint | undefined;
+  projection: TimeSeriesProjection | undefined;
+  today: TimeSeriesRule | undefined;
+  crossed: { at: number; label: string } | undefined;
+}) {
+  const endAbove = threshold != null && end != null && end.v > threshold.value;
+  const thresholdAbove = threshold != null && !endAbove && y(threshold.value) > 0.2;
+  const side = (at: number) => (x(at) > 0.7 ? 'crewlet-time-series__word--before' : 'crewlet-time-series__word--after');
+  return (
+    <>
+      {threshold ? (
+        <span
+          className={cx(
+            'crewlet-time-series__word',
+            'crewlet-time-series__word--threshold',
+            thresholdAbove ? 'crewlet-time-series__word--above' : 'crewlet-time-series__word--below',
+          )}
+          aria-hidden
+          style={{ right: 0, top: percent(y(threshold.value)) }}
+        >
+          {threshold.label} {format(threshold.value)}
+        </span>
+      ) : null}
+      {projection && end ? (
+        <span
+          className={cx(
+            'crewlet-time-series__word',
+            'crewlet-time-series__word--projection',
+            side(end.t),
+            endAbove || threshold == null ? 'crewlet-time-series__word--above' : 'crewlet-time-series__word--below',
+          )}
+          aria-hidden
+          style={{ left: percent(x(end.t)), top: percent(y(end.v)) }}
+        >
+          {projection.label} {format(end.v)}
+        </span>
+      ) : null}
+      {today ? (
+        <span
+          className={cx('crewlet-time-series__word', 'crewlet-time-series__word--today', side(today.at))}
+          aria-hidden
+          style={{ left: percent(x(today.at)), top: 0 }}
+        >
+          {today.label}
+        </span>
+      ) : null}
+      {threshold && crossed ? (
+        <>
+          <span
+            className="crewlet-time-series__crossing"
+            aria-hidden
+            style={{ left: percent(x(crossed.at)), top: percent(y(threshold.value)) }}
+          />
+          <span
+            className={cx(
+              'crewlet-time-series__word',
+              'crewlet-time-series__word--crossing',
+              side(crossed.at),
+              thresholdAbove ? 'crewlet-time-series__word--below' : 'crewlet-time-series__word--above',
+            )}
+            aria-hidden
+            style={{ left: percent(x(crossed.at)), top: percent(y(threshold.value)) }}
+          >
+            {crossed.label}
+          </span>
+        </>
+      ) : null}
+    </>
   );
 }
 
