@@ -106,6 +106,19 @@
 }
 
 /*
+ * WHAT SPANS THE GRID WIDENS NO COLUMN. Its words would count toward a column
+ * floored at its content, and the note of what the width dropped then widened
+ * that column until one more dropped. With no width of its own, each of these
+ * wraps or is cut inside the columns the values set.
+ */
+.crewlet-data-grid__band-head,
+.crewlet-data-grid__band-foot,
+.crewlet-data-grid__subrow-cell,
+.crewlet-data-grid__foot-group {
+  contain: inline-size;
+}
+
+/*
  * The head: a floor at the row height (density shrinks the padding, not the
  * label), on the raised ground, sticky at the application's offset.
  */
