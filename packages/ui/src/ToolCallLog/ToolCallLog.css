@@ -1,7 +1,8 @@
 /*
  * ToolCallLog: an agent's run as rows in a well, a code block's surface. Tool
  * rows are a status mark, the tool, its key argument in mono and a duration;
- * the agent's own words read as sans narration between them.
+ * the agent's own words read as sans narration between them, and another
+ * speaker's the same way under their name.
  */
 
 .crewlet-tool-call-log {
@@ -75,7 +76,8 @@
 }
 
 .crewlet-tool-call-log__call,
-.crewlet-tool-call-log__group {
+.crewlet-tool-call-log__group,
+.crewlet-tool-call-log__heard {
   --crewlet-tool-call-log-gutter: calc(14px + var(--spacing-2));
 
   display: flex;
@@ -264,6 +266,39 @@
   color: var(--color-text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Another speaker: a speech mark where a call has its status, the name where it
+   has its tool, and under them the words, the narration's own class, with the
+   narration's room above and below. */
+.crewlet-tool-call-log__heard {
+  padding-block: var(--spacing-1);
+}
+
+.crewlet-tool-call-log__from {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  margin: 0;
+  font-size: var(--font-size-compact);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-line-height-snug);
+  color: var(--color-text-primary);
+}
+
+.crewlet-tool-call-log__from-mark {
+  flex: none;
+  height: calc(var(--font-size-compact) * var(--font-line-height-snug));
+}
+
+.crewlet-tool-call-log__from-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.crewlet-tool-call-log__heard > .crewlet-tool-call-log__say {
+  margin: 0;
+  margin-inline-start: var(--crewlet-tool-call-log-gutter);
 }
 
 .crewlet-tool-call-log__note {

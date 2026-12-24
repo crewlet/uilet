@@ -1,6 +1,6 @@
 /**
- * An agent's run as rows: narration apart from calls, each call's status in
- * words, its duration, a long input a click away, runs of like calls folded,
+ * An agent's run as rows: narration apart from calls, what others said under
+ * their names, each call's status in words, its duration, a long input a click away, runs of like calls folded,
  * and a copy action only where there is text to copy.
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -37,6 +37,25 @@ test('draws narration, calls and notes as distinct rows inside a named log', () 
   expect(within(log).getByText('Crewlet · Get work item').className).toContain('crewlet-tool-call-log__tool');
   const note = within(log).getByText('The run ended: out of budget').closest('p')!;
   expect(note.className).toContain('crewlet-tool-call-log__note--danger');
+});
+
+test("draws another speaker's words under their name, set as the agent's own and never as a note", () => {
+  const words = 'Agreed. I will keep a file while any export names it.\n\nI will add a case for that too.';
+  const { container } = render(
+    <ToolCallLog
+      label="Log"
+      entries={[
+        { kind: 'say', key: 's', text: 'I will ask first.' },
+        { kind: 'heard', key: 'h', from: 'Platform Engineer', text: words },
+      ]}
+    />,
+  );
+  const heard = container.querySelector<HTMLElement>('.crewlet-tool-call-log__heard')!;
+  expect(heard.textContent).toBe(`Platform Engineer${words}`);
+  expect(heard.querySelector('.crewlet-tool-call-log__say')!.textContent).toBe(words);
+  // The agent's own words carry no name, so the name says whose the others are.
+  expect(screen.getByText('I will ask first.').closest('.crewlet-tool-call-log__heard')).toBeNull();
+  expect(container.querySelector('.crewlet-tool-call-log__note')).toBeNull();
 });
 
 test("says each call's status in words, and its duration where known", () => {
@@ -116,9 +135,16 @@ test('a group runs while any member runs, and shows no total until every member 
   expect(group.querySelector('.crewlet-tool-call-log__duration')).toBeNull();
 });
 
-test('narration between like calls breaks the run, and a group key can join different labels', () => {
+test('words between like calls break the run, whoever said them, and a group key can join different labels', () => {
   const { container, rerender } = render(
     <ToolCallLog label="Log" entries={[call('a'), call('b'), { kind: 'say', key: 's', text: 'Now the tests.' }, call('c')]} />,
+  );
+  expect(container.querySelector('.crewlet-tool-call-log__group')).toBeNull();
+  rerender(
+    <ToolCallLog
+      label="Log"
+      entries={[call('a'), call('b'), { kind: 'heard', key: 'h', from: 'Code Reviewer', text: 'Read the tests too.' }, call('c')]}
+    />,
   );
   expect(container.querySelector('.crewlet-tool-call-log__group')).toBeNull();
   rerender(
@@ -189,7 +215,12 @@ test('durations read at the scale they are', () => {
 
 test('has no axe violations, open and folded', async () => {
   const { container } = render(
-    <ToolCallLog label="Live output" copyText="x" live entries={[...RUN, call('g1'), call('g2'), call('g3')]} />,
+    <ToolCallLog
+      label="Live output"
+      copyText="x"
+      live
+      entries={[...RUN, call('g1'), call('g2'), call('g3'), { kind: 'heard', key: 'h', from: 'Code Reviewer', text: 'Go ahead.' }]}
+    />,
   );
   fireEvent.click(screen.getByRole('button', { name: '3 more lines' }));
   const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });

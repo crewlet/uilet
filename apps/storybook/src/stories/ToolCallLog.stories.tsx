@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { ToolCallLog, type ToolCallLogEntry } from '@crewlethq/ui';
 
 /**
- * An agent's run as a reader follows it: narration in the body face, each tool
- * call as a row with its key argument and result, runs of like calls folded,
- * long inputs a click away. While live it follows the end, and a reader who
- * scrolls up gets a Jump to latest pill.
+ * An agent's run as a reader follows it: narration in the body face, what
+ * others said the same way under their names, each tool call as a row with its
+ * key argument and result, runs of like calls folded, long inputs a click away.
+ * While live it follows the end, and a reader who scrolls up gets a Jump to
+ * latest pill.
  */
 const meta: Meta<typeof ToolCallLog> = {
   title: 'UI/ToolCallLog',
@@ -57,6 +58,22 @@ export const Finished: Story = {
 /** A live run: the last call still running, the log busy and following the end. */
 export const Live: Story = {
   args: { label: 'Live output', entries: RUN, live: true, caption: 'read 3s ago', copyText: 'the transcript as text' },
+};
+
+/** A run in a meeting: what each of the others said, under their name, beside the agent's own words and calls. */
+export const InAMeeting: Story = {
+  args: {
+    label: 'What the executor did',
+    entries: [
+      { kind: 'say', key: 's1', text: 'I will ask the Platform Engineer before I change this.' },
+      { kind: 'call', key: 'c1', tool: 'Crewlet · Call meet', detail: 'The cleanup deletes every file older than a day. Two of them are still read by the export.', status: 'ok', durationMs: 412 },
+      { kind: 'call', key: 'c2', tool: 'Crewlet · Wait in meet', status: 'ok', durationMs: 236_000 },
+      { kind: 'heard', key: 'h1', from: 'Platform Engineer', text: 'Agreed. I will keep a file while any export names it.\n\nI will add a case for that too.' },
+      { kind: 'heard', key: 'h2', from: 'Chief Engineer', text: 'Keep the day as it is; the export finishes within an hour.' },
+      { kind: 'call', key: 'c3', tool: 'Bash', detail: 'go test ./internal/cleanup/', status: 'ok', durationMs: 8100 },
+      { kind: 'say', key: 's2', text: 'The tests pass with both files kept. Closing the meeting.' },
+    ],
+  },
 };
 
 /** A run that ended badly, with a gap the reader is told about. */

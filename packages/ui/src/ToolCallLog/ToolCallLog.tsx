@@ -6,6 +6,7 @@ import {
   CircleCheckGlyph,
   CircleDashedGlyph,
   CircleXGlyph,
+  MessageSquareGlyph,
   TriangleAlertGlyph,
 } from '@crewlethq/icons/glyphs';
 import { ChatThread } from '../ChatThread/index.js';
@@ -46,6 +47,15 @@ export interface ToolCallLogSay {
   text: string;
 }
 
+/** Somebody else's words that reached the run: a colleague's in a meeting, a person's answer. */
+export interface ToolCallLogHeard {
+  kind: 'heard';
+  key: string;
+  /** Who said them, as a reader knows them: "Platform Engineer". */
+  from: string;
+  text: string;
+}
+
 /** A line the host adds about the run: a gap, a note handed to it, how it ended. */
 export interface ToolCallLogNote {
   kind: 'note';
@@ -54,7 +64,7 @@ export interface ToolCallLogNote {
   tone?: 'neutral' | 'warning' | 'danger' | undefined;
 }
 
-export type ToolCallLogEntry = ToolCallLogCall | ToolCallLogSay | ToolCallLogNote;
+export type ToolCallLogEntry = ToolCallLogCall | ToolCallLogSay | ToolCallLogHeard | ToolCallLogNote;
 
 export interface ToolCallLogLabels {
   /** The toggle that opens an input with lines past the first. */
@@ -159,9 +169,10 @@ export function toolCallRows(entries: readonly ToolCallLogEntry[], groupAt: numb
 }
 
 /**
- * An agent's run as a reader follows it: its narration, each tool call as a
- * row with its key argument and result, runs of like calls folded, and long
- * inputs a click away. Follows the end while the reader is there.
+ * An agent's run as a reader follows it: its narration, what others said to
+ * it under their names, each tool call as a row with its key argument and
+ * result, runs of like calls folded, and long inputs a click away. Follows
+ * the end while the reader is there.
  */
 export function ToolCallLog({
   entries,
@@ -216,6 +227,7 @@ export function ToolCallLog({
 function EntryRow({ entry, labels }: { entry: ToolCallLogEntry; labels: ToolCallLogLabels }) {
   if (entry.kind === 'call') return <CallRow call={entry} labels={labels} />;
   if (entry.kind === 'say') return <p className="crewlet-tool-call-log__say">{entry.text}</p>;
+  if (entry.kind === 'heard') return <HeardRow heard={entry} />;
   const tone = entry.tone ?? 'neutral';
   return (
     <p className={cx('crewlet-tool-call-log__note', `crewlet-tool-call-log__note--${tone}`)}>
@@ -226,6 +238,21 @@ function EntryRow({ entry, labels }: { entry: ToolCallLogEntry; labels: ToolCall
       )}
       <span className="crewlet-tool-call-log__note-text">{entry.text}</span>
     </p>
+  );
+}
+
+/** Another speaker's words, set as the agent's own are: the name over them is what says whose they are. */
+function HeardRow({ heard }: { heard: ToolCallLogHeard }) {
+  return (
+    <div className="crewlet-tool-call-log__heard">
+      <p className="crewlet-tool-call-log__from">
+        <span className="crewlet-tool-call-log__mark crewlet-tool-call-log__from-mark" aria-hidden="true">
+          <MessageSquareGlyph size="sm" />
+        </span>
+        <span className="crewlet-tool-call-log__from-name">{heard.from}</span>
+      </p>
+      <p className="crewlet-tool-call-log__say">{heard.text}</p>
+    </div>
   );
 }
 

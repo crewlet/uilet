@@ -1,7 +1,8 @@
 /**
  * A tool-call log in a real layout: it grows with its rows up to its bound and
  * then scrolls inside, in a plain block parent; at a phone's width nothing in
- * it scrolls sideways; and a focused toggle's ring is not clipped by the log.
+ * it scrolls sideways; another speaker's words are set as the agent's own; and
+ * a focused toggle's ring is not clipped by the log.
  */
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
@@ -34,6 +35,14 @@ async function mount(node: ReactNode, width: number): Promise<HTMLElement> {
 const LONG = `cd /tmp && gh pr view 131 -R example/route-cache-worker --json ${'state,mergedAt,headRefName,'.repeat(6)}commits`;
 const PATH = `/home/user/workspace/${'route-cache-worker-'.repeat(6)}CollectionDetail.jsx`;
 
+/** Another speaker, their name and their words each longer than a phone is wide. */
+const HEARD: ToolCallLogEntry = {
+  kind: 'heard',
+  key: 'h',
+  from: `Senior Platform Engineer for ${'reliability-'.repeat(8)}exports`,
+  text: `Keep ${PATH} as it is.`,
+};
+
 const entries = (n: number): ToolCallLogEntry[] => [
   { kind: 'say', key: 's', text: `All 363 pass. Now checking ${PATH} against the base without the change.` },
   { kind: 'call', key: 'long', tool: 'Bash', detail: LONG, input: `${LONG}\n${'echo done\n'.repeat(4)}`, status: 'ok', durationMs: 2210 },
@@ -64,7 +73,7 @@ test('in a plain block parent it grows with its rows, then scrolls inside its bo
 
 test('at a phone width nothing scrolls sideways, and a long detail is cut on one line', async () => {
   await page.viewport(390, 844);
-  const at = await mount(<ToolCallLog label="Live output" entries={entries(4)} copyText="x" live caption="read 3s ago on node-1" />, 358);
+  const at = await mount(<ToolCallLog label="Live output" entries={[HEARD, ...entries(4)]} copyText="x" live caption="read 3s ago on node-1" />, 358);
   const log = at.querySelector<HTMLElement>('[role="log"]')!;
   expect(log.scrollWidth).toBeLessThanOrEqual(log.clientWidth);
   expect(at.scrollWidth).toBeLessThanOrEqual(358);
@@ -74,6 +83,36 @@ test('at a phone width nothing scrolls sideways, and a long detail is cut on one
   const detail = at.querySelector<HTMLElement>('.crewlet-tool-call-log__detail')!;
   expect(detail.scrollWidth).toBeGreaterThan(detail.clientWidth);
   expect(detail.getBoundingClientRect().height).toBeLessThan(24);
+});
+
+test("another speaker's words are set as the agent's own, under a name that starts where a tool's does", async () => {
+  await page.viewport(1280, 900);
+  const at = await mount(
+    <ToolCallLog
+      label="Live output"
+      entries={[
+        { kind: 'say', key: 's', text: 'I will ask first.' },
+        { kind: 'call', key: 'c', tool: 'Bash', detail: 'go test ./...', status: 'ok', durationMs: 12 },
+        { kind: 'heard', key: 'h', from: 'Platform Engineer', text: 'Agreed.\n\nI will add a case for that too.' },
+      ]}
+    />,
+    720,
+  );
+  const heard = at.querySelector<HTMLElement>('.crewlet-tool-call-log__heard')!;
+  const words = heard.querySelector<HTMLElement>('.crewlet-tool-call-log__say')!;
+  const own = [...at.querySelectorAll<HTMLElement>('.crewlet-tool-call-log__say')].find((el) => !heard.contains(el))!;
+  for (const property of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color'] as const) {
+    expect(getComputedStyle(words)[property], property).toBe(getComputedStyle(own)[property]);
+  }
+  // Each stands off the rows around it by the same room.
+  expect(getComputedStyle(heard).paddingTop).toBe(getComputedStyle(own).marginTop);
+  // The blank line in what was said stands: three lines, not one.
+  expect(words.getBoundingClientRect().height).toBeGreaterThan(own.getBoundingClientRect().height * 2.5);
+  const tool = at.querySelector<HTMLElement>('.crewlet-tool-call-log__tool')!.getBoundingClientRect().left;
+  const name = heard.querySelector<HTMLElement>('.crewlet-tool-call-log__from-name')!.getBoundingClientRect();
+  expect(name.left).toBeCloseTo(tool, 0);
+  expect(words.getBoundingClientRect().left).toBeCloseTo(tool, 0);
+  expect(words.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.bottom);
 });
 
 test("a focused toggle's ring stands inside the log's view, not clipped by it", async () => {
