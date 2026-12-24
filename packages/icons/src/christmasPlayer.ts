@@ -55,11 +55,16 @@ export function perform(svg: SVGSVGElement, { entrance, opening, delay }: Perfor
     drawn = next;
   };
 
+  /** Whether the stylesheet lets it move: it does not for a reader who asked for less motion. */
+  const moves = () => getComputedStyle(svg).getPropertyValue(MOTION).trim() !== '0';
+
   const idle = () => {
     const [least, most] = BLINKS;
     timer = window.setTimeout(blink, least + Math.random() * (most - least));
   };
   const blink = () => {
+    // The reader may have asked for less motion since the last one.
+    if (!moves()) return;
     const from = performance.now();
     const step = (now: number) => {
       const u = Math.min(1, (now - from) / BLINK);
@@ -72,16 +77,13 @@ export function perform(svg: SVGSVGElement, { entrance, opening, delay }: Perfor
   };
 
   const tick = (now: number) => {
-    // A page that was hidden or slow goes on from where it was.
-    at += Math.min(0.05, last ? (now - last) / 1000 : 0);
+    // A page that was hidden or slow goes on from where it was. A reader who asks for less motion meanwhile gets the end at once.
+    at = moves() ? at + Math.min(0.05, last ? (now - last) / 1000 : 0) : lengthOf(clips);
     last = now;
     draw();
     if (at < lengthOf(clips)) frame = requestAnimationFrame(tick);
     else idle();
   };
-
-  /** Whether the stylesheet lets it move: it does not for a reader who asked for less motion. */
-  const moves = () => getComputedStyle(svg).getPropertyValue(MOTION).trim() !== '0';
 
   /** The room the window leaves to the left of Crewlet and above the ground. */
   const measure = () => {
@@ -114,8 +116,10 @@ export function perform(svg: SVGSVGElement, { entrance, opening, delay }: Perfor
   };
 
   if (opening && moves()) {
-    // Nothing answers the pointer until the entrance has begun.
+    // The entrance's first frame, which clears what an earlier showing left. Nothing answers the pointer until it has begun.
+    clips = [entrance, 'snow'];
     at = 0;
+    draw();
     timer = window.setTimeout(() => play([entrance, 'snow'], 'snow'), delay * 1000);
   } else {
     draw();

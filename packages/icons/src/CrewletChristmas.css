@@ -1,81 +1,68 @@
 /*
- * Crewlet at Christmas. The colours are properties, so a surface can retint
- * the season without redrawing it, and the snow is a shade deeper on a light
- * ground, where white would not show.
+ * Crewlet at Christmas. A surface retints the season, or stills it, with the
+ * properties read here (--crewlet-christmas-snow and the rest), set on the
+ * mark or on anything around it. The snow's own colours are a shade deeper on
+ * a light ground, where white would not show.
  */
 
 .crewlet-christmas {
-  --crewlet-christmas-snow: #eef0ff;
-  --crewlet-christmas-shade: #bfc4f0;
-  --crewlet-christmas-ice: #a9b0ff;
-  --crewlet-christmas-felt: #e8465a;
-  --crewlet-christmas-fold: #bb2f45;
-  --crewlet-christmas-carrot: #f3a23b;
-  --crewlet-christmas-twig: #97826f;
-  --crewlet-christmas-coal: #14141c;
-  /* Read by the component: 0 shows each scene's finished picture. */
-  --crewlet-christmas-motion: 1;
-  color: var(--color-brand-mark, #7c56ff);
+  --crewlet-christmas-own-snow: #eef0ff;
+  --crewlet-christmas-own-shade: #bfc4f0;
+  --crewlet-christmas-own-ice: #a9b0ff;
   overflow: visible;
-  pointer-events: none;
 }
 
 :root[data-theme='light'] .crewlet-christmas {
-  --crewlet-christmas-snow: #d9ddfa;
-  --crewlet-christmas-shade: #a9b0e6;
-  --crewlet-christmas-ice: #7f89e0;
+  --crewlet-christmas-own-snow: #d9ddfa;
+  --crewlet-christmas-own-shade: #a9b0e6;
+  --crewlet-christmas-own-ice: #7f89e0;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) .crewlet-christmas {
-    --crewlet-christmas-snow: #d9ddfa;
-    --crewlet-christmas-shade: #a9b0e6;
-    --crewlet-christmas-ice: #7f89e0;
+    --crewlet-christmas-own-snow: #d9ddfa;
+    --crewlet-christmas-own-shade: #a9b0e6;
+    --crewlet-christmas-own-ice: #7f89e0;
   }
 }
 
-/* Coming up from behind an edge, it is hidden below the line its feet stand on. */
-.crewlet-christmas--rise {
-  clip-path: inset(-400% -100% 13.83% -300%);
-}
-
 .crewlet-christmas__snow {
-  fill: var(--crewlet-christmas-snow);
+  fill: var(--crewlet-christmas-snow, var(--crewlet-christmas-own-snow));
 }
 
 .crewlet-christmas__shade {
-  fill: var(--crewlet-christmas-shade);
+  fill: var(--crewlet-christmas-shade, var(--crewlet-christmas-own-shade));
 }
 
 .crewlet-christmas__ice {
-  fill: var(--crewlet-christmas-ice);
+  fill: var(--crewlet-christmas-ice, var(--crewlet-christmas-own-ice));
 }
 
 .crewlet-christmas__felt {
-  fill: var(--crewlet-christmas-felt);
+  fill: var(--crewlet-christmas-felt, #e8465a);
 }
 
 .crewlet-christmas__fold {
-  fill: var(--crewlet-christmas-fold);
+  fill: var(--crewlet-christmas-fold, #bb2f45);
 }
 
 .crewlet-christmas__carrot {
-  fill: var(--crewlet-christmas-carrot);
+  fill: var(--crewlet-christmas-carrot, #f3a23b);
 }
 
 .crewlet-christmas__coal {
-  fill: var(--crewlet-christmas-coal);
+  fill: var(--crewlet-christmas-coal, #14141c);
 }
 
 .crewlet-christmas__twig,
 .crewlet-christmas__blade,
 .crewlet-christmas__line {
   fill: none;
-  stroke: var(--crewlet-christmas-ice);
+  stroke: var(--crewlet-christmas-ice, var(--crewlet-christmas-own-ice));
 }
 
 .crewlet-christmas__twig {
-  stroke: var(--crewlet-christmas-twig);
+  stroke: var(--crewlet-christmas-twig, #97826f);
   stroke-width: 1.5;
   stroke-linecap: square;
 }
@@ -89,9 +76,16 @@
   stroke-dasharray: 26 3 12 3 5 4 2 5;
 }
 
-/* In a link or a button the control takes the pointer, so the snowman beside the mark adds nothing to it. */
+/*
+ * The mark's box answers the pointer as CrewletIcon's does, so a link round it
+ * is whole. What is drawn past the box answers only where the mark stands
+ * alone: in a link or a button it would add to the control's area.
+ */
+.crewlet-christmas > g {
+  pointer-events: none;
+}
+
 .crewlet-christmas__hit {
-  fill: transparent;
   pointer-events: all;
 }
 
@@ -99,6 +93,7 @@
   pointer-events: none;
 }
 
+/* Read by the component: 0 shows each scene's finished picture. Set on the mark, so no surface undoes a reader's choice. */
 @media (prefers-reduced-motion: reduce) {
   .crewlet-christmas {
     --crewlet-christmas-motion: 0;

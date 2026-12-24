@@ -138,7 +138,10 @@ export const FULL_ROOM: Room = { glide: 1, air: 1 };
 
 /** What the scenes take to the left of Crewlet's middle and above the ground, with nothing of their reach and with all of it. */
 const REACH = { left: [31, 117.5], above: [52, 77.5] } as const;
-const share = (has: number, [none, all]: readonly [number, number]) => Math.min(1, Math.max(0.3, (has - none) / (all - none)));
+/** What stays free at the window's edge. */
+const MARGIN = 5;
+const share = (has: number, [none, all]: readonly [number, number]) =>
+  Math.min(1, Math.max(0.3, (has - MARGIN - none) / (all - none)));
 
 /** The reach that fits the space there is. */
 export const roomFor = (left: number, above: number): Room => ({

@@ -1,7 +1,7 @@
-import { useId, useLayoutEffect, useRef, useState, type SVGProps } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type SVGProps } from 'react';
 
 import './CrewletChristmas.css';
-import { CHIPS, ON_SCENE, SCENE } from './christmasDrawing.js';
+import { CHIPS, FEET, ON_SCENE, SCENE } from './christmasDrawing.js';
 import { perform, type Entrance } from './christmasPlayer.js';
 import { CREWLET_MARK } from './generated/crewletMark.js';
 
@@ -17,6 +17,9 @@ export interface CrewletChristmasProps extends Omit<SVGProps<SVGSVGElement>, 'ch
   /** Seconds before the entrance. Read when it mounts. */
   delay?: number | undefined;
 }
+
+/** Before the first paint. A server has none, and there React 18 warns about a layout effect. */
+const useBeforePaint = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
 const [KEYLINE, BODY] = CREWLET_MARK.paths;
 /** The body's own outline, without the hole its visor sits in. */
@@ -46,8 +49,8 @@ const NAMES = ['trunk', 'armL', 'armR', 'legL', 'legR'] as const;
 type Cut = (typeof NAMES)[number];
 
 /** Everything the scenes use, drawn once and hidden. The player only moves it. */
-function Stage({ id, waits }: { id: string; waits: boolean }) {
-  const clip = (name: Cut | 'face') => `${id}-${name}`;
+function Stage({ id, rises, waits }: { id: string; rises: boolean; waits: boolean }) {
+  const clip = (name: Cut | 'face' | 'edge') => `${id}-${name}`;
   const cutOut = (name: Cut, edge?: string) => (
     <g clipPath={`url(#${clip(name)})`}>
       <path data-part={edge} d={KEYLINE} />
@@ -62,8 +65,13 @@ function Stage({ id, waits }: { id: string; waits: boolean }) {
     </g>
   );
   return (
-    <>
+    // The mark's own violet, as CrewletIcon draws it.
+    <g fill="#7c56ff" clipPath={rises ? `url(#${clip('edge')})` : undefined}>
       <defs>
+        {/* Coming up from behind an edge, it is hidden below the line its feet stand on. */}
+        <clipPath id={clip('edge')}>
+          <path d={`M-4000 -4000H5000V${FEET.y}H-4000Z`} />
+        </clipPath>
         {NAMES.map((name) => (
           <clipPath key={name} id={clip(name)}>
             <path d={CUTS[name]} />
@@ -138,9 +146,9 @@ function Stage({ id, waits }: { id: string; waits: boolean }) {
         {Array.from({ length: CHIPS }, (_, i) => (
           <path key={i} data-part={`chip${i}`} d={LUMP} display="none" />
         ))}
-        <rect data-part="hit" className="crewlet-christmas__hit" x="-31" y="-46" width="62" height="46" />
+        <rect data-part="hit" className="crewlet-christmas__hit" fill="none" x="-31" y="-46" width="62" height="46" />
       </g>
-    </>
+    </g>
   );
 }
 
@@ -160,9 +168,9 @@ const CrewletChristmas = ({ entrance = 'hat', opening = true, delay = 1, classNa
   const id = `crewlet-christmas-${useId().replace(/[^\w-]/g, '')}`;
   const [start] = useState({ entrance, opening, delay });
   // The same element every time: React draws the stage once and leaves it to the player.
-  const [stage] = useState(() => <Stage id={id} waits={entrance === 'rise'} />);
-  useLayoutEffect(() => (svg.current ? perform(svg.current, start) : undefined), [start]);
-  const classes = `crewlet-christmas crewlet-christmas--${start.entrance}${className === undefined ? '' : ` ${className}`}`;
+  const [stage] = useState(() => <Stage id={id} rises={entrance === 'rise'} waits={entrance === 'rise' && opening} />);
+  useBeforePaint(() => (svg.current ? perform(svg.current, start) : undefined), [start]);
+  const classes = `crewlet-christmas${className === undefined ? '' : ` ${className}`}`;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -175,7 +183,7 @@ const CrewletChristmas = ({ entrance = 'hat', opening = true, delay = 1, classNa
       ref={svg}
       className={classes}
     >
-      <g fill="currentColor">{stage}</g>
+      {stage}
     </svg>
   );
 };

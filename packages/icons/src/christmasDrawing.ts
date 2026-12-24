@@ -24,7 +24,7 @@ export const ON_SCENE = `scale(${1 / UNIT}) translate(${-FEET.x} ${-FEET.y})`;
 export const inScene = (pixels: number, scale: number) => pixels / (scale * UNIT);
 
 /** How many bits of snow and ice can be in the air at once. */
-export const CHIPS = 44;
+export const CHIPS = 22;
 
 /** The mark's face: the gap round its visor, the visor, and the two eyes. */
 const GAP = { left: 530.1, top: 290.9, right: 979.2, bottom: 530.2 };

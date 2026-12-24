@@ -47,6 +47,7 @@ describe('the mark at Christmas', () => {
 
   it('is not there yet when it is to come up from behind an edge', () => {
     assert.match(render(CrewletChristmas, { entrance: 'rise' }), /data-part="mark" display="none"/);
+    assert.match(render(CrewletChristmas, { entrance: 'rise', opening: false }), /data-part="mark" display="inline"/);
   });
 
   it('is decoration, and puts no style in the document', () => {
@@ -116,17 +117,23 @@ describe('the Christmas scenes', () => {
     }
   });
 
+  it('have a drawing for every bit of snow and ice in the air, and none to spare', () => {
+    const drawn = render(CrewletChristmas, {}).match(/data-part="chip\d+"/g).length;
+    const most = Math.max(...RUNS.flatMap((run) => framesOf(run, FULL_ROOM).map(({ pose }) => pose.chips.length)));
+    assert.equal(drawn, most);
+  });
+
   it('stay inside the room there is', () => {
     // Crewlet is 31 wide to its left and stands 52 high with its hat and skates on.
     for (const [left, above] of [
       [130, 90],
       [83, 80],
-      [70, 62],
+      [70, 66],
     ]) {
       const room = roomFor(left, above);
       for (const { t, pose } of framesOf(['don', 'skate'], room)) {
-        assert.ok(31 - pose.x <= left + 0.5, `${31 - pose.x} to the left of ${left} at ${t.toFixed(2)}`);
-        if (t > LENGTH.don) assert.ok(52 - pose.y <= above + 0.5, `${52 - pose.y} above ${above} at ${t.toFixed(2)}`);
+        assert.ok(31 - pose.x <= left - 4, `${31 - pose.x} to the left of ${left} at ${t.toFixed(2)}`);
+        if (t > LENGTH.don) assert.ok(52 - pose.y <= above - 4, `${52 - pose.y} above ${above} at ${t.toFixed(2)}`);
       }
     }
     assert.deepEqual(roomFor(1000, 1000), FULL_ROOM);

@@ -371,7 +371,7 @@ import { CrewletChristmas } from '@crewlethq/icons/christmas';
 
 | Prop | Type | Default | Purpose |
 | ---- | ---- | ------- | ------- |
-| `entrance` | `'hat' \| 'rise'` | `'hat'` | `hat`: the mark is there from the start, and the hat drops onto it. `rise`: it comes up from behind the edge its feet stand on, which is 86 percent of the way down its box. |
+| `entrance` | `'hat' \| 'rise'` | `'hat'` | `hat`: the mark is there from the start, and the hat drops onto it. `rise`: it comes up from behind the edge its feet stand on, which is 86 percent of the way down a box of the mark's own 3:2. |
 | `opening` | boolean | `true` | Plays the entrance and the first scene. `false` starts with the snowman built, for a surface that mounts it again. |
 | `delay` | number (seconds) | `1` | The wait before the entrance. |
 
@@ -381,7 +381,7 @@ All three are read when it mounts. What starts the next scene is the link or but
 
 **Load it on demand.** The entry carries the scenes and the mark and nothing else, so `import('@crewlethq/icons/christmas')` behind a check of the date costs nothing for the rest of the year.
 
-It is `aria-hidden`; whatever surrounds it carries the name. A reader who prefers reduced motion gets each scene's finished picture, and `--crewlet-christmas-motion: 0` does the same for one surface. The colours are custom properties too (`--crewlet-christmas-snow`, `-shade`, `-ice`, `-felt`, `-fold`, `-carrot`, `-twig` and `-coal`). The poses live in `src/christmasScenes.ts`, and `src/christmasDrawing.ts` turns them into the drawing.
+It is `aria-hidden`; whatever surrounds it carries the name. The opening runs for about six seconds, and at rest the mark blinks now and then. A reader who prefers reduced motion gets each scene's finished picture and no blinks, and `--crewlet-christmas-motion: 0`, set on the mark or on anything around it, does the same for one surface. The colours are custom properties too (`--crewlet-christmas-snow`, `-shade`, `-ice`, `-felt`, `-fold`, `-carrot`, `-twig` and `-coal`). The poses live in `src/christmasScenes.ts`, and `src/christmasDrawing.ts` turns them into the drawing.
 
 ### CrewletCharacter
 
