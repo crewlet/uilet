@@ -19,7 +19,7 @@ const WAIT = 1;
 const OPENING = 6.4;
 const SKATING = 5.5;
 /** A frame or two over, for a clock that counts in frames. */
-const SLACK = 0.1;
+const OVER = 0.1;
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -91,6 +91,19 @@ describe('what it draws', () => {
     for (let y = 200; y < 300; y += 1) for (let x = 400; x < 550; x += 1) expect(own(x, y), `at ${x}, ${y}`).toBe(icon(x, y));
   });
 
+  // Mutation: ids that are the same in every copy, so one is cut by the other's shapes.
+  test('shares no id with another copy on the page', () => {
+    mount(
+      <>
+        <CrewletChristmas width={72} height={48} />
+        <CrewletChristmas entrance="rise" width={72} height={48} />
+      </>,
+    );
+    const ids = [...host!.querySelectorAll('[id]')].map((element) => element.id);
+    expect(ids.length).toBeGreaterThan(8);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   // Mutation: a player that writes nothing, or a drawing that leaves its transforms empty.
   test('plays its opening: the hat lands on it, then a snowman beside it wears the hat', () => {
     mount(<CrewletChristmas width={150} height={100} />);
@@ -103,7 +116,7 @@ describe('what it draws', () => {
     play(1.5);
     expect(shows('crewlet') && !shows('mark')).toBe(true);
     expect(built()).toBe(false);
-    play(OPENING - 2.4 + SLACK);
+    play(OPENING - 2.4 + OVER);
     expect(built()).toBe(true);
     const base = rect('ball0');
     expect(base.right).toBeLessThan(rect('mark').left + 1);
@@ -147,6 +160,21 @@ describe('what it draws', () => {
 });
 
 describe('what starts the next scene', () => {
+  // Mutation: a listener that stops the click, or keeps it to itself.
+  test('leaves the click to the link: it is followed, and heard further up', () => {
+    const heard = vi.fn((event: Event) => event.defaultPrevented);
+    mount(
+      <a href="#home">
+        <CrewletChristmas width={72} height={48} opening={false} />
+      </a>,
+    );
+    host!.addEventListener('click', heard);
+    mark().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(heard).toHaveReturnedWith(false);
+    play(SKATING + OVER);
+    expect(onSkates()).toBe(true);
+  });
+
   // Mutation: no listener on the control, or a scene that starts under a pointer passing by.
   test('is a mouse that rests on the link round it, and not one that passes over', async () => {
     mount(
@@ -161,7 +189,7 @@ describe('what starts the next scene', () => {
     play(1);
     expect(built()).toBe(true);
     await userEvent.hover(link);
-    play(0.3 + SKATING + SLACK);
+    play(0.3 + SKATING + OVER);
     expect(onSkates()).toBe(true);
   });
 
@@ -177,10 +205,10 @@ describe('what starts the next scene', () => {
     play(2);
     expect(rect('crewlet').left).toBeLessThan(mark().getBoundingClientRect().left - 10);
     button.click();
-    play(SKATING - 2 + SLACK);
+    play(SKATING - 2 + OVER);
     expect(onSkates()).toBe(true);
     button.click();
-    play(0.58 + 5.4 + SLACK);
+    play(0.58 + 5.4 + OVER);
     expect(built()).toBe(true);
   });
 
@@ -208,7 +236,7 @@ describe('what starts the next scene', () => {
     const snowman = rect('snowman');
     expect(document.elementFromPoint(snowman.left + 6, snowman.bottom - 6)).toBe(part('hit'));
     part('hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    play(SKATING + SLACK);
+    play(SKATING + OVER);
     expect(onSkates()).toBe(true);
   });
 });
@@ -269,13 +297,13 @@ describe('what stills it', () => {
       </Activity>
     );
     mount(shown('visible'));
-    play(WAIT + OPENING + SLACK);
+    play(WAIT + OPENING + OVER);
     expect(built()).toBe(true);
     draw(<div>{shown('hidden')}</div>);
     expect(vi.getTimerCount()).toBe(0);
     draw(<div>{shown('visible')}</div>);
     expect(shows('mark') && !shows('snowman')).toBe(true);
-    play(WAIT + OPENING + SLACK);
+    play(WAIT + OPENING + OVER);
     expect(built()).toBe(true);
   });
 });

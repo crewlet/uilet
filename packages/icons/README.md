@@ -371,7 +371,7 @@ import { CrewletChristmas } from '@crewlethq/icons/christmas';
 
 | Prop | Type | Default | Purpose |
 | ---- | ---- | ------- | ------- |
-| `entrance` | `'hat' \| 'rise'` | `'hat'` | `hat`: the mark is there from the start, and the hat drops onto it. `rise`: it comes up from behind the edge its feet stand on, which is 86 percent of the way down a box of the mark's own 3:2. |
+| `entrance` | `'hat' \| 'rise'` | `'hat'` | `hat`: the mark is there from the start, and the hat drops onto it. `rise`: it comes up from behind the edge its feet stand on, which is 86 percent of the way down a box of the mark's own 3:2. Nothing is ever drawn below that edge, the outline under its feet included. |
 | `opening` | boolean | `true` | Plays the entrance and the first scene. `false` starts with the snowman built, for a surface that mounts it again. |
 | `delay` | number (seconds) | `1` | The wait before the entrance. |
 

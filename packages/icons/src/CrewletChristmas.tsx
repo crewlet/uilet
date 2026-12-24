@@ -68,7 +68,7 @@ function Stage({ id, rises, waits }: { id: string; rises: boolean; waits: boolea
     // The mark's own violet, as CrewletIcon draws it.
     <g fill="#7c56ff" clipPath={rises ? `url(#${clip('edge')})` : undefined}>
       <defs>
-        {/* Coming up from behind an edge, it is hidden below the line its feet stand on. */}
+        {/* Nothing is drawn below the edge it comes up from, and the outline under its feet stays off what it stands on. */}
         <clipPath id={clip('edge')}>
           <path d={`M-4000 -4000H5000V${FEET.y}H-4000Z`} />
         </clipPath>
