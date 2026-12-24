@@ -11,6 +11,7 @@ All three are React components compiled from SVG files that ship in the package;
 | Vendor marks | `@crewlethq/icons` | `<VendorMark vendor="slack" />` |
 | Signature illustrations | `@crewlethq/icons` | `<AgentReading />`, `<Icon name="AgentReading" />` |
 | The Crewlet character | `@crewlethq/icons` | `<CrewletFigure motion="wave" />` |
+| The Crewlet mark at Christmas | `@crewlethq/icons/christmas` | `<CrewletChristmas width={30} height={20} />` |
 | The thirty agent characters | `@crewlethq/icons/characters` | `<CrewletCharacter character="hexlet" />` |
 | Product marks | `@crewlethq/icons/product-mark` (also the root) | `<ProductMark product="assistant" />` |
 | The Google Analytics logo, as files | `@crewlethq/icons/attribution/google-analytics/*` | `<img src={onLight} alt="" />` in a link |
@@ -356,6 +357,32 @@ import { CrewletFigure } from '@crewlethq/icons';
 
 The figure is sized in `em` like the icons (set `font-size` or pass `width` and `height`) and is `aria-hidden`; give the surrounding element an accessible name when the figure carries meaning. Every motion stops when the user prefers reduced motion. The geometry lives in `src/crewletParts.ts` and the motions in `src/CrewletFigure.css`, which the component imports.
 
+### CrewletChristmas
+
+`CrewletChristmas` is the Crewlet mark for the Christmas season. It takes the place of `CrewletIcon` in the same box, and it is that mark until it plays: a Santa hat drops onto it, and it builds a snowman and gives it the hat. The next time it skates, and then it builds again.
+
+```tsx
+import { CrewletChristmas } from '@crewlethq/icons/christmas';
+
+<a href="/" aria-label="Crewlet home">
+  <CrewletChristmas width={30} height={20} />
+</a>
+```
+
+| Prop | Type | Default | Purpose |
+| ---- | ---- | ------- | ------- |
+| `entrance` | `'hat' \| 'rise'` | `'hat'` | `hat`: the mark is there from the start, and the hat drops onto it. `rise`: it comes up from behind the edge its feet stand on, which is 86 percent of the way down a box of the mark's own 3:2. Nothing is ever drawn below that edge, the outline under its feet included. |
+| `opening` | boolean | `true` | Plays the entrance and the first scene. `false` starts with the snowman built, for a surface that mounts it again. |
+| `delay` | number (seconds) | `1` | The wait before the entrance. |
+
+All three are read when it mounts. What starts the next scene is the link or button it stands in, or the drawing itself outside one: resting a mouse on it, or a click or tap.
+
+**Leave it room.** The scenes are drawn outside the box and never move the layout. They need two thirds of the box's width to the left of it for the snowman, and skate further and fly higher where the window leaves space for that. Nothing around it may clip its overflow.
+
+**Load it on demand.** The entry carries the scenes and the mark and nothing else, so `import('@crewlethq/icons/christmas')` behind a check of the date costs nothing for the rest of the year.
+
+It is `aria-hidden`; whatever surrounds it carries the name. The opening runs for about six seconds, and at rest the mark blinks now and then. A reader who prefers reduced motion gets each scene's finished picture and no blinks, and `--crewlet-christmas-motion: 0`, set on the mark or on anything around it, does the same for one surface. The colours are custom properties too (`--crewlet-christmas-snow`, `-shade`, `-ice`, `-felt`, `-fold`, `-carrot`, `-twig` and `-coal`). The poses live in `src/christmasScenes.ts`, and `src/christmasDrawing.ts` turns them into the drawing.
+
 ### CrewletCharacter
 
 `CrewletCharacter` draws one of the thirty Crewlet characters an agent can be drawn as, in the current text colour:
@@ -381,7 +408,7 @@ An id is what a configuration stores, so the set is a contract: `CREWLET_CHARACT
 
 ## Stylesheets
 
-Two components carry rules, and each imports its own stylesheet as a side effect, so a bundler emits the CSS beside the JavaScript and a consumer gets it without being told to. Nothing here depends on `@crewlethq/tokens`: a rule that wants a token reads it with the literal value as a fallback.
+Four components carry rules (`CrewletFigure`, `CrewletChristmas`, `VendorMark` and `ProductMark`), and each imports its own stylesheet as a side effect, so a bundler emits the CSS beside the JavaScript and a consumer gets it without being told to. Nothing here depends on `@crewlethq/tokens`: a rule that wants a token reads it with the literal value as a fallback.
 
 Loading the built entry in plain Node, with no bundler, therefore fails on the stylesheet import. That is the same contract `@crewlethq/ui` has.
 
@@ -397,7 +424,7 @@ A vendor mark goes into `svg/vendor/` instead, and is added to the `VENDORS` lis
 
 Four families coexist in this package:
 
-**Brand artwork**: `crewlet-icon` (the Crewlet mark) and `crewlet-reading` (a full-colour illustration of the Crewlet character reading a newspaper), together with `CrewletFigure`. Filled artwork on its own viewBox; render it as supplied. `crewlet-reading` is a large, detailed illustration (about 670 KB of SVG), so reserve it for hero and empty-state surfaces rather than inline icon slots. The Crewlet name, mark and character are trademarks that the Apache License 2.0 does not cover; see [TRADEMARKS.md](./TRADEMARKS.md) before using them outside an official Crewlet product.
+**Brand artwork**: `crewlet-icon` (the Crewlet mark) and `crewlet-reading` (a full-colour illustration of the Crewlet character reading a newspaper), together with `CrewletFigure` and `CrewletChristmas`. Filled artwork on its own viewBox; render it as supplied. `crewlet-reading` is a large, detailed illustration (about 670 KB of SVG), so reserve it for hero and empty-state surfaces rather than inline icon slots. The Crewlet name, mark and character are trademarks that the Apache License 2.0 does not cover; see [TRADEMARKS.md](./TRADEMARKS.md) before using them outside an official Crewlet product.
 
 **Feature illustrations** (80x80): `hierarchy`, `company-as-code`, `turn-engine`, `code-sandbox`, `knowledge` and `human-in-loop`. One per capability the platform leads with, so a reader arriving from the README, the marketing site or the docs meets the same six marks. Self-contained artwork with its own gradients and background disc, so it does not inherit `currentColor`. The build prefixes every `id` in a file with that file's name, because inline SVGs share the page's id space; keep gradient and other `id` references inside the file that defines them.
 

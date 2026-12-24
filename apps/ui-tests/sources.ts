@@ -16,6 +16,7 @@ export const sourceAliases = [
   { find: '@crewlethq/icons/glyphs', replacement: packages('icons/src/glyphs.ts') },
   { find: '@crewlethq/icons/characters', replacement: packages('icons/src/characters.ts') },
   { find: '@crewlethq/icons/product-mark', replacement: packages('icons/src/product-mark.ts') },
+  { find: '@crewlethq/icons/christmas', replacement: packages('icons/src/christmas.ts') },
   { find: '@crewlethq/icons', replacement: packages('icons/src/index.ts') },
   // A folder entry (`@crewlethq/ui/SheetGrid`), which the artifact kit's
   // sources import, resolves to that folder's source.

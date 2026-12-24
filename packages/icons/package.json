@@ -40,6 +40,10 @@
       "types": "./dist/product-mark.d.ts",
       "import": "./dist/product-mark.js"
     },
+    "./christmas": {
+      "types": "./dist/christmas.d.ts",
+      "import": "./dist/christmas.js"
+    },
     "./attribution/*": "./attribution/*",
     "./favicon/*": "./favicon/*",
     "./glyphs/*": "./glyphs/*",

@@ -1,0 +1,101 @@
+/*
+ * Crewlet at Christmas. A surface retints the season, or stills it, with the
+ * properties read here (--crewlet-christmas-snow and the rest), set on the
+ * mark or on anything around it. The snow's own colours are a shade deeper on
+ * a light ground, where white would not show.
+ */
+
+.crewlet-christmas {
+  --crewlet-christmas-own-snow: #eef0ff;
+  --crewlet-christmas-own-shade: #bfc4f0;
+  --crewlet-christmas-own-ice: #a9b0ff;
+  overflow: visible;
+}
+
+:root[data-theme='light'] .crewlet-christmas {
+  --crewlet-christmas-own-snow: #d9ddfa;
+  --crewlet-christmas-own-shade: #a9b0e6;
+  --crewlet-christmas-own-ice: #7f89e0;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .crewlet-christmas {
+    --crewlet-christmas-own-snow: #d9ddfa;
+    --crewlet-christmas-own-shade: #a9b0e6;
+    --crewlet-christmas-own-ice: #7f89e0;
+  }
+}
+
+.crewlet-christmas__snow {
+  fill: var(--crewlet-christmas-snow, var(--crewlet-christmas-own-snow));
+}
+
+.crewlet-christmas__shade {
+  fill: var(--crewlet-christmas-shade, var(--crewlet-christmas-own-shade));
+}
+
+.crewlet-christmas__ice {
+  fill: var(--crewlet-christmas-ice, var(--crewlet-christmas-own-ice));
+}
+
+.crewlet-christmas__felt {
+  fill: var(--crewlet-christmas-felt, #e8465a);
+}
+
+.crewlet-christmas__fold {
+  fill: var(--crewlet-christmas-fold, #bb2f45);
+}
+
+.crewlet-christmas__carrot {
+  fill: var(--crewlet-christmas-carrot, #f3a23b);
+}
+
+.crewlet-christmas__coal {
+  fill: var(--crewlet-christmas-coal, #14141c);
+}
+
+.crewlet-christmas__twig,
+.crewlet-christmas__blade,
+.crewlet-christmas__line {
+  fill: none;
+  stroke: var(--crewlet-christmas-ice, var(--crewlet-christmas-own-ice));
+}
+
+.crewlet-christmas__twig {
+  stroke: var(--crewlet-christmas-twig, #97826f);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+
+.crewlet-christmas__blade {
+  stroke-width: 23;
+}
+
+.crewlet-christmas__line {
+  stroke-width: 1.2;
+  stroke-dasharray: 26 3 12 3 5 4 2 5;
+}
+
+/*
+ * The mark's box answers the pointer as CrewletIcon's does, so a link round it
+ * is whole. What is drawn past the box answers only where the mark stands
+ * alone: in a link or a button it would add to the control's area.
+ */
+.crewlet-christmas > g {
+  pointer-events: none;
+}
+
+.crewlet-christmas__hit {
+  pointer-events: all;
+}
+
+:is(a, button) .crewlet-christmas__hit {
+  pointer-events: none;
+}
+
+/* Read by the component: 0 shows each scene's finished picture. Set on the mark, so no surface undoes a reader's choice. */
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-christmas {
+    --crewlet-christmas-motion: 0;
+  }
+}

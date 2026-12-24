@@ -116,6 +116,22 @@ describe('a build that looks a glyph up by name', () => {
   });
 });
 
+/** Every file a dist module reaches through its static imports, itself included. */
+async function graphOf(file) {
+  const seen = new Set();
+  const visit = async (name) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const source = await readFile(resolve(PACKAGE, 'dist', name), 'utf8');
+    if (!name.endsWith('.js')) return;
+    for (const [, spec] of source.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"]*['"](\.\/[^'"]+)['"]/g)) {
+      await visit(spec.slice(2));
+    }
+  };
+  await visit(file);
+  return [...seen];
+}
+
 /*
  * THE PRODUCT MARKS' OWN ENTRY. An application draws the Assistant's mark in
  * its first paint (the Ask button), so the entry it imports from must reach
@@ -126,22 +142,6 @@ describe('a build that looks a glyph up by name', () => {
  * glyph.
  */
 describe('a build that imports a product mark from its own entry', () => {
-  /** Every file a dist module reaches through its static imports, itself included. */
-  async function graphOf(file) {
-    const seen = new Set();
-    const visit = async (name) => {
-      if (seen.has(name)) return;
-      seen.add(name);
-      const source = await readFile(resolve(PACKAGE, 'dist', name), 'utf8');
-      if (!name.endsWith('.js')) return;
-      for (const [, spec] of source.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"]*['"](\.\/[^'"]+)['"]/g)) {
-        await visit(spec.slice(2));
-      }
-    };
-    await visit(file);
-    return [...seen];
-  }
-
   it('never reaches the root or another component through its imports', async () => {
     const graph = await graphOf('product-mark.js');
     assert.ok(!graph.includes('index.js'), `the entry reaches the root: ${graph.join(', ')}`);
@@ -171,5 +171,34 @@ describe('a build that imports a product mark from its own entry', () => {
     assert.deepEqual(Object.keys(entry).sort(), ['PRODUCTS', 'ProductMark']);
     assert.equal(entry.ProductMark, root.ProductMark);
     assert.equal(entry.PRODUCTS, root.PRODUCTS);
+  });
+});
+
+/*
+ * THE CHRISTMAS SCENES' OWN ENTRY. A site loads it on demand for a few weeks
+ * of the year, so it must bring the scenes and the mark and nothing else, and
+ * the root must not bring the scenes.
+ */
+describe('a build that imports the Christmas scenes from their own entry', () => {
+  it('never reaches the root or another component through its imports', async () => {
+    const graph = await graphOf('christmas.js');
+    assert.ok(!graph.includes('index.js'), `the entry reaches the root: ${graph.join(', ')}`);
+    assert.deepEqual(
+      graph.filter((name) => name.endsWith('.css')).map((name) => name.replace(/-[A-Z0-9]+\.css$/, '.css')),
+      ['CrewletChristmas.css'],
+    );
+  });
+
+  it('carries the scenes and nothing else the package draws', async () => {
+    const output = await bundle("import { CrewletChristmas } from './dist/christmas.js';\nconsole.log(CrewletChristmas);\n");
+    assert.ok(output.includes('crewlet-christmas'), 'the scenes are missing from the bundle');
+    assert.ok(!output.includes('Hexlet'), 'the agent characters are in a bundle that only asked for the scenes');
+    assert.ok(!output.includes('crewlet-figure'), 'the Crewlet figure is in a bundle that only asked for the scenes');
+    // The mark's outline is 4 KB of it, the scenes and what draws them the rest: about 22 KB.
+    assert.ok(output.length < 24 * 1024, `the scenes bundle to ${output.length} bytes`);
+  });
+
+  it('leaves the root without them', async () => {
+    assert.ok(!('CrewletChristmas' in (await import('../dist/index.js'))));
   });
 });
