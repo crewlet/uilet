@@ -1,14 +1,22 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig((options) => ({
-  // Five entries, because they are five different weights. The root carries
+  // Six entries, because they are six different weights. The root carries
   // the illustrations and the marks; ./glyphs carries the Lucide drawings a
   // bundler takes one at a time; ./glyphs/registry carries the lookup that needs all
   // of them, so that nothing pays for it by accident; ./characters carries the
   // Crewlet characters alone, for a consumer that draws agents and nothing else;
   // ./product-mark carries the four product marks alone, for a first paint that
-  // draws one of them.
-  entry: ['src/index.ts', 'src/glyphs.ts', 'src/glyphs-registry.ts', 'src/characters.ts', 'src/product-mark.ts'],
+  // draws one of them; ./christmas carries the mark's seasonal scenes, which a
+  // site loads for a few weeks of the year.
+  entry: [
+    'src/index.ts',
+    'src/glyphs.ts',
+    'src/glyphs-registry.ts',
+    'src/characters.ts',
+    'src/product-mark.ts',
+    'src/christmas.ts',
+  ],
   format: ['esm'],
   dts: {
     /*

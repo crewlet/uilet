@@ -1,0 +1,106 @@
+/*
+ * Crewlet at Christmas. The colours are properties, so a surface can retint
+ * the season without redrawing it, and the snow is a shade deeper on a light
+ * ground, where white would not show.
+ */
+
+.crewlet-christmas {
+  --crewlet-christmas-snow: #eef0ff;
+  --crewlet-christmas-shade: #bfc4f0;
+  --crewlet-christmas-ice: #a9b0ff;
+  --crewlet-christmas-felt: #e8465a;
+  --crewlet-christmas-fold: #bb2f45;
+  --crewlet-christmas-carrot: #f3a23b;
+  --crewlet-christmas-twig: #97826f;
+  --crewlet-christmas-coal: #14141c;
+  /* Read by the component: 0 shows each scene's finished picture. */
+  --crewlet-christmas-motion: 1;
+  color: var(--color-brand-mark, #7c56ff);
+  overflow: visible;
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .crewlet-christmas {
+  --crewlet-christmas-snow: #d9ddfa;
+  --crewlet-christmas-shade: #a9b0e6;
+  --crewlet-christmas-ice: #7f89e0;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .crewlet-christmas {
+    --crewlet-christmas-snow: #d9ddfa;
+    --crewlet-christmas-shade: #a9b0e6;
+    --crewlet-christmas-ice: #7f89e0;
+  }
+}
+
+/* Coming up from behind an edge, it is hidden below the line its feet stand on. */
+.crewlet-christmas--rise {
+  clip-path: inset(-400% -100% 13.83% -300%);
+}
+
+.crewlet-christmas__snow {
+  fill: var(--crewlet-christmas-snow);
+}
+
+.crewlet-christmas__shade {
+  fill: var(--crewlet-christmas-shade);
+}
+
+.crewlet-christmas__ice {
+  fill: var(--crewlet-christmas-ice);
+}
+
+.crewlet-christmas__felt {
+  fill: var(--crewlet-christmas-felt);
+}
+
+.crewlet-christmas__fold {
+  fill: var(--crewlet-christmas-fold);
+}
+
+.crewlet-christmas__carrot {
+  fill: var(--crewlet-christmas-carrot);
+}
+
+.crewlet-christmas__coal {
+  fill: var(--crewlet-christmas-coal);
+}
+
+.crewlet-christmas__twig,
+.crewlet-christmas__blade,
+.crewlet-christmas__line {
+  fill: none;
+  stroke: var(--crewlet-christmas-ice);
+}
+
+.crewlet-christmas__twig {
+  stroke: var(--crewlet-christmas-twig);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+
+.crewlet-christmas__blade {
+  stroke-width: 23;
+}
+
+.crewlet-christmas__line {
+  stroke-width: 1.2;
+  stroke-dasharray: 26 3 12 3 5 4 2 5;
+}
+
+/* In a link or a button the control takes the pointer, so the snowman beside the mark adds nothing to it. */
+.crewlet-christmas__hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+:is(a, button) .crewlet-christmas__hit {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crewlet-christmas {
+    --crewlet-christmas-motion: 0;
+  }
+}
