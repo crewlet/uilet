@@ -29,3 +29,13 @@ export const Snippet: Story = {};
 export const Title: Story = {
   args: { text: 'The settlement algorithm', terms: highlightTerms('settle settlement') },
 };
+
+/** A search that says which words it matched: "go" is marked, and the start of "Google" is not. */
+export const WholeWords: Story = {
+  args: { text: 'Deployed to Google last night, so we go live at noon.', terms: ['go', 'Deployed'], whole: true },
+};
+
+/** Text written without spaces, where a term is marked wherever it stands. */
+export const WithoutSpaces: Story = {
+  args: { text: '升级前请先重启集群管理器，再检查日志。', terms: highlightTerms('重启集群') },
+};
