@@ -4,6 +4,7 @@ export { TOOL_CALL_LOG_LABELS, ToolCallLog, toolCallDuration } from './ToolCallL
 export type {
   ToolCallLogCall,
   ToolCallLogEntry,
+  ToolCallLogHeard,
   ToolCallLogLabels,
   ToolCallLogNote,
   ToolCallLogProps,
